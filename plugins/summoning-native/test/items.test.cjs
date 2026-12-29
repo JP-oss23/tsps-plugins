@@ -3,11 +3,17 @@
 // What the plugin keeps for a player and what it trades: saved by name, never half done, and nothing that has something of its own on it.
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
 const SRC = path.join(__dirname, "..", "src"), MOST = 0x7fffffff, COINS = 995;
-const STACKS = /charm|shards|scroll|coins|bait/;
+
+/** Whether a plugin's item stacks, as its file in cache/items says. */
+const stacksByFile = (name) => {
+  const file = path.join(__dirname, "..", "cache", "items", `${String(name).split(":")[1]}.json`);
+  return fs.existsSync(file) && JSON.parse(fs.readFileSync(file, "utf8")).fields.stackability === 1;
+};
 
 /** Stands for any part of the server that a test doesn't look at. */
 const any = new Proxy(function () {}, { get: (_own, name) => (name === Symbol.iterator ? function* () {} : name === Symbol.toPrimitive ? () => 0 : any), apply: () => any });
@@ -32,7 +38,7 @@ function world(first, gone = null) {
   const tasks = [];
   const core = {
     Item, Animation: class {}, Graphic: class {}, Task: class { stop() {} }, Misc: { getRandom: () => 0 }, RemoteView: any, ItemIdentifiers: {},
-    ItemDefinition: { forId: (id) => ({ getName: () => String(names.get(id) ?? id), isStackable: () => id === COINS || STACKS.test(names.get(id) ?? ""), isTradeable: () => true }) },
+    ItemDefinition: { forId: (id) => ({ getName: () => String(names.get(id) ?? id), isStackable: () => id === COINS || stacksByFile(names.get(id)), isTradeable: () => true }) },
     Skill: { values: () => [{ getClientId: () => 24 }] }, NpcDefinition: { forId: () => ({}) },
   };
   const api = new Proxy({ core, emitCustomEvent: (name, request) => { if (name === "content:services") request.services = any; },
@@ -123,17 +129,24 @@ test("without room for what comes out, nothing goes in and there is no experienc
   const server = world(40_000), Creation = server.load("Creation"), { FAMILIARS } = server.load("Data"), { GROUPS } = server.load("Layout");
   let gained = 0, press = null;
   Creation.start(new Proxy(server.api, { get: (api, name) => (name === "onInterfaceActionButton" ? (_buttons, handler) => { press = handler; } : api[name]) }), (_player, xp) => { gained += xp; });
-  const row = FAMILIARS.find(({ name }) => name === "Spirit wolf"), inputs = row.needs.map(([item, amount]) => new server.Item(server.number(item), amount * 2));
+  const row = FAMILIARS.find(({ name }) => name === "Spirit wolf"), needs = row.needs.map(([item, amount]) => [server.number(item), amount]);
+  const stacks = (id) => server.core.ItemDefinition.forId(id).isStackable();
   const { GRID, uid } = server.load("Layout"), button = uid(GROUPS.pouches, GRID.icon + FAMILIARS.indexOf(row));
   const make = (player) => {
     player.window = GROUPS.pouches;
     press({ player, buttonId: button, action: 1 });
     server.tasks.pop().execute();
   };
-  // Two of everything, so no stack ends, and the pouch that goes leaves the only place.
-  const fits = playerOf(server, inputs.map((item) => new server.Item(item.id, item.amount)), {}, inputs.length + 1);
+  // A full pack with enough for two: only the bone that goes makes room, the stacks all stay.
+  const pack = needs.flatMap(([id, amount]) => (stacks(id) ? [new server.Item(id, amount * 2)] : Array.from({ length: amount * 2 }, () => new server.Item(id))));
+  const pouch = server.number("summoning:pouch"), product = server.number(row.pouch), fits = playerOf(server, pack, {}, pack.length), held = (id) => fits.getInventory().getAmount(id);
+  assert.deepEqual([stacks(pouch), stacks(product), needs.filter(([id]) => !stacks(id)).length], [true, false, 1]);
+  assert.equal(fits.getInventory().isFull(), true);
   make(fits);
-  assert.equal(fits.getInventory().getAmount(server.number(row.pouch)), 1);
+  assert.equal(held(product), 1);
+  for (const [id, amount] of needs) assert.equal(held(id), amount);
+  assert.equal(fits.getInventory().getItems().filter(({ id }) => id === pouch).length, 1);
+  assert.equal(fits.getInventory().isFull(), true);
   assert.equal(gained, row.infuseXp);
   const Items = server.load("Items"), gold = server.number("summoning:gold-charm"), full = playerOf(server, [new server.Item(gold, 2)], {}, 1);
   assert.equal(Items.fits(full, [[gold, 1]], server.number(row.pouch), 1), false);
