@@ -178,6 +178,27 @@ test("shards are only sold when the coins fit", () => {
   assert.deepEqual([rich.getInventory().getAmount(shards), rich.getInventory().getAmount(COINS)], [10, MOST - 20]);
 });
 
+test("only Interact on the owner's current familiar opens details from a distance", () => {
+  const server = world(40_000), Familiars = server.load("Familiars");
+  let route;
+  server.api.onNpcRoute = (handler) => { route = handler; };
+  Familiars.start(server.api);
+  const player = playerOf(server), npc = {};
+  Familiars.restoreForTest(player, server.load("Data").FAMILIARS[0]);
+  Familiars.of(player).npc = npc;
+  const reach = (overrides = {}) => {
+    const event = { player, npc, clickType: 1, definition: { getActions: () => ["Interact"] }, range: 1, ignoreProjectileClip: false, ...overrides };
+    route(event);
+    return [event.range, event.ignoreProjectileClip];
+  };
+  assert.deepEqual(reach(), [24, true]);
+  for (const other of [{ player: {} }, { npc: {} }, { clickType: 2 }, { itemId: 4151 }, { definition: { getActions: () => ["Talk-to"] } }]) {
+    assert.deepEqual(reach(other), [1, false]);
+  }
+  Familiars.of(player).npc = {};
+  assert.deepEqual(reach(), [1, false]);
+});
+
 test("a familiar only takes items with nothing of their own on them", () => {
   const server = world(40_000), Familiars = server.load("Familiars"), { FAMILIARS } = server.load("Data"), row = FAMILIARS.find(({ name }) => name === "Spirit terrorbird");
   Familiars.start(server.api);

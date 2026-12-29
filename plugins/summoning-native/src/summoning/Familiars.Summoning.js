@@ -426,11 +426,21 @@ function tick({ player }) {
   else fight(player, familiar);
 }
 
+// Opening the details tab needs no approach or line of sight. Use the NPC route limit.
+const DETAILS_RANGE = 24;
+function routeDetails(event) {
+  if (event.clickType !== 1 || event.itemId != null || of(event.player)?.npc !== event.npc) return;
+  if (event.definition?.getActions()?.[0] !== "Interact") return;
+  event.range = DETAILS_RANGE;
+  event.ignoreProjectileClip = true;
+}
+
 function start(pluginApi) {
   api = pluginApi;
   core = api.core;
   skill = summoning(core);
   setCombatLevels();
+  api.onNpcRoute(routeDetails);
   api.onNpcBeforeDeath((event) => {
     if (!ownerOf(event.npc)) return;
     event.preventDeath = true;
