@@ -141,11 +141,11 @@ const ORDERS = {
   },
 };
 
-/** The orders with a place or a target, as the client sends them: "::company move 3200 3200", "gather 1276 3200 3200", "gather npc 12", "bring me". */
+/** The orders with a place or a target, as the client plugin sends them: "move 3200 3200", "gather 1276 3200 3200", "gather npc 12", "bring me". */
 function command(player, parts, openPage = () => {}) {
   const [, name, ...rest] = parts, [first, second, third] = rest.map(Number), npc = (index) => core.World.getNpcs().get(index);
   const known = (target) => (target && (player.getLocalNpcs().includes(target) || Companies.around(player).includes(target)) ? target : null);
-  // From the list under the orb: "open goblins" picks that one, "open all" picks all, and "open" only shows them.
+  // From the list under the orb (List.Companies.js): "open goblins" picks that one, "open all" picks all, and "open" only shows them.
   if (name === "open") {
     if (rest[0] === "all") tickAll(player);
     else if (rest.length && !Companies.of(player).some((company) => keyOf(company) === rest[0])) return undefined;

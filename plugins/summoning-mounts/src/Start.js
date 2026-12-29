@@ -6,12 +6,14 @@
 const Flight = require("./mounts/Flight.Mounts.js");
 const Fight = require("./mounts/Fight.Mounts.js");
 const Ground = require("./mounts/Ground.Mounts.js");
+const Companion = require("./Game.js").summoning("Companion");
 
 module.exports = {
   start(api) {
     Flight.start(api);
     Fight.start(api);
     Ground.start(api);
+    api.onCustomEvent("summoning:companion-ready", ({ player }) => Companion.send(player, require("./Client.js").message()));
     // Whoever flies is where the ground under them is, not where their deck is.
     api.onCustomEvent("world:ground-location", (event) => { event.location = Flight.ground(event.mobile) ?? event.location; });
     // Trees and rocks are below who flies.

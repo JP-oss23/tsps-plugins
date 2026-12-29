@@ -17,6 +17,13 @@ Summon a small group instead of one creature. They walk with you, fight, guard, 
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
 2. Install the release ZIP through **Plugins** (first `summoning-native`, then this one) and restart the server.
+3. Let the world require the **Summoning client plugin**, which aims orders and shows the view of the Orb of command. In `server/data/definitions/world.json`:
+
+   ```json
+   "clientProfile": { "required": ["summoning"] }
+   ```
+
+   Or pick it in the world's settings, under **Client → Required plugins**. Without it the tab, the list under the orb and the orders that need no target still work, and the others say what is missing.
 
 From a checkout of this repository:
 
@@ -105,7 +112,7 @@ Each level also needs a slightly higher Summoning level, up to 99. A better comp
 
 **The icons** wait for a click in the world: a boot (*Move*), swords (*Attack*), a pickaxe (*Gather*), a backpack (*Bring*) and the wolf of a special move (*Special*). The one you picked has a white border, as a spell. The text in the corner says what your click will do, such as `Summon attack -> Goblin`; with nothing after the arrow the order can't be given there. Click the icon again, or press Esc, to stop. **The buttons** under them work at once: paws (*Follow*), a hand (*Stay*), a shield (*Guard*), a whistle (*Call*) and a crossed-out wolf (*Dismiss*). Keep the mouse on any of them to read what it does.
 
-There are two quicker ways to pick a company. Click any of its members. Or click the **Summoning orb** at the minimap: a list drops down with everything that is out, its health and what it does. The right-click options of the orb are for who is ticked.
+There are two quicker ways to pick a company. Click any of its members. Or click the **Summoning orb** at the minimap: a list opens with everything that is out, its health and what it does. Click the orb again, or walk, to close it. The right-click options of the orb are for who is ticked.
 
 | Order | Click on | What they do |
 |---|---|---|

@@ -1,13 +1,14 @@
 "use strict";
 
-// The Orb of command: its holder looks at the companies from above, and can walk and act as always meanwhile. The client moves the camera and sends the orders
-// (CommandView.ts); this file says who is looking, shows it to everyone, and ends it.
+// The Orb of command: its holder looks at the companies from above, and can walk and act as always meanwhile. The Summoning client plugin moves the camera and
+// sends the orders; this file says who is looking, shows it to everyone, and ends it.
 
 const { id } = require("../Game.js");
 const Eyes = require("../Game.js").core().RemoteView;
 const { npc, me, run, choose } = require("../Talk.js");
 const Familiars = require("../Game.js").summoning("Familiars");
 const Details = require("../Game.js").summoning("Details");
+const Companion = require("../Game.js").summoning("Companion");
 const Companies = require("./Companies.Companies.js");
 
 const ORB = id("companies:orb-of-command"), PRICE = 5_000, COINS = 995;
@@ -54,6 +55,9 @@ function acts(player, view) {
 function open(player) {
   if (isOpen(player)) return close(player);
   if (!Companies.of(player).length) return player.sendMessage("The orb stays dark. You have no company to command.");
+  // Without it they would look at themselves, with an orb in their hand.
+  const no = Companion.refusal(player);
+  if (no) return player.sendMessage(no);
   if (player.getCombat().getTarget()) player.getCombat().reset();
   player.getMovementQueue().reset();
   const view = { flies: flies(player), at: player.getLocation().clone(), looking: false, animations: 0, next: 0, looks: Companies.tileOf(player) };
@@ -120,6 +124,7 @@ function start(api, level) {
     open(event.player);
   });
   api.onPlayerProcess(({ player }) => tick(player));
+  api.onCustomEvent("summoning:companion-gone", ({ player }) => close(player));
   api.onPlayerLogout(({ player }) => { views.delete(player); Eyes.stopLooking(player); });
 }
 

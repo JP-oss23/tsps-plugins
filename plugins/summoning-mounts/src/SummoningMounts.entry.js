@@ -13,17 +13,14 @@ const ID = "summoning-mounts";
 module.exports = {
   name: "SummoningMounts",
   description: "Familiars that carry their owner through the air.",
-  dependsOn: ["PluginCache", "ContentServices", "ClientContent", "Summoning"],
+  dependsOn: ["PluginCache", "ContentServices", "Summoning"],
   register(api) {
-    let ready = false;
     api.onCustomEvent("cache:collect", ({ bundles }) => bundles.push({ namespace: ID, directory: __dirname }));
     // Summoning listens first (dependsOn), so its parts are there.
     api.onCustomEvent("cache:ready", (cache) => {
       Game.start(api, cache);
       require("./Start.js").start(api);
-      ready = true;
     });
     api.onCustomEvent("summoning:familiars", ({ rows }) => rows.push(...require("./familiars.json")));
-    api.onCustomEvent("client-content:collect", ({ rows }) => { if (ready) rows.push(...require("./Client.js").rows()); });
   },
 };

@@ -33,6 +33,7 @@ const SKILL = {
 
 /** The parts that plugins with more familiars build on ("summoning:services", README). */
 const FILES = {
+  get Companion() { return require("./summoning/Companion.Summoning.js"); },
   get Data() { return require("./summoning/Data.Summoning.js"); },
   get Details() { return require("./summoning/Details.Summoning.js"); },
   get Familiars() { return require("./summoning/Familiars.Summoning.js"); },

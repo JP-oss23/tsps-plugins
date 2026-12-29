@@ -28,6 +28,13 @@ Each stays for an hour.
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
 2. Install the release ZIP through **Plugins** (first `summoning-native`, then this one) and restart the server.
+3. Let the world require the **Summoning client plugin**, which draws the flight, the rider and the shots. In `server/data/definitions/world.json`:
+
+   ```json
+   "clientProfile": { "required": ["summoning"] }
+   ```
+
+   Or pick it in the world's settings, under **Client → Required plugins**. Nobody can take off before their client says that it is there: they get a message that says what is missing. When it stops during a flight, they are put on the ground.
 
 From a checkout of this repository:
 

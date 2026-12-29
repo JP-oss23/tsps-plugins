@@ -48,17 +48,17 @@ function prey(player, mob) {
 
 const animate = (npc, animation) => npc.performAnimation(new core.Animation(number(animation)));
 
-/** The height of a shot says to the client which head breathes: this for the middle one, one less or more for those beside it (Flight.ts). */
+/** The height of a shot says to the client which head breathes: this for the middle one, one less or more for those beside it (Flight.ts of the client plugin). */
 const HEAD_HEIGHT = 20;
 
 /** A ball from the dragon in the air to its target; returns the ticks until it is there. */
 function spit(player, flight, target, projectile, side = 0) {
   const far = distance(player, target);
-  new core.Projectile(head(flight), under(target), target, number(projectile), 40, 55 + far * 8, HEAD_HEIGHT + side, 36, null).sendProjectile();
+  new core.Projectile(head(flight), under(target), target, number(projectile), 40, 55 + far * 8, HEAD_HEIGHT + side, 36, null).withSource(flight.npc).sendProjectile();
   return 2 + Math.floor(far / 3);
 }
 
-/** The tile under the dragon's head. The client puts the shot in its mouth. */
+/** The tile under the dragon's head. The client plugin puts the shot in its mouth: it knows by `withSource` whose it is, and by its height of which head. */
 function head({ boat }) {
   const way = boat.angle * Math.PI / 1024, ahead = 300, x = boat.fineX - Math.sin(way) * ahead, y = boat.fineY - Math.cos(way) * ahead;
   return new core.Location(Math.floor(x / Flight.TILE), Math.floor(y / Flight.TILE), 0);
@@ -156,7 +156,7 @@ function draw(player, flight, target, special) {
     for (let piece = 0; piece < PIECES; piece++) {
       const starts = FIRST + (i * PIECES + piece) * NEXT;
       lands[i] ??= starts + flies;
-      new Projectile(from, new Location(x, y, 0), null, number(special.breath), starts, starts + flies, 40, 0, null).sendProjectile();
+      new Projectile(from, new Location(x, y, 0), null, number(special.breath), starts, starts + flies, HEAD_HEIGHT, 0, null).withSource(npc).sendProjectile();
     }
   });
   // Who flies stands on a deck far from here, so what they see is measured from the ground under them.
@@ -229,7 +229,7 @@ function rock(event, special, flight, target) {
     Familiars.later(APPEARS, () => {
       if (!ready()) return;
       const { boat } = flight, far = distance(player, target), lands = FALL + far * FALL_TILE;
-      new core.Projectile(new core.Location(boat.tileX, boat.tileY, 0), under(target), target, number(special.projectile), 0, lands, 0, 20, null).sendProjectile();
+      new core.Projectile(new core.Location(boat.tileX, boat.tileY, 0), under(target), target, number(special.projectile), 0, lands, 0, 20, null).withSource(flight.npc).sendProjectile();
       const ticks = core.Projectile.ticksToLand(lands);
       Familiars.hit(player, target, special.max, ticks, null, special.least);
       Familiars.later(ticks, () => { if (target.isRegistered()) target.performGraphic(new core.Graphic(number(special.breaks))); });

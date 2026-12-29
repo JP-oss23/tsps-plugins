@@ -3,6 +3,7 @@
 // The Summoning skill of 2009. Monsters drop charms; at an obelisk a charm, a pouch, spirit shards and one more thing become a
 // familiar's pouch, and a pouch becomes ten scrolls for its special move. The points are the skill's current level, as Prayer's are.
 
+const Companion = require("./summoning/Companion.Summoning.js");
 const Items = require("./summoning/Items.Summoning.js");
 const Familiars = require("./summoning/Familiars.Summoning.js");
 const Specials = require("./summoning/Specials.Summoning.js");
@@ -34,6 +35,7 @@ module.exports = {
   start(api) {
     const { core } = api;
     const skill = summoning(core);
+    Companion.start(api);
     Items.start(api);
     Familiars.start(api);
     Potion.start(api);
@@ -140,11 +142,14 @@ module.exports = {
       if (!Actions.useItem(event.player, event.item.getId())) Familiars.store(event.player, event.item.getId());
     });
 
-    // The orb at the minimap uses the same command (Client.js).
-    const orders = { guide: Details.openGuide, details: Details.openFamiliar, talk: (player) => { if (Familiars.of(player)?.npc) Actions.talk(player); }, burden: Details.openBurden, dismiss: Familiars.dismiss, take: Familiars.takeItems, cast: (player) => Specials.cast(player, gain) };
+    const orders = { call: Familiars.whistle, guide: Details.openGuide, details: Details.openFamiliar, talk: (player) => { if (Familiars.of(player)?.npc) Actions.talk(player); }, burden: Details.openBurden, dismiss: Familiars.dismiss, take: Familiars.takeItems, cast: (player) => Specials.cast(player, gain) };
+    const orderOf = (name) => (Object.hasOwn(orders, name ?? "") ? orders[name] : Familiars.whistle);
+    // The orb at the minimap uses the same command (Client.js), and says that it is the orb: a plugin with more summons can do something else then
+    // ("summoning:orb" { player, action, handled }).
     api.registerCommand("familiar", ({ player, parts }) => {
-      const order = Object.hasOwn(orders, parts[1] ?? "") ? orders[parts[1]] : Familiars.whistle;
-      order(player);
+      const orb = { player, action: parts[2], handled: false };
+      if (parts[1] === "orb") api.emitCustomEvent("summoning:orb", orb);
+      if (!orb.handled) orderOf(parts[1] === "orb" ? parts[2] : parts[1])(player);
       return true;
     }, undefined, "Calls your familiar to you; \"details\" shows its tab, \"burden\" what it carries, \"cast\" does its special move, \"take\" gets its items, \"dismiss\" sends it away");
   },

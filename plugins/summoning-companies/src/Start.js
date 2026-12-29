@@ -12,6 +12,7 @@ const Orders = require("./companies/Orders.Companies.js");
 const Orb = require("./companies/Orb.Companies.js");
 const Tab = require("./companies/Tab.Companies.js");
 const Upgrade = require("./companies/Upgrade.Companies.js");
+const List = require("./companies/List.Companies.js");
 
 /** The skills that a company can give hidden levels for. */
 const BOOSTS = ["FARMING", "FISHING", "MINING", "THIEVING", "WOODCUTTING"];
@@ -69,10 +70,24 @@ module.exports = {
       }
     });
 
-    api.registerCommand("company", ({ player, parts }) => {
+    List.start(api, openPage);
+    // The options of the Summoning orb are for who is ticked in the tab, and a click on it shows who is out.
+    const orb = { details: List.press, call: Orders.ORDERS.call, cast: Orders.ORDERS.special, dismiss: Orders.ORDERS.dismiss };
+    api.onCustomEvent("summoning:orb", (event) => {
+      if (event.handled || !orb[event.action] || !Companies.of(event.player).length) return;
+      event.handled = true;
+      orb[event.action](event.player);
+    });
+
+    const command = (player, parts) => {
       if (parts[1] === "orb") Orb.close(player);
       else if (parts[1] === "look") Orb.look(player, ...parts.slice(2, 5).map(Number));
       else Orders.command(player, parts, openPage);
+    };
+    // What the client plugin asks. Everything in it is checked there, as with a command.
+    api.onCustomEvent("summoning:companion-order", ({ player, parts }) => command(player, ["company", ...parts]));
+    api.registerCommand("company", ({ player, parts }) => {
+      command(player, parts);
       return true;
     }, undefined, "Gives an order to the summons that are ticked: follow, hold, guard, call, bring, special, dismiss, select all");
   },

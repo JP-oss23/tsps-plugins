@@ -1,10 +1,12 @@
 "use strict";
 
 // Flying. The dragon in the air is a world entity as Sailing's boats are: a small empty deck with the dragon on it and the rider on its
-// back. Which dragons do this and how they look is the `mount` of their row (familiars.json). This file moves it, ground by ground tile; how high it flies is worked out by the client (the content row "flyer", Client.js).
+// back. Which dragons do this and how they look is the `mount` of their row (familiars.json). This file moves it, ground by ground tile; how high it flies is worked out by the Summoning client plugin (Client.js),
+// so nobody takes off before that is there.
 
 const Familiars = require("../Game.js").summoning("Familiars");
 const { number } = require("../Game.js").summoning("Data");
+const Companion = require("../Game.js").summoning("Companion");
 
 /** What the client knows our world entities by (Client.js sends it). The server has no type with this number. */
 const CONFIG = 60000;
@@ -86,6 +88,8 @@ function refusal(player) {
   const at = player.getLocation();
   if (of(player) || boarding.has(player)) return "You are flying already.";
   if (player.getHitpoints() <= 0 || !player.getMovementQueue().getMobility().canMove()) return "You can't get on right now.";
+  const missing = Companion.refusal(player);
+  if (missing) return missing;
   if (core.BoatManager.getBoatAboard(player)) return "There is no room to take off on a boat.";
   if (player.getPrivateArea?.()) return `The ${called(player)} can't fly in here.`;
   if (at.getZ() !== 0 || at.getY() >= 6400 || (tileOf(at.getX(), at.getY()) ?? 4) & 4) return `The ${called(player)} needs open sky to take off.`;
@@ -129,7 +133,7 @@ function takeOff(player) {
   player.getMovementQueue().reset();
   player.setMobileInteraction(null);
   player.setPositionToFace(new Location(at.getX() + Math.round(wayX * BESIDE), at.getY() + Math.round(wayY * BESIDE), 0));
-  // The client keeps the second dragon out of sight until the first is gone (Flight.ts), so it has time to load.
+  // The client keeps the second dragon out of sight until the first is gone (Flight.ts of the client plugin), so it has time to load.
   Familiars.later(SWAP_TICKS, () => { if (Familiars.of(player) === familiar && !familiar.away) Familiars.away(player, npc); });
   Familiars.later(BOARD_TICKS, () => {
     boarding.delete(player);
@@ -462,6 +466,11 @@ function start(pluginApi) {
   api.onNpcRoute((event) => { if (of(event.player)?.npc === event.npc) Object.assign(event, { range: 10, ignoreProjectileClip: true }); });
   // Time over, or dismissed by something else: it puts you down where that is possible.
   api.onCustomEvent("summoning:familiar-gone", ({ player }) => {
+    const flight = of(player);
+    if (flight) end(player, flight.land);
+  });
+  // They can't see how high they are any more: down at once.
+  api.onCustomEvent("summoning:companion-gone", ({ player }) => {
     const flight = of(player);
     if (flight) end(player, flight.land);
   });

@@ -10,6 +10,7 @@ const FOLDERS = { sprites: "sprite", animations: "animation", graphics: "graphic
 const FIXED = {
   "companies:tab": 31010,
   "companies:upgrade": 31011,
+  "companies:list": 31012,
 };
 let api = null, idOf = null, services = null;
 

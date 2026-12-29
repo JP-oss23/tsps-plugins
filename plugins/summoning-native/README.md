@@ -21,6 +21,7 @@ Click **Summoning** in the skills tab for the list of everything you unlock.
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
 2. Install the release ZIP through **Plugins** and restart the server.
+3. With Mounts or Companies too, let the world require the Summoning client plugin: see their pages.
 
 From a checkout of this repository:
 
@@ -93,3 +94,8 @@ Another plugin can add familiars without changing this one, as [`summoning-mount
 | `summoning:familiar-tick` `{ player, familiar }` | Every tick | |
 | `summoning:familiar-dying` `{ player, familiar }` | It is killed while it is away | Let it fall or die there and set `handled`. Bring it back and call `Familiars.die(familiar.npc)` when that is over |
 | `summoning:familiar-gone` `{ player, familiar }` | It leaves for good while it is away | Clean up |
+| `summoning:orb` `{ player, action, handled }` | A click on the orb at the minimap, or one of its options: `details`, `call`, `cast`, `take` or `dismiss` | Do something else and set `handled` |
+| `summoning:companion-ready` `{ player }`, `summoning:companion-gone` `{ player }` | The Summoning client plugin of this player starts or stops | Send it what it needs with `Companion.send`, or end what can't go on without it |
+| `summoning:companion-order` `{ player, parts }` | That client plugin asks something | Check it and do it |
+
+What needs the client plugin asks `Companion.refusal(player)` first: it gives the message for who doesn't have it, or null. It is loaded after the login and can fail to download. This plugin itself works without it.

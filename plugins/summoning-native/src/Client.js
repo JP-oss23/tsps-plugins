@@ -9,8 +9,8 @@ const rows = (groups) => [
   {
     kind: "orb", name: "SummoningOrb", skill: id("summoning:skill"),
     ball: id("summoning:sprites/orb"), empty: id("summoning:sprites/orb-empty"), icon: id("summoning:sprites/wolf"), awake: groups,
-    press: "::familiar details", target: "Familiar", interact: "::familiar details",
-    options: [["Follower details", "::familiar details"], ["Call", "::familiar"], ["Cast special", "::familiar cast"], ["Take BoB", "::familiar take"], ["Dismiss", "::familiar dismiss"]],
+    press: "::familiar orb details", target: "Familiar", interact: "::familiar details",
+    options: [["Follower details", "::familiar orb details"], ["Call", "::familiar orb call"], ["Cast special", "::familiar orb cast"], ["Take BoB", "::familiar orb take"], ["Dismiss", "::familiar orb dismiss"]],
   },
   { kind: "sideTab", groups, icon: id("summoning:sprites/s1242") },
 ];

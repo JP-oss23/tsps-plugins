@@ -3,14 +3,16 @@
 // What the summoning tab shows while a company is out: a row for each summon, and the orders, which are for the rows that are ticked. A
 // click on a company ticks that one alone. A click on the familiar opens its own page, which is Summoning's.
 //
-// Move, Attack, Gather, Bring and Special need a target. They are icons: the client gives the one that was clicked a white border, waits for the
-// next click in the world and sends the order (CommandView.ts). The others are buttons, and work at once.
+// Move, Attack, Gather, Bring and Special need a target. They are icons: the Summoning client plugin gives the one that was clicked a white border, waits for
+// the next click in the world and sends the order. The others are buttons, and work at once, without that plugin too.
 
 const { id } = require("../Game.js");
 const Layout = require("../Game.js").summoning("Layout");
 const Details = require("../Game.js").summoning("Details");
 const Familiars = require("../Game.js").summoning("Familiars");
 const Headgear = require("../Game.js").summoning("Headgear");
+const Companion = require("../Game.js").summoning("Companion");
+const { commands } = require("../Client.js");
 const { number } = require("../Game.js").summoning("Data");
 const Companies = require("./Companies.Companies.js");
 const Orders = require("./Orders.Companies.js");
@@ -21,16 +23,27 @@ const Upgrade = require("./Upgrade.Companies.js");
 const OVERVIEW = id("companies:tab"), { FONT, uid } = Layout;
 const COLOUR = { bar: 0x397d3b, empty: 0x730606, edge: 0x2c2a23, quiet: 0xc8c0a8, special: 0x4a9ec4 };
 const LABELS = { move: "Move", attack: "Attack", gather: "Gather", bring: "Bring", special: "Special", follow: "Follow", hold: "Stay", guard: "Guard", call: "Call", dismiss: "Dismiss" };
-/** The orders that the client aims. */
+/** The orders that the client plugin aims. */
 const AIMED = new Set(["move", "attack", "gather", "bring", "special"]);
+/** What each does, for the box at the mouse. */
+const HINTS = {
+  move: ["Move: click a place", "and they go there"],
+  attack: ["Attack: click a monster", "and they fight it"],
+  gather: ["Gather: click a tree, rock", "or fishing spot"],
+  bring: ["Bring: click a bank or player", "and they take their items there"],
+  special: ["Special move: click a monster,", "or the ground when it needs none"],
+  follow: ["Follow: they walk with you", "and help when you fight"],
+  hold: ["Stay: they wait where they are"],
+  guard: ["Guard: they stay, and attack", "monsters that come near"],
+  call: ["Call: they come to you at once"],
+  dismiss: ["Dismiss: send them away"],
+};
 /** What a right-click says, when it isn't the label. The second option needs no target. */
 const OPTIONS = { bring: ["Bring", "Bring now"], special: ["Special move", "Special move now"] };
 /** Summoning's own pictures: the whistle, and the wolf with a line through it. The others are in cache/sprites. */
 const PICTURES = { call: 1179, dismiss: 1181 };
-/** For the client: whether its player looks from above, and who listens (CommandView.ts). */
-const STATE = 33;
 const BUTTON = 40, ICON = 2100;
-/** The orders with their place and size: first the icons that wait for a target, as CommandView.ts knows them, and under them the buttons. */
+/** The orders with their place and size: first the icons that wait for a target, as Client.js says them, and under them the buttons. */
 const rowOf = (names, x, y, w, h, step) => names.map((name, i) => [name, x + i * step, y, w, h]);
 const GENERAL = [...rowOf([...AIMED], 4, 189, 36, 36, 37), ...rowOf(["follow", "hold", "guard", "call", "dismiss"], 4, 226, 36, 32, 37)];
 
@@ -48,11 +61,10 @@ const ALL = 30, ALL_TEXT = 2010, TITLE = 32;
 const BOX = 697, TICKED = 699;
 
 function orders(tools) {
-  const more = { opBase: "Summons", name: "Summons" };
   GENERAL.forEach(([name, x, y, w, h], i) => {
-    const options = OPTIONS[name] ?? [LABELS[name]];
+    const options = OPTIONS[name] ?? [LABELS[name]], more = { opBase: "Summons", name: "Summons", hint: HINTS[name] };
     if (AIMED.has(name)) {
-      tools.own(id(`companies:sprites/${name}`), x, y, w, h, { component: ICON + i });
+      tools.own(id(`companies:sprites/${name}`), x, y, w, h, { component: ICON + i, aimedSprite: id(`companies:sprites/${name}-chosen`) });
       tools.text("", x, y, w, h, { component: BUTTON + i, ...Layout.ops(options), ...more });
       return;
     }
@@ -60,7 +72,6 @@ function orders(tools) {
     if (!picture) tools.own(id(`companies:sprites/${name}`), 0, 0, w, h, { parent });
   });
 }
-const state = ({ text, back }) => text("", 0, 0, 1, 1, { component: STATE, parent: back, hidden: true, isHidden: true });
 
 function overview() {
   const tools = Layout.board(OVERVIEW, 190, 261, false), { widgets, layer, image, own, text, fill } = tools;
@@ -89,7 +100,6 @@ function overview() {
   }
   text("", 0, 0, 182, 16, { parent: Layout.button(tools, 4, 172, 182, 16, ALL, ["Select"]), component: ALL_TEXT, yTextAlignment: 1 });
   orders(tools);
-  state(tools);
   return { groupId: OVERVIEW, widgets, scroll: [{ viewComponent: LIST, scrollbarComponent: SCROLL, contentHeightComponent: HEIGHT, contentHeight: IN_SIGHT * ROW_HEIGHT }] };
 }
 
@@ -115,7 +125,7 @@ const FAMILIAR_DOES = { attack: "Attacking", hold: "Staying", follow: "Following
 function about(player, { row, points, level, members }, does) {
   const scroll = number(row.scroll), name = core?.ItemDefinition.forId(scroll)?.getName().replace(/ scroll$/i, "") ?? "Special move";
   const has = player.getInventory?.().contains(scroll) || Headgear.supplies(player, scroll);
-  return [...row.company ? [`Level ${level}, ${members.length} of ${Companies.statsOf(row, level).count} members`, does] : [], `${name}: takes ${row.specialCost} of ${points} points`, ...has ? [] : ["You have no scroll for it"]].join("^");
+  return [...row.company ? [`Level ${level}, ${members.length} of ${Companies.statsOf(row, level).count} members`, does] : [], `${name}: takes ${row.specialCost} of ${points} points`, ...has ? [] : ["You have no scroll for it"]];
 }
 
 /** What the rows say: the companies in the order they came, and then the familiar. */
@@ -137,7 +147,7 @@ const opened = new WeakMap();
 const counts = new WeakMap();
 /** What the window of each player shows now: { group, ...texts }. */
 const shown = new WeakMap();
-let openings = 0, core = null;
+let core = null;
 
 /** The familiar's page, or without one the list. */
 const openPage = (player, familiar) => {
@@ -157,27 +167,28 @@ function wants(player) {
   return "back";
 }
 
-function stateOf(player, number) {
-  const familiar = Orders.familiarOf(player), indexes = (list, own) => [...list.flatMap(Companies.alive).map(({ npc }) => npc.getIndex()), ...own ? [own.npc.getIndex()] : []].join(",");
-  return `${number}|${Orb.isOpen(player) ? 1 : 0}|${indexes(Orders.selected(player), Orders.listener(player))}|${indexes(Companies.of(player), familiar)}|${pageKey(player)}|${listOf(player)}`;
+/** What the client plugin shows from above and while an order waits: who is out, who listens, and where they are (`StateMessage` of its messages.ts). */
+function stateOf(player) {
+  const familiar = Orders.familiarOf(player), open = Orb.isOpen(player), indexes = (list, own) => [...list.flatMap(Companies.alive).map(({ npc }) => npc.getIndex()), ...own ? [own.npc.getIndex()] : []];
+  const rows = rowsOf(player).map(({ key, icon, name, part: health, about, company, familiar: one }) => ({ key, icon, name, health: Math.ceil(health * 100), about, hears: Orders.isTicked(player, key), ...open && whereIs(company, one) }));
+  return { type: "state", open, selected: indexes(Orders.selected(player), Orders.listener(player)), mine: indexes(Companies.of(player), familiar), page: pageKey(player), rows };
 }
+const NOBODY = { type: "state", open: false, selected: [], mine: [], page: "", rows: [] };
 /** Where the player looks: at the familiar's page, or at the one they picked last. The number tells a second time from the first. */
 const pageKey = (player) => (opened.has(player) ? Orders.FAMILIAR : Orders.pickedLast(player));
-/** Everything that is out, for the list under the Summoning orb (SummonList.ts). */
-const listOf = (player) => rowsOf(player).map(({ key, icon, name, part: health, does, about, company, familiar }) => [key, icon, name, Math.ceil(health * 100), does, Orb.isOpen(player) ? whereIs(company, familiar) : "", Orders.isTicked(player, key) ? 1 : 0, about].join("~")).join(";");
 /** While somebody looks into the orb: the tile of a summon, so the camera can go there. */
 function whereIs(company, familiar) {
-  const npc = company ? Companies.alive(company)[0]?.npc : familiar.npc;
-  const at = npc && Companies.tileOf(npc);
-  return at ? `${at.x},${at.y},${at.z}` : "";
+  const npc = company ? Companies.alive(company)[0]?.npc : familiar.npc, at = npc && Companies.tileOf(npc);
+  return at && { at: { x: at.x, y: at.y, level: at.z } };
 }
-/** What the client knew last, while no window of ours is in the tab: the familiar's own page is. */
+/** What the client plugin of each player knows, so it only hears what is new. */
 const told = new WeakMap();
-function tell(player) {
-  const now = stateOf(player, "").slice(1);
-  if (told.get(player) === now) return;
+function tell(player, state) {
+  if (!Companion.isReady(player)) return void told.delete(player);
+  const now = JSON.stringify(state);
+  if ((told.get(player) ?? JSON.stringify(NOBODY)) === now) return;
   told.set(player, now);
-  player.getPacketSender().sendString(`${++openings}|${now}`, uid(OVERVIEW, STATE));
+  Companion.send(player, state);
 }
 
 /** Ways to send only what is different from what the window shows. */
@@ -189,7 +200,6 @@ function writer(player, now) {
     text: (component, value) => set(component, value, () => sender.sendString(value, at(component))),
     hide: (component, hidden) => set(`h${component}`, hidden, () => sender.sendInterfaceDisplayState(at(component), hidden)),
     bar(first, pieces, full) { for (let i = 0; i < pieces; i++) this.hide(first + i, i >= full); },
-    /** The order that everyone who listens has is white. */
   };
 }
 
@@ -213,14 +223,12 @@ function renderOverview(player, now) {
     write.bar(part(i, "special"), PIECES, Math.round(row.special * PIECES));
   }
   write.text(ALL_TEXT, ticked.length === rows.length ? "Select none" : "Select all");
-  write.text(STATE, stateOf(player, now.number));
 }
 
 function render(player) {
   const now = shown.get(player), wanted = wants(player);
+  tell(player, stateOf(player));
   // Another window comes in this tick (Details).
-  if (wanted === "back") return tell(player);
-  told.delete(player);
   if (!now || now.group !== wanted) return;
   renderOverview(player, now);
 }
@@ -228,8 +236,12 @@ function render(player) {
 function click(player, component, action) {
   if (component === ALL) return Orders.isAllTicked(player) ? Orders.tickNone(player) : Orders.tickAll(player);
   const name = GENERAL[component - BUTTON]?.[0];
-  // The client says what an icon is aimed at by a command. Only the second option needs none: Bring goes to who had it last.
-  if (name) return (!AIMED.has(name) || action === 2) && Orders.ORDERS[name]?.(player);
+  if (name) {
+    if (!AIMED.has(name) || action === 2) return Orders.ORDERS[name]?.(player);
+    // The client plugin aims an icon itself, so this click is of a client without it. Only the second option needs no target: Bring goes to who had it last.
+    const no = Companion.refusal(player);
+    return no && player.sendMessage(no);
+  }
   const row = rowsOf(player)[Math.floor((component - FIRST) / NEXT)];
   if (!row) return undefined;
   switch ((component - FIRST) % NEXT) {
@@ -251,7 +263,7 @@ function start(api) {
   });
   Details.shareTab({
     wants,
-    opened(player, group) { shown.set(player, { group, number: ++openings }); render(player); },
+    opened(player, group) { shown.set(player, { group }); render(player); },
     back(player) { opened.delete(player); },
     choose(player) { openPage(player, Familiars.of(player)); },
   });
@@ -259,9 +271,13 @@ function start(api) {
   api.onPlayerProcess(({ player }) => {
     if (Companies.of(player).length) return render(player);
     // The client must not go on looking from above when the last one fell.
-    if (shown.delete(player) | told.delete(player)) player.getPacketSender().sendString(`${++openings}|0||`, uid(OVERVIEW, STATE));
-    return undefined;
+    shown.delete(player);
+    return tell(player, NOBODY);
+  });
+  api.onCustomEvent("summoning:companion-ready", ({ player }) => {
+    told.delete(player);
+    Companion.send(player, commands());
   });
 }
 
-module.exports = { start, openPage, OVERVIEW, STATE, GENERAL, overview, rowsOf, wants };
+module.exports = { start, openPage, OVERVIEW, GENERAL, overview, rowsOf, stateOf, wants };

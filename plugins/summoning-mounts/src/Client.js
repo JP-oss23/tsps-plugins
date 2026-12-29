@@ -1,6 +1,6 @@
 "use strict";
 
-// What the client has to know of the mounts to draw somebody on them: the content row "flyer" (docs/custom-content.md of TSPS).
+// What the Summoning client plugin has to know of the mounts to draw somebody on them: `MountsMessage` of its messages.ts.
 
 const { id } = require("./Game.js");
 const { CONFIG } = require("./mounts/Flight.Mounts.js");
@@ -20,15 +20,16 @@ const OFF = [0, 0, 0, 0, 0, 0, 9, 19, 29, 40, 52, 63, 73, 81, 88, 96, 106, 118, 
 
 const animation = (name) => id(`mounts:animations/${name}`);
 
-const rows = () => [{
-  kind: "flyer", config: CONFIG,
-  mounts: FAMILIARS.map(({ npc, combat, mount }) => ({
+const message = () => ({
+  type: "mounts", config: CONFIG,
+  mounts: FAMILIARS.map(({ npc, combat, mount, special }) => ({
     stands: id(npc), fights: id(combat.npc), flies: id(mount.flying), lands: id(mount.low), falls: id(mount.falling), ...MOUTHS[npc] && { mouths: MOUTHS[npc] },
+    // What it drops leaves its claws.
+    ...special.held && { claws: [id(special.projectile)] },
   })),
   poses: Object.fromEntries(Object.entries(POSES).map(([name, seat]) => [animation(name), seat])),
   climbs: Object.fromEntries(["", "-high", "-eagle"].flatMap((kind) => [[animation(`climb-on${kind}`), ON], [animation(`climb-off${kind}`), OFF]])),
   tumble: animation("tumble"),
-  drops: id("mounts:graphics/rock"),
-}];
+});
 
-module.exports = { rows };
+module.exports = { message };
