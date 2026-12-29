@@ -85,6 +85,7 @@ const called = (player) => Familiars.of(player)?.row.mount?.called ?? "dragon";
 function refusal(player) {
   const at = player.getLocation();
   if (of(player) || boarding.has(player)) return "You are flying already.";
+  if (player.getHitpoints() <= 0 || !player.getMovementQueue().getMobility().canMove()) return "You can't get on right now.";
   if (core.BoatManager.getBoatAboard(player)) return "There is no room to take off on a boat.";
   if (player.getPrivateArea?.()) return `The ${called(player)} can't fly in here.`;
   if (at.getZ() !== 0 || at.getY() >= 6400 || (tileOf(at.getX(), at.getY()) ?? 4) & 4) return `The ${called(player)} needs open sky to take off.`;
@@ -132,11 +133,13 @@ function takeOff(player) {
   Familiars.later(SWAP_TICKS, () => { if (Familiars.of(player) === familiar && !familiar.away) Familiars.away(player, npc); });
   Familiars.later(BOARD_TICKS, () => {
     boarding.delete(player);
-    const ours = Familiars.of(player) === familiar && familiar.npc === npc;
-    if (player.isRegistered() && ours && !refusal(player) && player.getLocation().isWithinDistance(at, 3)) return board(player, boat, npc);
+    const ours = Familiars.of(player) === familiar && familiar.npc === npc && !familiar.dying, no = refusal(player);
+    if (player.isRegistered() && ours && !no && player.getLocation().isWithinDistance(at, 3)) return board(player, boat, npc);
     deck.leave(npc, false);
-    if (ours && player.isRegistered()) Familiars.comeBack(player);
-    else World.getRemoveNPCQueue().push(npc);
+    if (ours && player.isRegistered()) {
+      if (no && player.getHitpoints() > 0) player.sendMessage(no);
+      Familiars.comeBack(player);
+    } else Familiars.remove(npc);
     BoatManager.dispose(boat);
   });
 }

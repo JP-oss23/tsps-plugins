@@ -37,6 +37,7 @@ const FILES = {
   get Details() { return require("./summoning/Details.Summoning.js"); },
   get Familiars() { return require("./summoning/Familiars.Summoning.js"); },
   get Headgear() { return require("./summoning/Headgear.Summoning.js"); },
+  get Items() { return require("./summoning/Items.Summoning.js"); },
   get Layout() { return require("./summoning/Layout.Summoning.js"); },
   get Specials() { return require("./summoning/Specials.Summoning.js"); },
 };

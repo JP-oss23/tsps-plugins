@@ -5,15 +5,22 @@
 
 const { FAMILIARS, number } = require("./Data.Summoning.js");
 
+const Items = require("./Items.Summoning.js");
+
 const ATTRIBUTE = "summoning:headgear";
 const ROWS = require("./headgear.json").map((row) => ({ ...row, base: number(row.base), enchanted: number(row.enchanted), charged: number(row.charged) }));
 const rowOf = (item) => ROWS.find((row) => [row.base, row.enchanted, row.charged].includes(item)) ?? null;
 
 let core = null, levelOf = null, aimOf = null;
 
-const holds = (player) => player.getAttribute(ATTRIBUTE) ?? null;
+/** The scrolls of a player's headgear, with their number of now (undefined when their plugin is gone; they stay in it then). */
+function holds(player) {
+  const now = player.getAttribute(ATTRIBUTE);
+  return now ? { ...now, scroll: Items.known(now.scroll) } : null;
+}
+const keep = (player, scroll, amount) => player.setAttribute(ATTRIBUTE, amount > 0 ? { scroll: Items.saved(scroll), amount } : null);
 const worn = (player) => player.getEquipment().getItems()[core.Equipment.HEAD_SLOT]?.getId() ?? -1;
-const nameOf = (scroll) => core.ItemDefinition.forId(scroll).getName().toLowerCase();
+const nameOf = (scroll) => scroll === undefined ? "unknown scroll" : core.ItemDefinition.forId(scroll).getName().toLowerCase();
 const counted = (amount, scroll) => `${amount} ${nameOf(scroll)}${amount === 1 ? "" : "s"}`;
 const swap = (player, from, to) => { player.getInventory().deleteNumber(from, 1); player.getInventory().adds(to, 1); };
 
@@ -50,7 +57,7 @@ function store(player, helm, scroll) {
   if (amount <= 0) return player.sendMessage("The helmet is full.");
   player.getInventory().deleteNumber(scroll, amount);
   if (helm !== row.charged) swap(player, row.enchanted, row.charged);
-  player.setAttribute(ATTRIBUTE, { scroll, amount: stored + amount });
+  keep(player, scroll, stored + amount);
   player.sendMessage(`You store ${counted(amount, scroll)} in the helmet (${stored + amount}/${row.room}).`);
 }
 
@@ -61,10 +68,11 @@ function commune(player) {
 
 function uncharge(player, helm, isWorn) {
   const row = rowOf(helm), now = holds(player), inventory = player.getInventory();
-  if (now && !inventory.contains(now.scroll) && !inventory.getFreeSlots()) return player.sendMessage("You don't have enough inventory space.");
+  if (now && now.scroll === undefined) return player.sendMessage("You don't recognise the scrolls in it. They stay in there for now.");
+  if (now && inventory.getAddableAmount(new core.Item(now.scroll, now.amount)) < now.amount) return player.sendMessage("You don't have enough inventory space.");
   if (isWorn) swapWorn(player, row.enchanted);
   else swap(player, row.charged, row.enchanted);
-  player.setAttribute(ATTRIBUTE, null);
+  keep(player, null, 0);
   if (!now) return;
   inventory.adds(now.scroll, now.amount);
   player.sendMessage(`You empty the helmet, recovering ${counted(now.amount, now.scroll)}.`);
@@ -76,7 +84,7 @@ const supplies = (player, scroll) => holds(player)?.scroll === scroll && rowOf(w
 /** Uses one scroll of the worn headgear. */
 function spend(player) {
   const { scroll, amount } = holds(player);
-  player.setAttribute(ATTRIBUTE, amount > 1 ? { scroll, amount: amount - 1 } : null);
+  keep(player, scroll, amount - 1);
   if (amount <= 1) swapWorn(player, rowOf(worn(player)).enchanted);
 }
 

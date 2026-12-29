@@ -3,6 +3,7 @@
 // The Summoning skill of 2009. Monsters drop charms; at an obelisk a charm, a pouch, spirit shards and one more thing become a
 // familiar's pouch, and a pouch becomes ten scrolls for its special move. The points are the skill's current level, as Prayer's are.
 
+const Items = require("./summoning/Items.Summoning.js");
 const Familiars = require("./summoning/Familiars.Summoning.js");
 const Specials = require("./summoning/Specials.Summoning.js");
 const Creation = require("./summoning/Creation.Summoning.js");
@@ -33,6 +34,7 @@ module.exports = {
   start(api) {
     const { core } = api;
     const skill = summoning(core);
+    Items.start(api);
     Familiars.start(api);
     Potion.start(api);
     Content.start(api);

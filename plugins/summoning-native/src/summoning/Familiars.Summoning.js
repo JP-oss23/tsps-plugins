@@ -4,6 +4,7 @@
 // other players in the Wilderness, carries or finds items, and goes when its time is over, when it is dismissed and when its owner leaves (it is saved, and back at the next login).
 
 const Eyes = require("../Game.js").core().RemoteView;
+const Items = require("./Items.Summoning.js");
 const { FAMILIARS, byNpc, SAVED_ATTRIBUTE, animation, graphic, number, summoning } = require("./Data.Summoning.js");
 
 /** Further away than this it comes to its owner by itself. */
@@ -117,7 +118,7 @@ function comeBack(player, at = null, face = null) {
 
 function save(player) {
   const familiar = familiars.get(player);
-  player.setAttribute(SAVED_ATTRIBUTE, familiar ? { npc: familiar.row.npc, ticks: familiar.ticks, points: familiar.points, hitpoints: familiar.away?.hitpoints ?? familiar.npc?.getHitpoints?.(), drained: familiar.drained, items: { ...familiar.items } } : null);
+  player.setAttribute(SAVED_ATTRIBUTE, familiar ? { npc: familiar.row.npc, ticks: familiar.ticks, points: familiar.points, hitpoints: familiar.away?.hitpoints ?? familiar.npc?.getHitpoints?.(), drained: familiar.drained, items: Items.savedAll(familiar.items) } : null);
 }
 
 const familiarOf = (row, npc, saved = {}) => ({ row, npc, ticks: saved.ticks ?? row.ticks, points: saved.points ?? FULL_SPECIAL, items: { ...saved.items }, drained: saved.drained ?? 0, nextAttack: 0, busyUntil: 0 });
@@ -182,9 +183,11 @@ function store(player, itemId, most = Infinity) {
   if (familiar.row.name.startsWith("Abyssal") && !ESSENCE.includes(itemId)) return player.sendMessage("Your familiar can only hold unnoted essence.");
   const definition = player.getInventory().getItems().find((item) => item?.getId() === itemId)?.getDefinition();
   if (!definition?.isTradeable() || definition.isStackable()) return player.sendMessage("Your familiar can't carry that.");
-  const amount = Math.min(most, player.getInventory().getAmount(itemId), familiar.row.slots - held(familiar));
+  const plain = Items.plain(player, itemId);
+  if (!plain) return player.sendMessage("Your familiar can't carry something with charges or the like on it.");
+  const amount = Math.min(most, plain, familiar.row.slots - held(familiar));
   if (amount <= 0) return player.sendMessage("Your familiar can't carry any more items.");
-  player.getInventory().deleteNumber(itemId, amount);
+  Items.takePlain(player, itemId, amount);
   familiar.items[itemId] = (familiar.items[itemId] ?? 0) + amount;
   save(player);
 }
@@ -438,7 +441,7 @@ function start(pluginApi) {
   Eyes.addLookouts(() => [...familiars.values()].filter(({ npc, stays, away }) => stays && !away && npc?.isRegistered()).map(({ npc }) => { const at = npc.getLocation(); return { x: at.getX(), y: at.getY(), z: at.getZ() }; }), "summoning");
   api.onPlayerLogin(({ player }) => {
     const saved = player.getAttribute(SAVED_ATTRIBUTE), row = saved && FAMILIARS.find((familiar) => familiar.npc === saved.npc);
-    if (row) summon(player, row, saved);
+    if (row) summon(player, row, { ...saved, items: Items.restoreAll(player, saved.items) });
   });
   api.onPlayerLogout(({ player }) => {
     const familiar = familiars.get(player);

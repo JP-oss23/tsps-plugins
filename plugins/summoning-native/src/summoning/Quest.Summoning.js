@@ -7,7 +7,7 @@ const { number, summoning, animation, graphic } = require("./Data.Summoning.js")
 const Familiars = require("./Familiars.Summoning.js");
 const { npc, me, note, run, start: talk } = require("../Talk.js");
 
-const NAME = "Wolf Whistle", KEY = "wolf_whistle", ATTRIBUTE = "summoning:wolf-whistle", VARP = 7901;
+const NAME = "Wolf Whistle", KEY = "wolf_whistle", ATTRIBUTE = "summoning:wolf-whistle", VARP = 7961;
 /**
  * look: go and see what is upstairs. seen: tell Pikkupstix. started: bring wolf bones. taught: make the pouch and the scrolls.
  * ready: go up with them. scared: it is gone. The first two came later and are saved as `started` with RABBIT beside it, so that who
@@ -431,6 +431,7 @@ function start(pluginApi, addExperience) {
   api.persistAttribute(RABBIT, 0);
   quest = registerQuest(api, {
     key: KEY, name: NAME, varpId: VARP, startedValue: 1, completionValue: STAGE.done, questPoints: 1, completionJingleId: 152,
+    list: { rowId: number("summoning:wolf-whistle") },
     scrollItemId: number("summoning:spirit-wolf-pouch"),
     otherRewards: [`${XP} Summoning XP`, `${CHARMS} gold charms`, "Access to the Summoning skill"],
     readStage: (player) => Number(player.getAttribute(ATTRIBUTE)) || 0,

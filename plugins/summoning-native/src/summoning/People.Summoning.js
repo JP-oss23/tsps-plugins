@@ -3,6 +3,7 @@
 // The people of the skill: Pikkupstix and his cape, the two owners of a pet shop, Bogrog, and the zoo's penguin keeper with his egg.
 
 const { number, summoning } = require("./Data.Summoning.js");
+const Items = require("./Items.Summoning.js");
 const Headgear = require("./Headgear.Summoning.js");
 const Quest = require("./Quest.Summoning.js");
 const Creation = require("./Creation.Summoning.js");
@@ -136,6 +137,7 @@ function sellShards(player, npcId) {
     player.setEnteredAmountAction({ execute(wanted) {
       const amount = Math.min(wanted, inventory(player).getAmount(SHARDS));
       if (!(amount > 0)) return;
+      if (!Items.fits(player, [[SHARDS, amount]], COINS, amount * SHARD_PRICE)) return player.sendMessage("You don't have enough inventory space for the coins.");
       inventory(player).deleteNumber(SHARDS, amount);
       inventory(player).adds(COINS, amount * SHARD_PRICE);
       player.sendMessage(`You sell ${amount} spirit shard${amount === 1 ? "" : "s"} for ${amount * SHARD_PRICE} coins.`);

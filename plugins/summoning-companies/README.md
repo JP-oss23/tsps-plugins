@@ -152,4 +152,4 @@ There are two quicker ways to pick a company. Click any of its members. Or click
 
 ## Where it comes from
 
-The people, their movements and the graphics are Old School's own. The icons, the pose with the orb and most heads in the tab are made for this plugin from Old School's models. Companies never were in the game: all numbers are this plugin's own.
+The people, their movements and the graphics are Old School's own. The icons, the pose with the orb and most heads in the tab are made for this plugin from Old School's models. Old School's models and images belong to Jagex, and this plugin's licence doesn't cover them. Companies never were in the game: all numbers are this plugin's own.

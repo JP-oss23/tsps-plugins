@@ -6,6 +6,7 @@
 const Eyes = require("../Game.js").core().RemoteView;
 const Route = require("./Route.Companies.js");
 const Familiars = require("../Game.js").summoning("Familiars");
+const Items = require("../Game.js").summoning("Items");
 const { FAMILIARS, number, summoning, animation, graphic } = require("../Game.js").summoning("Data");
 
 const COMPANIES = FAMILIARS.filter((row) => row.company);
@@ -252,7 +253,7 @@ function bring(player, company, missing = false) {
 }
 
 function save(player) {
-  const list = of(player).map(({ row, level, ticks, points, drained, items, members }) => ({ key: row.company.key, level, ticks, points, drained, items: { ...items }, members: members.filter((member) => !member.dying).map(({ look, npc, hitpoints }) => ({ look, hitpoints: npc?.getHitpoints() ?? hitpoints })) }));
+  const list = of(player).map(({ row, level, ticks, points, drained, items, members }) => ({ key: row.company.key, level, ticks, points, drained, items: Items.savedAll(items), members: members.filter((member) => !member.dying).map(({ look, npc, hitpoints }) => ({ look, hitpoints: npc?.getHitpoints() ?? hitpoints })) }));
   player.setAttribute(SAVED_ATTRIBUTE, list.length ? list : null);
 }
 
@@ -720,7 +721,7 @@ function start(pluginApi) {
   api.onPlayerLogin(({ player }) => {
     for (const saved of player.getAttribute(SAVED_ATTRIBUTE) ?? NONE) {
       const row = COMPANIES.find(({ company }) => company.key === saved.key);
-      if (row && saved.members?.length) add(player, row, saved);
+      if (row && saved.members?.length) add(player, row, { ...saved, items: Items.restoreAll(player, saved.items) });
     }
   });
   api.onPlayerLogout(({ player }) => {

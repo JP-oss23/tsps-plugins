@@ -4,11 +4,13 @@
 // of the incubators they use. The object looks at a varp of its own, so each player sees their own egg.
 
 const { number } = require("./Data.Summoning.js");
+const Items = require("./Items.Summoning.js");
 const Pets = require("./Pets.Summoning.js");
 
 const INCUBATORS = [number("summoning:incubator"), number("summoning:incubator-empty"), number("summoning:incubator-egg")];
-const VARP = 7900, ATTRIBUTE = "summoning:incubator";
+const VARP = 7960, ATTRIBUTE = "summoning:incubator";
 const MINUTE = 60_000;
+const UNKNOWN = "You don't recognise the egg in it. It stays in there for now.";
 /** Egg: what comes out, the level it needs and how many minutes it takes. */
 const EGGS = {
   "summoning:penguin-egg": ["penguin", 30, 30], "summoning:raven-egg": ["raven", 50, 30],
@@ -21,7 +23,12 @@ const eggs = new Map(Object.entries(EGGS).map(([egg, row]) => [number(/^\d+$/.te
 
 let core = null, levelOf = null;
 
-const inside = (player) => player.getAttribute(ATTRIBUTE) ?? null;
+/** The egg of a player with its number of now (undefined when its plugin is gone; it stays where it is then). */
+function inside(player) {
+  const egg = player.getAttribute(ATTRIBUTE);
+  return egg ? { ...egg, item: Items.known(egg.item) } : null;
+}
+const keep = (player, egg) => player.setAttribute(ATTRIBUTE, egg && { ...egg, item: Items.saved(egg.item) });
 const show = (player) => player.getPacketSender().sendConfig(VARP, inside(player) ? 1 : 0);
 const nameOf = (item) => core.ItemDefinition.forId(item).getName().toLowerCase();
 /** Different looks of the same animal: any of them can come out. */
@@ -38,7 +45,7 @@ function place(player, item) {
   if (levelOf(player) < level) return player.sendMessage(`You need a Summoning level of ${level} to incubate this egg.`);
   player.getInventory().deleteNumber(item, 1);
   player.performAnimation(new core.Animation(833));
-  player.setAttribute(ATTRIBUTE, { item, ready: Date.now() + minutes * MINUTE, told: false });
+  keep(player, { item, ready: Date.now() + minutes * MINUTE, told: false });
   show(player);
   player.sendMessage("You place the egg in the incubator.");
 }
@@ -46,17 +53,18 @@ function place(player, item) {
 function inspect(player) {
   const egg = inside(player);
   if (!egg) return player.sendMessage("The incubator is currently empty.");
+  if (!eggs.has(egg.item)) return player.sendMessage(UNKNOWN);
   if (egg.ready <= Date.now()) return player.sendMessage("The egg inside has finished incubating.");
   player.sendMessage(`There is currently a ${nameOf(egg.item)} incubating.`);
 }
 
 function take(player) {
   const egg = inside(player);
-  if (!egg) return inspect(player);
+  if (!egg || !eggs.has(egg.item)) return inspect(player);
   if (egg.ready > Date.now()) return player.sendMessage("That egg hasn't finished incubating!");
   if (player.getInventory().isFull()) return player.sendMessage("You don't have enough inventory space.");
   const pet = hatch(eggs.get(egg.item)[0]);
-  player.setAttribute(ATTRIBUTE, null);
+  keep(player, null);
   show(player);
   player.getInventory().adds(pet, 1);
   player.sendMessage(`You take your ${nameOf(pet)} out of the incubator.`);
@@ -81,8 +89,8 @@ function start(api, summoningLevel) {
   });
   api.onPlayerProcess(({ player }) => {
     const egg = inside(player);
-    if (!egg || egg.told || egg.ready > Date.now()) return;
-    player.setAttribute(ATTRIBUTE, { ...egg, told: true });
+    if (!egg || egg.told || !eggs.has(egg.item) || egg.ready > Date.now()) return;
+    keep(player, { ...egg, told: true });
     player.sendMessage(`Your ${nameOf(egg.item)} has finished hatching.`);
   });
 }

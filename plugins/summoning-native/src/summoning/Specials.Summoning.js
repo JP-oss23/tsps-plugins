@@ -3,6 +3,7 @@
 // The special moves: a scroll and special move points make the familiar do its trick. Each row of familiars.json says which kind it
 // is and with what numbers. A kind returns true when it was done; then the scroll and the points are used.
 
+const Items = require("./Items.Summoning.js");
 const Headgear = require("./Headgear.Summoning.js");
 const Familiars = require("./Familiars.Summoning.js");
 const Main = require("../Game.js").main();
@@ -219,7 +220,8 @@ const KINDS = {
   bank(player, { row, npc }, _special, item) {
     if (!item) { player.sendMessage("To cast Winter Storage, use the Cast button in your familiar's tab on an item."); return false; }
     if (item === number(row.scroll) && player.getInventory().getAmount(item) < 2) { player.sendMessage("The yak refuses to bank the scroll powering its special."); return false; }
-    if (!toBank(player, [[item, 1]])) return false;
+    if (!Items.plain(player, item)) { player.sendMessage("The yak can't send something with charges or the like on it."); return false; }
+    if (!toBank(player, [[item, 1]]).length) return false;
     npc.forceChat("Baroo!");
     return true;
   },
@@ -284,23 +286,27 @@ const KINDS = {
   },
   /** Sends all essence to the bank, what the titan carries as well. */
   essence(player, { items }) {
-    const inventory = player.getInventory(), sent = [1436, 7936].map((id) => [id, inventory.getAmount(id), items[id] ?? 0]).filter(([, carried, held]) => carried + held > 0);
+    const inventory = player.getInventory(), sent = [1436, 7936].map((id) => [id, Items.plain(player, id), items[id] ?? 0]).filter(([, carried, held]) => carried + held > 0);
     if (!sent.length) { player.sendMessage("You have no essence for your familiar to bank."); return false; }
-    if (!toBank(player, sent.map(([id, carried, held]) => [id, carried, held]))) return false;
-    for (const [id] of sent) delete items[id];
-    return true;
+    const gone = toBank(player, sent);
+    for (const id of gone) delete items[id];
+    if (gone.length) Familiars.save(player);
+    return gone.length > 0;
   },
 };
 
+/** Sends [item, how many of the inventory, how many of the familiar] rows to the bank, and says which items went. */
 function toBank(player, items) {
+  const sent = [];
   for (const [id, amount, held = 0] of items) {
     const tab = core.Bank.getTabForItem(player, id), bank = player.getBank(tab);
-    if (bank.getFreeSlots() <= 0 && !bank.contains(id)) { player.sendMessage("Your bank is full."); return false; }
-    if (amount) player.getInventory().deleteNumber(id, amount);
+    if (bank.getFreeSlots() <= 0 && !bank.contains(id)) { player.sendMessage("Your bank is full."); break; }
+    if (amount) Items.takePlain(player, id, amount);
     bank.adds(id, amount + held);
+    sent.push(id);
   }
-  player.sendMessage("Your familiar sent it to your bank.");
-  return true;
+  if (sent.length) player.sendMessage("Your familiar sent it to your bank.");
+  return sent;
 }
 
 /** The part that every special move has: the scroll, the points, the arms of its owner and the experience. False when it can't be done now, and it said why. */

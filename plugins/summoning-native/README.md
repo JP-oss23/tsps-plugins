@@ -71,6 +71,14 @@ Half of your Summoning level counts for your combat level as Prayer does, so the
 - Heads in the tab are bigger than in 2009, so that each fills its box.
 - Hidden levels for Firemaking and stalls are a second chance on a failed roll, about 1 in 100 for each level.
 
+## Where it comes from
+
+- **Models, animations, graphics and images:** from the game's cache of 2009 (revision 530), and the two houses from that of June 2010, both through [OpenRS2](https://archive.openrs2.org). They belong to Jagex, as the game's own cache does. This plugin's licence doesn't cover them, and there is no separate permission to redistribute them.
+- **Wolf Whistle:** the steps and the lines of the quest were read from [2009scape](https://gitlab.com/2009scape), which has the text of the game of 2009. 2009scape is AGPL. None of its code is in here, but the lines are the same.
+- **Numbers** (levels, experience, times and chances): also read from 2009scape, as facts about the game.
+- **The lines of familiars, pets, Pikkupstix, Bogrog and the pet shop owners, and the texts for enchanting and the incubator:** from [void](https://github.com/GregHib/void), BSD 3-Clause. Its notice is in [LICENSE](LICENSE).
+- **The code** is this plugin's own, under the licence in [LICENSE](LICENSE).
+
 ## Familiars of another plugin
 
 Another plugin can add familiars without changing this one, as [`summoning-mounts`](../summoning-mounts) and [`summoning-companies`](../summoning-companies) do. Listen with `api.onCustomEvent`:

@@ -65,3 +65,7 @@ Whoever hits you up there can hit your mount too: about half of the hits on you 
 - A wall doesn't lie on water, and it only works on the ground: it can't be cast on somebody who flies, and doesn't hurt who flies over it. The same goes for the boulder. The three breaths of the King Black Dragon do work on who flies.
 - A mount looks at who its rider fights, also where it may not join in: another player outside multicombat areas.
 - Someone else can see a dragon a moment later than it takes off.
+
+## Where it comes from
+
+The dragons, their attacks and the fire and ice on the ground are Old School's own. The breath is made after that of the Archive Guardian. The poses of the rider, the eagle's movements, its look in the air, the rock and the pictures on the pouches and scrolls are made for this plugin from Old School's models. Old School's models and images belong to Jagex, and this plugin's licence doesn't cover them. These familiars never were in the game: their levels and numbers follow those of the familiars of 2009 around them.

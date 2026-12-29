@@ -5,6 +5,7 @@
 
 const { FAMILIARS, animation, number, summoning } = require("./Data.Summoning.js");
 const { GROUPS, GRID, COLOUR, frameOf, uid } = require("./Layout.Summoning.js");
+const Items = require("./Items.Summoning.js");
 const { id } = require("../Game.js");
 
 const SCROLLS_PER_POUCH = 10;
@@ -77,8 +78,10 @@ function make(player, name, row, wanted) {
   const finish = () => {
     const count = Math.min(wanted, most(player, window, row));
     if (!player.isRegistered() || count <= 0) return;
-    for (const [item, amount] of window.needs(row)) inventory.deleteNumber(number(item), amount * count);
-    inventory.adds(number(window.product(row)), window.each(row) * count);
+    const inputs = window.needs(row).map(([item, amount]) => [number(item), amount * count]), product = number(window.product(row)), made = window.each(row) * count;
+    if (!Items.fits(player, inputs, product, made)) return player.sendMessage("You don't have enough inventory space.");
+    for (const [item, amount] of inputs) inventory.deleteNumber(item, amount);
+    inventory.adds(product, made);
     if (window.xp) gain(player, window.xp(row) * count);
   };
   if (!window.makes) { finish(); return render(player, name); }

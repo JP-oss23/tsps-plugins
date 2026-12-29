@@ -7,6 +7,7 @@
 const { id } = require("../Game.js");
 const Layout = require("../Game.js").summoning("Layout");
 const { number, spawns, animation } = require("../Game.js").summoning("Data");
+const Items = require("../Game.js").summoning("Items");
 const Companies = require("./Companies.Companies.js");
 const { MOST_LEVEL } = Companies;
 
@@ -89,14 +90,16 @@ function formsOf(item) {
   return note > 0 && note !== item ? [item, note] : [item];
 }
 const amountOf = (player, item) => formsOf(item).reduce((sum, form) => sum + player.getInventory().getAmount(form), 0);
-function take(player, item, amount) {
+/** What goes for so many of an item, as [item or its note, amount] rows. */
+function takes(player, item, amount) {
   let left = amount;
-  for (const form of formsOf(item)) {
+  return formsOf(item).map((form) => {
     const now = Math.min(left, player.getInventory().getAmount(form));
-    if (now > 0) player.getInventory().deleteNumber(form, now);
     left -= now;
-  }
+    return [form, now];
+  }).filter(([, now]) => now > 0);
 }
+const take = (player, item, amount) => { for (const [form, now] of takes(player, item, amount)) player.getInventory().deleteNumber(form, now); };
 /** A short number: 12K. */
 const short = (amount) => (amount > 9999 ? `${Math.floor(amount / 1000)}K` : String(amount));
 
@@ -107,6 +110,7 @@ function refusal(player, { row, from, to }) {
   if (from && !amountOf(player, pouchOf(row, from))) return "You don't have that pouch.";
   const lacks = cost.needs.find(([item, amount]) => amountOf(player, item) < amount);
   if (lacks) return `You need more: ${lacks[1]} x ${core.ItemDefinition.forId(lacks[0]).getName().toLowerCase()}.`;
+  if (!Items.fits(player, [...(from ? [[pouchOf(row, from), 1]] : []), ...cost.needs.flatMap(([item, amount]) => takes(player, item, amount))], pouchOf(row, to), 1)) return "You need a free inventory slot.";
   return byObelisk(player) ? null : "Stand near an obelisk of Summoning to do that.";
 }
 
