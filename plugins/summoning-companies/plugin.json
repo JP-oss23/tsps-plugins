@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "description": "Summon small groups, from chickens (Summoning 10) to aviansies (94). How to play: 1) Make a company's pouch at the Summoning obelisk and click Summon. 2) Open the summoning tab and tick who should listen. 3) Click an order: Move, Attack, Gather or Bring, then click the target. Follow, Stay, Guard and Call work at once. 4) Upgrade pouches up to level 10 at an obelisk. 5) Buy the Orb of command from Pikkupstix to lead them from above. Needs summoning-native and the client plugin Summoning.",
   "category": "Summoning",
+  "requiredClientPlugins": ["summoning"],
   "source": "src/SummoningCompanies.entry.js",
   "cache": {
     "items": {

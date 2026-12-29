@@ -17,13 +17,7 @@ Summon a small group instead of one creature. They walk with you, fight, guard, 
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
 2. Install the release ZIP through **Plugins** (first `summoning-native`, then this one) and restart the server.
-3. Let the world require the **Summoning client plugin**, which aims orders and shows the view of the Orb of command. In `server/data/definitions/world.json`:
-
-   ```json
-   "clientProfile": { "required": ["summoning"] }
-   ```
-
-   Or pick it in the world's settings, under **Client → Required plugins**. Without it the tab, the list under the orb and the orders that need no target still work, and the others say what is missing.
+3. The plugin requests the **Summoning client plugin** automatically for targeted orders and the Orb of command view. Without it the tab, the list under the orb and the orders that need no target still work, and the others say what is missing.
 
 From a checkout of this repository:
 

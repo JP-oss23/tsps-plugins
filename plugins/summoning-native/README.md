@@ -21,7 +21,7 @@ Click **Summoning** in the skills tab for the list of everything you unlock.
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
 2. Install the release ZIP through **Plugins** and restart the server.
-3. With Mounts or Companies too, let the world require the Summoning client plugin: see their pages.
+3. Mounts and Companies each request the Summoning client plugin automatically. Base Summoning works without it.
 
 From a checkout of this repository:
 
