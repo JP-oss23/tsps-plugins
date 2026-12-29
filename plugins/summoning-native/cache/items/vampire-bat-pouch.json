@@ -1,0 +1,1 @@
+{"fields":{"name":"Vampire bat pouch","examine":"I can summon a familiar with this.","model":"models:m30640","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"inventoryActions":["Summon",null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":true,"ambient":25},"stats":{"value":2449}}

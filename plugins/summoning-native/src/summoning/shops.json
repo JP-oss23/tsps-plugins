@@ -1,0 +1,257 @@
+[
+  {
+    "id": "summoning:shop",
+    "name": "Pikkupstix's Summoning Shop",
+    "currency": "COINS",
+    "generalStore": false,
+    "originalStock": [
+      {
+        "id": "summoning:pouch",
+        "amount": 5000,
+        "restockTicks": 1
+      },
+      {
+        "id": "summoning:spirit-shards",
+        "amount": 125000,
+        "restockTicks": 1
+      },
+      {
+        "id": "summoning:abyssal-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:carved-evil-turnip",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:cockatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:coraxatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:fishbowl",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:flowers",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:guthatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:honeycomb",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:obsidian-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:pengatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:phoenix-quill",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:ravager-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:saratrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:shifter-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:spinner-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:talon-beast-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:torcher-charm",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:vulatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:zamatrice-egg",
+        "amount": 50,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:antlers",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:lizard-skull",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:feather-headdress-blue",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:feather-headdress-yellow",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:feather-headdress-red",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:feather-headdress-stripy",
+        "amount": 10,
+        "restockTicks": 100
+      },
+      {
+        "id": "summoning:feather-headdress-orange",
+        "amount": 10,
+        "restockTicks": 100
+      }
+    ],
+    "prices": {
+      "summoning:pouch": 1,
+      "summoning:spirit-shards": 25,
+      "summoning:abyssal-charm": 100,
+      "summoning:carved-evil-turnip": 100,
+      "summoning:cockatrice-egg": 100,
+      "summoning:coraxatrice-egg": 1000,
+      "summoning:fishbowl": 100,
+      "summoning:flowers": 100,
+      "summoning:guthatrice-egg": 1000,
+      "summoning:honeycomb": 100,
+      "summoning:obsidian-charm": 100,
+      "summoning:pengatrice-egg": 1000,
+      "summoning:phoenix-quill": 100,
+      "summoning:ravager-charm": 100,
+      "summoning:saratrice-egg": 1000,
+      "summoning:shifter-charm": 100,
+      "summoning:spinner-charm": 100,
+      "summoning:talon-beast-charm": 100,
+      "summoning:torcher-charm": 100,
+      "summoning:vulatrice-egg": 1000,
+      "summoning:zamatrice-egg": 1000,
+      "summoning:antlers": 500,
+      "summoning:lizard-skull": 1500,
+      "summoning:feather-headdress-blue": 5000,
+      "summoning:feather-headdress-yellow": 5000,
+      "summoning:feather-headdress-red": 5000,
+      "summoning:feather-headdress-stripy": 5000,
+      "summoning:feather-headdress-orange": 5000
+    },
+    "keepers": [
+      "summoning:pikkupstix"
+    ]
+  },
+  {
+    "id": "summoning:bogrog-shop",
+    "name": "Bogrog's Summoning Shop",
+    "currency": "COINS",
+    "generalStore": false,
+    "originalStock": [
+      {
+        "id": "summoning:pouch",
+        "amount": 5000,
+        "restockTicks": 1
+      },
+      {
+        "id": "summoning:spirit-shards",
+        "amount": 125000,
+        "restockTicks": 1
+      }
+    ],
+    "prices": {
+      "summoning:pouch": 1,
+      "summoning:spirit-shards": 25
+    },
+    "keepers": [
+      "summoning:bogrog"
+    ]
+  },
+  {
+    "id": "summoning:pet-shop",
+    "name": "Pet Shop",
+    "currency": "COINS",
+    "generalStore": false,
+    "originalStock": [
+      {
+        "id": "summoning:nuts",
+        "amount": 10,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:flies",
+        "amount": 1000,
+        "restockTicks": 1
+      },
+      {
+        "id": "summoning:rock-fragments",
+        "amount": 10,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:beetle-bits",
+        "amount": 10,
+        "restockTicks": 50
+      },
+      {
+        "id": "summoning:ground-fishing-bait",
+        "amount": 1000,
+        "restockTicks": 1
+      },
+      {
+        "id": "summoning:spirit-shards",
+        "amount": 125000,
+        "restockTicks": 1
+      }
+    ],
+    "prices": {
+      "summoning:nuts": 2,
+      "summoning:flies": 2,
+      "summoning:beetle-bits": 2,
+      "summoning:ground-fishing-bait": 4,
+      "summoning:spirit-shards": 25
+    },
+    "keepers": [
+      "summoning:pet-shop-owner-yanille",
+      "summoning:pet-shop-owner-taverley"
+    ]
+  }
+]

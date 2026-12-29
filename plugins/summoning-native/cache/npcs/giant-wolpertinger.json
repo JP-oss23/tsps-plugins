@@ -1,0 +1,1 @@
+{"fields":{"name":"Giant wolpertinger","modelIds":["models:m31640"],"size":3,"idleSeqId":"animations:a8504","walkSeqId":"animations:a8505","widthScale":100,"heightScale":100,"combatLevel":91,"isInteractable":true,"isClickable":true,"drawMapDot":true,"rotationSpeed":32,"actions":["Attack",null,null,null,null]}}

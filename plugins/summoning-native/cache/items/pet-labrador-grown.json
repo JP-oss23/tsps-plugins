@@ -1,0 +1,1 @@
+{"fields":{"name":"Labrador","examine":"It can walk behind you.","model":"models:m30564","zoom2d":595,"xan2d":2045,"yan2d":1829,"zan2d":0,"offsetX2d":5,"offsetY2d":-5,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

@@ -1,0 +1,1 @@
+{"copyFrom":971,"fields":{"name":"Dagannoth","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:dagannoths-head"],"desc":"Smells of low tide."}}

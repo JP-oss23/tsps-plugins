@@ -1,0 +1,1 @@
+{"fields":{"name":"Flies","examine":"A pot of tasty flies.","model":"models:m31530","zoom2d":1168,"xan2d":603,"yan2d":1829,"zan2d":0,"offsetX2d":5,"offsetY2d":9,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"ambient":25},"stats":{"value":2}}

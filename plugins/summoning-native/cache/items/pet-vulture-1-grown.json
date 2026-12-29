@@ -1,0 +1,1 @@
+{"fields":{"name":"Vulture","examine":"It can walk behind you.","model":"models:m30548","zoom2d":1616,"xan2d":2006,"yan2d":1781,"zan2d":0,"offsetX2d":1,"offsetY2d":-13,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

@@ -1,0 +1,1 @@
+{"copyFrom":1411,"fields":{"name":"Dwarf","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"desc":"Small, slow and very hard to knock over."}}

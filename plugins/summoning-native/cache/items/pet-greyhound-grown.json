@@ -1,0 +1,1 @@
+{"fields":{"name":"Greyhound","examine":"It can walk behind you.","model":"models:m30547","zoom2d":345,"xan2d":33,"yan2d":1934,"zan2d":0,"offsetX2d":3,"offsetY2d":-1,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

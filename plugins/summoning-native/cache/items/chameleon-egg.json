@@ -1,0 +1,1 @@
+{"fields":{"name":"Chameleon egg","examine":"An egg. It needs to be kept warm.","model":"models:m30384","zoom2d":663,"xan2d":2033,"yan2d":1673,"zan2d":0,"offsetX2d":-5,"offsetY2d":1,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":true},"stats":{"value":100}}

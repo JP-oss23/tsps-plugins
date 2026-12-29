@@ -1,0 +1,1 @@
+{"fields":{"name":"Spirit shards","examine":"I could use this to make a Summoning pouch.","model":"models:m31279","zoom2d":1308,"xan2d":553,"yan2d":1950,"zan2d":0,"offsetX2d":3,"offsetY2d":1,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":1,"isTradable":true,"ambient":25},"stats":{"value":25}}

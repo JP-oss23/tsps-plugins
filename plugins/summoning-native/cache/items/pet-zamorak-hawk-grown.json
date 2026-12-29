@@ -1,0 +1,1 @@
+{"fields":{"name":"Zamorak bird","examine":"It can walk behind you.","model":"models:m30563","zoom2d":1616,"xan2d":3,"yan2d":1808,"zan2d":0,"offsetX2d":11,"offsetY2d":-30,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"recolorFrom":[23085,23205,23324],"recolorTo":[786,908,906]},"stats":{"value":1}}

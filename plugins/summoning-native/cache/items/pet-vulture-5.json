@@ -1,0 +1,1 @@
+{"fields":{"name":"Vulture chick","examine":"A tiny one: it can walk behind you.","model":"models:m30548","zoom2d":2384,"xan2d":0,"yan2d":1784,"zan2d":0,"offsetX2d":7,"offsetY2d":-17,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"recolorFrom":[3422,6470],"recolorTo":[6490,49]},"stats":{"value":1}}

@@ -1,0 +1,1 @@
+{"copyFrom":6916,"fields":{"name":"Lizardman","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:lizardmen-head"],"desc":"Cold blood, sharp teeth."}}

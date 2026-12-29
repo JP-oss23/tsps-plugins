@@ -1,0 +1,6894 @@
+{
+ "Spirit wolf": {
+  "talk": [
+   {
+    "if": "bones",
+    "then": [
+     {
+      "npc": "Whuff-whuff! Arf!<br>(Throw the bone! I want to chase!)"
+     },
+     {
+      "player": "I can't just throw bones away - I need them to train my Prayer!",
+      "mood": "Laugh"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Whurf?<br>(What are you doing?)"
+      },
+      {
+       "player": "Oh, just some...biped thing. I'm sure it would bored you."
+      }
+     ],
+     [
+      {
+       "npc": "Bark! Bark!<br>(Danger!)"
+      },
+      {
+       "player": "Where?",
+       "mood": "Shock"
+      },
+      {
+       "npc": "Whiiiine...<br>(False alarm...)"
+      }
+     ],
+     [
+      {
+       "npc": "Pant pant whine?<br>(When am I going to get to chase something?)"
+      },
+      {
+       "player": "Oh, I'm sure we'll find something for you in a bit.",
+       "mood": "Laugh"
+      }
+     ],
+     [
+      {
+       "npc": "Whuff whuff. Pantpant awf!<br>(I smell something good. Hunting time!)"
+      },
+      {
+       "player": "We can go hunting in a moment. I just have to take care of something first."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Grrrrr...",
+   "Whuff-whuff!"
+  ]
+ },
+ "Dreadfowl": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Attack! Fight! Annihilate!"
+      },
+      {
+       "player": "It always worries me when you're so happy saying that."
+      }
+     ],
+     [
+      {
+       "npc": "Can it be fightin' time, please?"
+      },
+      {
+       "player": "Look, I'll find something for you to fight, just give me a second."
+      }
+     ],
+     [
+      {
+       "npc": "I want to fight something."
+      },
+      {
+       "player": "I'll find something for you in a minute - just be patient."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Bwaaak!",
+   "Bwuk bwuk!"
+  ]
+ },
+ "Spirit spider": {
+  "talk": [
+   {
+    "if": "flies",
+    "then": [
+     {
+      "npc": "So, do I get any of those flies?"
+     },
+     {
+      "player": "I don't know, I was saving these for a pet."
+     },
+     {
+      "npc": "I see..."
+     },
+     {
+      "player": "Look, you can have some if you want."
+     },
+     {
+      "npc": "Oh, don't do me any favours."
+     },
+     {
+      "player": "Look, here, have some!",
+      "mood": "Frustrated"
+     },
+     {
+      "npc": "Don't want them now."
+     },
+     {
+      "player": "Siiiigh...spiders.",
+      "mood": "Shifty"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Where are we going?"
+      },
+      {
+       "player": "I've not decided yet."
+      },
+      {
+       "npc": "Fine, don't tell me..."
+      },
+      {
+       "player": "Oh, okay, well, we are going..."
+      },
+      {
+       "npc": "Don't want to know now."
+      },
+      {
+       "player": "Siiiigh...spiders.",
+       "mood": "Shifty"
+      }
+     ],
+     [
+      {
+       "npc": "Who is that?"
+      },
+      {
+       "player": "Who?"
+      },
+      {
+       "npc": "The two-legs over there."
+      },
+      {
+       "player": "I can't see who you mean..."
+      },
+      {
+       "npc": "Never mind..."
+      },
+      {
+       "player": "Can you describe them a little better..."
+      },
+      {
+       "npc": "It doesn't matter now."
+      },
+      {
+       "player": "Siiiigh...spiders.",
+       "mood": "Shifty"
+      }
+     ],
+     [
+      {
+       "npc": "What are you doing?"
+      },
+      {
+       "player": "Nothing that you should concern yourself with."
+      },
+      {
+       "npc": "I see, you don't think I'm smart enough to understand..."
+      },
+      {
+       "player": "That's not it at all! Look, I was...",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Don't wanna know now."
+      },
+      {
+       "player": "Siiiigh...spiders.",
+       "mood": "Shifty"
+      }
+     ],
+     [
+      {
+       "npc": "Sigh..."
+      },
+      {
+       "player": "What is it now?",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Nothing really."
+      },
+      {
+       "player": "Oh, well that's a relief."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Clitterclatter!",
+   "Click!"
+  ]
+ },
+ "Thorny snail": {
+  "talk": [
+   {
+    "if": "snelm",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What's the matter?"
+     },
+     {
+      "npc": "Check your head..."
+     },
+     {
+      "player": "What about it... Oh, wait! Oh, this is pretty awkward..."
+     },
+     {
+      "npc": "You're wearing the spine of one of my relatives as a hat..."
+     },
+     {
+      "player": "Well more of a faux-pas, then."
+     },
+     {
+      "npc": "Just a bit..."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this running around the place is fun!"
+      },
+      {
+       "player": "I'll be it's a step up from your usually sedentary lifestyle!"
+      },
+      {
+       "npc": "True, but it's mostly seeing the sort of sights you don't get at home."
+      },
+      {
+       "player": "Such as?"
+      },
+      {
+       "npc": "Living things for a start."
+      },
+      {
+       "player": "Those are in short supply in Mort Myre, I admit."
+      }
+     ],
+     [
+      {
+       "npc": "I think my stomach is drying out..."
+      },
+      {
+       "player": "Your stomach? How do you know how it's feeling?"
+      },
+      {
+       "npc": "I am walking on it, you know..."
+      },
+      {
+       "player": "Urrgh...",
+       "mood": "Shifty"
+      }
+     ],
+     [
+      {
+       "npc": "Okay, I have to ask, what are those things you people totter about on?"
+      },
+      {
+       "player": "You mean my legs?"
+      },
+      {
+       "npc": "Yes, those. How are you supposed to eat anything through them?"
+      },
+      {
+       "player": "Well, we don't. That's what our mouths are for."
+      },
+      {
+       "npc": "Oh, right! I thought those were for expelling waste gas and hot air!"
+      },
+      {
+       "player": "Well, for a lot of people they are."
+      }
+     ],
+     [
+      {
+       "player": "Can you slow down?"
+      },
+      {
+       "npc": "Are we going too fast for you?"
+      },
+      {
+       "player": "I bet if you had to run on your internal organs you'd want a break now and then!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Slither!",
+   "Sclurp!"
+  ]
+ },
+ "Granite crab": {
+  "talk": [
+   {
+    "if": "rawFish",
+    "then": [
+     {
+      "npc": "Can I have some fish?"
+     },
+     {
+      "player": "No, I have to cook these for later."
+     },
+     {
+      "npc": "Free fish, please?"
+     },
+     {
+      "player": "No...I already told you you can't."
+     },
+     {
+      "npc": "Can it be fish time soon?"
+     },
+     {
+      "player": "Great...I get stuck with the only granite crab in existence that can't take no for an answer...",
+      "mood": "Frustrated"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Rock fish now, please?"
+      },
+      {
+       "player": "Not right now. I don't have any rock fish."
+      }
+     ],
+     [
+      {
+       "npc": "When can we go fishing? I want rock fish."
+      },
+      {
+       "player": "When I need some fish. It's not that hard to work out, right?"
+      }
+     ],
+     [
+      {
+       "npc": "I'm stealthy!"
+      },
+      {
+       "player": "Errr... of course you are."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Chitter!",
+   "Click click!"
+  ]
+ },
+ "Spirit mosquito": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "You have lovely ankles."
+      },
+      {
+       "player": "Am I meant to be pleased by that?"
+      },
+      {
+       "npc": "Thin skin. Your delicious blood is easier to get too."
+      },
+      {
+       "player": "I knew I couldn't trust you."
+      },
+      {
+       "npc": "Oh come on, you won't feel a thing..."
+      }
+     ],
+     [
+      {
+       "npc": "How about that local sports team?"
+      },
+      {
+       "player": "Which one? The gnomeball team?"
+      },
+      {
+       "npc": "I must confess: I have no idea."
+      },
+      {
+       "player": "Why did you ask, then?"
+      },
+      {
+       "npc": "I was just trying to be friendly."
+      },
+      {
+       "player": "Just trying to get to my veins, more like!"
+      }
+     ],
+     [
+      {
+       "npc": "Have you ever tasted pirate blood?"
+      },
+      {
+       "player": "Why would I drink pirate blood?"
+      },
+      {
+       "npc": "How about dwarf blood?"
+      },
+      {
+       "player": "I don't think you quite understand..."
+      },
+      {
+       "npc": "Gnome blood, then?"
+      }
+     ],
+     [
+      {
+       "npc": "I'm soooo hungry!"
+      },
+      {
+       "player": "What would you like to eat?"
+      },
+      {
+       "npc": "Well, if you're not too attached to your elbow..."
+      },
+      {
+       "player": "You can't eat my elbow! You don't have teeth!"
+      },
+      {
+       "npc": "Tell me about it. Cousin Nigel always makes fun of me. Calls me 'No-teeth'."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Bzzzzzzzzz!",
+   "Whiiiiiine!"
+  ]
+ },
+ "Desert wyrm": {
+  "talk": [
+   {
+    "if": "pickaxe",
+    "then": [
+     {
+      "npc": "If you have that pick, why make me dig?"
+     },
+     {
+      "player": "Because it's a little quicker and easier on my arms."
+     },
+     {
+      "npc": "I should take industrial action over this..."
+     },
+     {
+      "player": "You mean you won't work for me any more?"
+     },
+     {
+      "npc": "No. It means me and the lads feed you legs-first into some industrial machinery, maybe the Blast Furnace."
+     },
+     {
+      "player": "I'll just be over here, digging."
+     },
+     {
+      "npc": "That's the spirit, lad!"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "This is so unsafe...I should have a hard hat for this work..."
+      },
+      {
+       "player": "Well, I could get you a rune helm if you like - those are pretty hard."
+      },
+      {
+       "npc": "Keep that up and you'll have the union on your back!"
+      }
+     ],
+     [
+      {
+       "npc": "You can't touch me, I'm part of the union!"
+      },
+      {
+       "player": "Is that some official \"no-touching\" policy or something?"
+      },
+      {
+       "npc": "You really don't get it, do you $name?"
+      }
+     ],
+     [
+      {
+       "npc": "You know, you might want to register with the union."
+      },
+      {
+       "player": "What are the benefits?"
+      },
+      {
+       "npc": "I stop bugging you to join the union."
+      },
+      {
+       "player": "Ask that again later; I'll have to consider that generous proposal."
+      }
+     ],
+     [
+      {
+       "npc": "Why are you ignoring that good ore seam, mister?"
+      },
+      {
+       "player": "Which ore seam?"
+      },
+      {
+       "npc": "There's a good ore seam right underneath us at this very moment."
+      },
+      {
+       "player": "Great! How long will it take for you to get to it?"
+      },
+      {
+       "npc": "Five years, give or take."
+      },
+      {
+       "player": "Five years!"
+      },
+      {
+       "npc": "That's if we go opencast, mind. I could probably reach it in three if I just dug."
+      },
+      {
+       "player": "Right. I see. I think I'll skip it thanks."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Ssssss!",
+   "Hssssss!"
+  ]
+ },
+ "Spirit scorpion": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Hey, boss, how about we go to the bank?"
+      },
+      {
+       "player": "And do what?"
+      },
+      {
+       "npc": "Well, we could open by shouting, 'Stand and deliver!'"
+      },
+      {
+       "player": "Why does everything with you end with something getting held up?"
+      },
+      {
+       "npc": "That isn't true! Give me one example."
+      },
+      {
+       "player": "How about the post office?"
+      },
+      {
+       "npc": "How about another?"
+      },
+      {
+       "player": "Those junior White Knights? The ones selling the gnome crunchies?"
+      },
+      {
+       "npc": "That was self defence."
+      },
+      {
+       "player": "No! No more hold-ups, stick-ups, thefts, or heists, you got that?"
+      }
+     ],
+     [
+      {
+       "player": "Say hello to my little friend!"
+      },
+      {
+       "npc": "What?"
+      },
+      {
+       "player": "My little friend: you ignored him last time you met him."
+      },
+      {
+       "npc": "So, who is your friend?"
+      },
+      {
+       "player": "If I tell you, what is the point?"
+      }
+     ],
+     [
+      {
+       "npc": "Hey, boss, I've been thinking."
+      },
+      {
+       "player": "That's never a good sign."
+      },
+      {
+       "npc": "See, I heard about this railway..."
+      },
+      {
+       "player": "We are not robbing it!"
+      },
+      {
+       "npc": "I might not have wanted to suggest that, boss..."
+      },
+      {
+       "player": "Then what were you going to suggest?"
+      },
+      {
+       "npc": "That isn't important right now."
+      },
+      {
+       "player": "I thought as much."
+      }
+     ],
+     [
+      {
+       "npc": "Why do we never go to crossroads and rob travelers?"
+      },
+      {
+       "player": "There are already highwaymen at the good spots."
+      },
+      {
+       "npc": "Maybe we need to think bigger."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Clatter!",
+   "Clack clack!"
+  ]
+ },
+ "Spirit Tz-Kih": {
+  "talk": [
+   {
+    "if": "prayerPotion",
+    "then": [
+     {
+      "npc": "You drink pray, me drink pray."
+     },
+     {
+      "player": "What's that, Tz-Kih?"
+     },
+     {
+      "npc": "You got pray pray pot. Tz-Kih drink pray pray you, you drink pray pray pot."
+     },
+     {
+      "player": "You want to drink my Prayer points?"
+     },
+     {
+      "npc": "Yes. Pray pray."
+     },
+     {
+      "player": "Err, not right now, Tz-Kih. I, er, need them myself."
+     },
+     {
+      "player": "Sorry."
+     },
+     {
+      "npc": "But, pray praaaay...?"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "How's it going, Tz-kih?"
+      },
+      {
+       "player": "Pray pray?"
+      },
+      {
+       "npc": "Don't start with all that again."
+      },
+      {
+       "player": "Hmph, silly JalYt."
+      }
+     ],
+     [
+      {
+       "npc": "Does JalYt think Tz-kih as strong as Jad Jad?"
+      },
+      {
+       "player": "Are you as strong as TzTok-Jad? Yeah, sure, why not."
+      },
+      {
+       "npc": "Really? Thanks, JalYt. Tz-Kih strong and happy."
+      }
+     ],
+     [
+      {
+       "npc": "Have you heard of blood bat, JalYt?"
+      },
+      {
+       "player": "Blood bats? You mean vampire bats?"
+      },
+      {
+       "npc": "Yes. Blood bat."
+      },
+      {
+       "player": "Yes, I've heard of them. What about them?"
+      },
+      {
+       "npc": "Tz-Kih like blood bat, but drink pray pray not blood blood. Blood blood is yuck."
+      },
+      {
+       "player": "Thanks, Tz-Kih, that's nice to know."
+      }
+     ],
+     [
+      {
+       "npc": "Pray pray pray pray pray pray pray pray!"
+      },
+      {
+       "player": "Calm down, Tz-Kih, we'll find you something to drink soon."
+      },
+      {
+       "npc": "Pray praaaaaaaaaaaaaay!"
+      },
+      {
+       "player": "Okay, okay. Calm down!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Squee!",
+   "Squee squee!"
+  ]
+ },
+ "Albino rat": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Hey boss, we going to do anything wicked today?"
+      },
+      {
+       "player": "Well, I don't know why we would: I tend not to go around being wicked."
+      },
+      {
+       "npc": "Not even a little?"
+      },
+      {
+       "player": "Well there was that one time... I'm sorry, no wickedness today."
+      },
+      {
+       "npc": "Awwwwww..."
+      }
+     ],
+     [
+      {
+       "npc": "Hey boss, can we go and loot something now?"
+      },
+      {
+       "player": "Well, what did you have in mind?"
+      },
+      {
+       "npc": "I dunno - where are we headed?"
+      },
+      {
+       "player": "I hadn't decided yet."
+      },
+      {
+       "npc": "When we get there, let's loot something nearby!"
+      },
+      {
+       "player": "Sounds like a plan, certainly."
+      }
+     ],
+     [
+      {
+       "npc": "So what we up to today, boss?"
+      },
+      {
+       "player": "Oh I'm sure we'll find something to occupy our time."
+      },
+      {
+       "npc": "Let's go robbin' graves again!"
+      },
+      {
+       "player": "What do you mean 'again'?"
+      },
+      {
+       "npc": "Nuffin'..."
+      }
+     ],
+     [
+      {
+       "npc": "You know, boss, I don't think you're totally into this whole 'evil' thing."
+      },
+      {
+       "player": "I wonder what gave you that impression?"
+      },
+      {
+       "npc": "Well, I worked with a lot of evil people; some of the best."
+      },
+      {
+       "player": "Such as?"
+      },
+      {
+       "npc": "I'm not telling! I've got my principles to uphold."
+      },
+      {
+       "player": "There is honour amongst thieves, it would seem."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Squeee!",
+   "Squeak squeak!"
+  ]
+ },
+ "Spirit kalphite": {
+  "talk": [
+   {
+    "if": "keris",
+    "then": [
+     {
+      "npc": "How dare you!"
+     },
+     {
+      "player": "How dare I what?"
+     },
+     {
+      "npc": "That weapon offends us!"
+     },
+     {
+      "player": "How dare you!"
+     },
+     {
+      "player": "What weapon?"
+     },
+     {
+      "player": "That weapon offends us!"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "This activity is not optimal for us."
+      },
+      {
+       "player": "Well, you'll just have to put up with it for now."
+      },
+      {
+       "npc": "We would not have to 'put up' with this in the hive."
+      }
+     ],
+     [
+      {
+       "npc": "We are growing infuriated. What is our goal?"
+      },
+      {
+       "player": "Well, I haven't quite decided yet."
+      },
+      {
+       "npc": "There is no indecision in the hive."
+      },
+      {
+       "player": "Or a sense of humour or patience, it seems."
+      }
+     ],
+     [
+      {
+       "npc": "We find this to be wasteful of our time."
+      },
+      {
+       "player": "Maybe I find you wasteful..."
+      },
+      {
+       "npc": "We would not face this form of abuse in the hive."
+      }
+     ],
+     [
+      {
+       "npc": "We grow tired of your antics, biped."
+      },
+      {
+       "player": "What antics? I'm just getting on with my day."
+      },
+      {
+       "npc": "In an inefficient way. In the hive, you would be replaced."
+      },
+      {
+       "player": "In the hive this, in the hive that..."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Click click!",
+   "Hsssss!"
+  ]
+ },
+ "Compost mound": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Oi've gotta braand new comboine 'aarvester!"
+      },
+      {
+       "player": "A what?"
+      },
+      {
+       "npc": "Well, it's a flat bit a metal wi' a 'andle that I can use ta 'aarvest all combinations o' plaants."
+      },
+      {
+       "player": "You mean a spade?"
+      },
+      {
+       "npc": "Aye, 'aat'll be it."
+      }
+     ],
+     [
+      {
+       "npc": "What we be doin' 'ere, zur?"
+      },
+      {
+       "player": "Oh, I have a few things to take care of here, is all."
+      },
+      {
+       "npc": "Aye, right ye are, zur. Oi'll be roight there."
+      }
+     ],
+     [
+      {
+       "npc": "Errr...are ye gonna eat that?"
+      },
+      {
+       "player": "Eat what?"
+      },
+      {
+       "npc": "Y've got summat on yer, goin' wastin'."
+      },
+      {
+       "player": "Ewwww!"
+      },
+      {
+       "npc": "So ye don' want it then?"
+      },
+      {
+       "player": "No I do not want it! Nor do I want to put my boot in your mouth for you to clean it off."
+      },
+      {
+       "npc": "An' why not?"
+      },
+      {
+       "player": "It'll likely come out dirtier than when I put it in!"
+      }
+     ],
+     [
+      {
+       "npc": "Sigh..."
+      },
+      {
+       "player": "What's the matter?"
+      },
+      {
+       "npc": "Oi'm not 'appy carryin' round these young'uns where we're going."
+      },
+      {
+       "player": "Young'uns? Oh, the buckets of compost! Well, those wooden containers will keep them safe."
+      },
+      {
+       "npc": "'Aah, that be a mighty good point, zur."
+      }
+     ],
+     [
+      {
+       "npc": "Oi wus just a-wonderin'..."
+      },
+      {
+       "player": "Oh! What have you been eating! Your breath is making my eyes water!"
+      },
+      {
+       "npc": "Oi! Oi'm 'urt by thaat."
+      },
+      {
+       "player": "Sorry."
+      },
+      {
+       "npc": "Oi mean, oi even et some mints earlier."
+      },
+      {
+       "player": "You did?"
+      },
+      {
+       "npc": "'At's roight. Oi found some mint plaants in a big pile o' muck, and oi 'ad 'em fer me breakfast."
+      },
+      {
+       "player": "The mystery resolves itself."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Splutter!",
+   "Schlorp!"
+  ]
+ },
+ "Giant chinchompa": {
+  "talk": [
+   {
+    "if": "chinchompas",
+    "then": [
+     {
+      "npc": "Woah, woah, woah - hold up there."
+     },
+     {
+      "player": "What is it, ratty?"
+     },
+     {
+      "npc": "You got something in your backpack that you'd like to tell me about?"
+     },
+     {
+      "player": "I was wondering when you were going to bring up the chinchompa. I'm sure they like it in my inventory."
+     },
+     {
+      "npc": "Did they not teach you anything in school? Chinchompas die in hot bags. You know what happens when chinchompas die. Are you attached to your back?"
+     },
+     {
+      "player": "Medically, yes. And I kind of like it too. I get the point."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Half a pound of tuppenny rice, half a pound of treacle..."
+      },
+      {
+       "player": "I hate it when you sing that song."
+      },
+      {
+       "npc": "...that's the way the money goes..."
+      },
+      {
+       "player": "Couldn't you sing 'Kumbaya' or something?"
+      },
+      {
+       "npc": "...BANG, goes the chinchompa!"
+      },
+      {
+       "player": "Sheesh."
+      }
+     ],
+     [
+      {
+       "npc": "What's small, brown and blows up?"
+      },
+      {
+       "player": "A brown balloon?"
+      },
+      {
+       "npc": "A chinchompa! Pull my finger."
+      },
+      {
+       "player": "I'm not pulling your finger."
+      },
+      {
+       "npc": "Nothing will happen. Truuuuust meeeeee."
+      },
+      {
+       "player": "Oh, go away."
+      }
+     ],
+     [
+      {
+       "npc": "I spy, with my little eye, something beginning with 'B'."
+      },
+      {
+       "player": "Bomb? Bang? Boom? Blowing-up-little-chipmunk?"
+      },
+      {
+       "npc": "No. Body odour. You should wash a bit more."
+      },
+      {
+       "player": "Well, that was pleasant. You don't smell all that great either, you know."
+      },
+      {
+       "npc": "Stop talking, stop talking! Your breath stinks!"
+      },
+      {
+       "player": "We're never going to get on, are we?"
+      }
+     ],
+     [
+      {
+       "npc": "I seem to have found a paper bag."
+      },
+      {
+       "player": "Well done. Anything in it?"
+      },
+      {
+       "npc": "Hmmm. Let me see. It seems to be full of some highly sought after, very expensive...chinchompa breath!"
+      },
+      {
+       "player": "No, don't pop it!"
+      },
+      {
+       "say": "*BANG!!*"
+      },
+      {
+       "player": "You just cannot help yourself, can you?"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Squeek!",
+   "Squeek squeek!"
+  ]
+ },
+ "Vampire bat": {
+  "talk": [
+   {
+    "if": "hurt50",
+    "then": [
+     {
+      "npc": "You're vasting all that blood, can I have some?"
+     },
+     {
+      "player": "No!"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Ven are you going to feed me?"
+      },
+      {
+       "player": "Well for a start, I'm not giving you any of my blood."
+      }
+     ],
+     [
+      {
+       "npc": "I want to eat something."
+      },
+      {
+       "player": "I'm sure you do; let's go see what we can find."
+      }
+     ],
+     [
+      {
+       "npc": "Ven can I eat something?"
+      },
+      {
+       "player": "Just as soon as I find something to attack."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Squeak!",
+   "Squeak squeak!"
+  ]
+ },
+ "Honey badger": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "*An outpouring of sanity-straining abuse*"
+      },
+      {
+       "player": "Why do I talk to you again?"
+      }
+     ],
+     [
+      {
+       "npc": "*An outpouring of spittal-flecked insults.*"
+      },
+      {
+       "player": "Why do I talk to you again?"
+      }
+     ],
+     [
+      {
+       "npc": "*A lambasting of visibly illustrated obscenities.*"
+      },
+      {
+       "player": "Why do I talk to you again?"
+      }
+     ],
+     [
+      {
+       "npc": "*A tirade of biologically questionable threats*"
+      },
+      {
+       "player": "Why do I talk to you again?"
+      }
+     ],
+     [
+      {
+       "npc": "*A stream of eye-watering crudities*"
+      },
+      {
+       "player": "Why do I talk to you again?"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Raaaaar!",
+   "Grooowl!"
+  ]
+ },
+ "Beaver": {
+  "talk": [
+   {
+    "if": "busy",
+    "then": [
+     {
+      "say": "Your familiar is busy."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "logs",
+    "then": [
+     {
+      "npc": "'Ere, you 'ave ze logs, now form zem into a mighty dam!"
+     },
+     {
+      "player": "Well, I was thinking of burning, selling, or fletching them."
+     },
+     {
+      "npc": "Sacre bleu! Such a waste."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Vot are you doing 'ere when we could be logging and building mighty dams, alors?"
+      },
+      {
+       "player": "Why would I want to build a dam again?"
+      },
+      {
+       "npc": "Why vouldn't you want to build a dam again?"
+      },
+      {
+       "player": "I can't argue with that logic."
+      }
+     ],
+     [
+      {
+       "npc": "Pardonnez-moi - you call yourself a lumberjack?"
+      },
+      {
+       "player": "No"
+      },
+      {
+       "npc": "Carry on zen."
+      }
+     ],
+     [
+      {
+       "npc": "Paul Bunyan 'as nothing on moi!"
+      },
+      {
+       "player": "Except several feet in height, a better beard, and opposable thumbs."
+      },
+      {
+       "npc": "What was zat?"
+      },
+      {
+       "player": "Nothing."
+      }
+     ],
+     [
+      {
+       "npc": "Zis is a fine day make some lumber."
+      },
+      {
+       "player": "That it is!"
+      },
+      {
+       "npc": "So why are you talking to moi? Get chopping!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Gnawgnaw...",
+   "Gnaw ..."
+  ]
+ },
+ "Void ravager": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "You look delicious!"
+      },
+      {
+       "player": "Don't make me dismiss you!"
+      }
+     ],
+     [
+      {
+       "npc": "Take me to the rift!"
+      },
+      {
+       "player": "I'm not taking you there! Goodness knows what you'd get up to."
+      },
+      {
+       "npc": "I promise not to destroy your world..."
+      },
+      {
+       "player": "If only I could believe you..."
+      }
+     ],
+     [
+      {
+       "npc": "How do you bear life without ravaging?"
+      },
+      {
+       "player": "It's not always easy."
+      },
+      {
+       "npc": "I could show you how to ravage, if you like..."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Rarf!",
+   "Grrrrr!"
+  ]
+ },
+ "Void spinner": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Let's go play hide an' seek!"
+      },
+      {
+       "player": "Okay, you hide and I'll come find you."
+      },
+      {
+       "npc": "You'll never find me!"
+      },
+      {
+       "player": "What a disaster that would be..."
+      }
+     ],
+     [
+      {
+       "npc": "My mummy told me I was clever."
+      },
+      {
+       "player": "Aren't you meant to be the essence of a spinner? How do you have a mother?"
+      },
+      {
+       "npc": "What you mean, 'essence'?"
+      },
+      {
+       "player": "Never mind, I don't think it matters."
+      },
+      {
+       "npc": "My logimical powers has proved me smarterer than you!"
+      }
+     ],
+     [
+      {
+       "npc": "I'm coming to tickle you!"
+      },
+      {
+       "player": "No! You've got so many tentacles!"
+      },
+      {
+       "npc": "I'm coming to tickle you!"
+      },
+      {
+       "player": "Aieee!"
+      }
+     ],
+     [
+      {
+       "npc": "Where's the sweeties?"
+      },
+      {
+       "player": "They are wherever good spinners go."
+      },
+      {
+       "npc": "Yay for me!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Whiiiiiir!",
+   "Whiiiir!"
+  ]
+ },
+ "Void torcher": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "player": "You okay there, spinner?"
+      },
+      {
+       "npc": "I not spinner!"
+      },
+      {
+       "player": "Sorry, splatter?"
+      },
+      {
+       "npc": "I not splatter either!"
+      },
+      {
+       "player": "No, wait, I meant defiler."
+      },
+      {
+       "npc": "I torcher!"
+      },
+      {
+       "player": "Hehe, I know. I was just messing with you."
+      },
+      {
+       "npc": "Grr. Don't be such a pest."
+      }
+     ],
+     [
+      {
+       "npc": "'T' is for torcher, that's good enough for me... 'T' is for torcher, I'm happy you can see."
+      },
+      {
+       "player": "You're just a bit weird, aren't you?"
+      }
+     ],
+     [
+      {
+       "npc": "Burn, baby, burn! Torcher inferno!"
+      },
+      {
+       "player": "*Wibble*"
+      }
+     ],
+     [
+      {
+       "npc": "So hungry... must devour..."
+      },
+      {
+       "player": "*Gulp* Er, yeah, I'll find you something to eat in a minute."
+      },
+      {
+       "npc": "Is flesh-bag scared of torcher?"
+      },
+      {
+       "player": "No, no. I, er, always look like this... honest."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Scree!",
+   "Squaa!"
+  ]
+ },
+ "Void shifter": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "What a splendid day, sir!"
+      },
+      {
+       "player": "Yes, it is!"
+      },
+      {
+       "npc": "It could only be marginally improved, perhaps, by tea and biscuits."
+      },
+      {
+       "player": "What a marvellous idea!"
+      }
+     ],
+     [
+      {
+       "npc": "I'm sorry to bother you, but could you assist me briefly?"
+      },
+      {
+       "player": "I suppose so."
+      },
+      {
+       "npc": "I was wondering, briefly, if perchance you might care to dance?"
+      },
+      {
+       "player": "Dance? With a pest?"
+      },
+      {
+       "npc": "Well, you see, I'm dreadfully out of practice and now I can barely leap, let alone teleport."
+      },
+      {
+       "player": "I'm not going to help you remember how to destroy the world!"
+      },
+      {
+       "npc": "What a beastly world we live in where one gentleman/lady will not aid a pest in need..."
+      }
+     ],
+     [
+      {
+       "npc": "How do you do?"
+      },
+      {
+       "player": "Okay, I suppose."
+      },
+      {
+       "npc": "Marvellous, simply marvellous!"
+      }
+     ],
+     [
+      {
+       "npc": "Lets go and see to those cads and bounders!"
+      },
+      {
+       "player": "Which 'cads and bounders' did you mean, exactly?"
+      },
+      {
+       "npc": "Why, the ones with no honour, of course."
+      },
+      {
+       "player": "I don't think he knows what pests do..."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Chitter!",
+   "Scree!"
+  ]
+ },
+ "Bull ant": {
+  "talk": [
+   {
+    "if": "tired",
+    "then": [
+     {
+      "npc": "What's the matter, Private? Not enjoying the run?"
+     },
+     {
+      "player": "Sir...wheeze...yes Sir!"
+     },
+     {
+      "npc": "Not enjoying the run? You need more training biped?"
+     },
+     {
+      "player": "Sir, no Sir! Sir, I'm enjoying the run a great deal, Sir!"
+     },
+     {
+      "npc": "Then hop to, Private!"
+     },
+     {
+      "player": "Sir, yes Sir!"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All right you worthless biped, fall in!"
+      },
+      {
+       "player": "Sir, yes Sir!"
+      },
+      {
+       "npc": "We're going to work you so hard your boots fall off, understood?"
+      },
+      {
+       "player": "Sir, yes Sir!"
+      },
+      {
+       "npc": "Carry on Private!"
+      }
+     ],
+     [
+      {
+       "npc": "Aten...hut!"
+      },
+      {
+       "player": "Sir, Private Player reporting for immediate active duty, Sir!"
+      },
+      {
+       "npc": "As you were, Private!"
+      }
+     ],
+     [
+      {
+       "npc": "I can't believe they stuck me with you..."
+      },
+      {
+       "player": "Buck up, Sir, it's not that bad."
+      },
+      {
+       "npc": "Stow that, Private, and get back to work!"
+      },
+      {
+       "player": "Sir, yes Sir!"
+      }
+     ],
+     [
+      {
+       "npc": "What in the name of all the layers of the abyss do you think you're doing, biped?"
+      },
+      {
+       "player": "Sir, nothing Sir!"
+      },
+      {
+       "npc": "Well double-time it, Private, whatever it is!"
+      },
+      {
+       "player": "Sir, yes Sir!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Click click!",
+   "Click!"
+  ]
+ },
+ "Macaw": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Awk! Gimme the rum! Gimme the rum!"
+      },
+      {
+       "player": "I don't think you'll like the stuff. Besides, I think there is a law about feeding birds alcohol."
+      }
+     ],
+     [
+      {
+       "npc": "Awk! I'm a pirate! Awk! Yo, ho ho!"
+      },
+      {
+       "player": "I'd best not keep you around any customs officers!"
+      }
+     ],
+     [
+      {
+       "npc": "Awk! Caw! Shiver me timbers!"
+      },
+      {
+       "player": "I wonder where you picked up all these phrases?"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Braaak!",
+   "Caw!"
+  ]
+ },
+ "Evil turnip": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "player": "So, how are you feeling?"
+      },
+      {
+       "npc": "My roots feel hurty. I thinking it be someone I eated."
+      },
+      {
+       "player": "You mean someTHING you ate?"
+      },
+      {
+       "npc": "Hur hur hur. Yah, sure, why not."
+      }
+     ],
+     [
+      {
+       "npc": "Hur hur hur..."
+      },
+      {
+       "player": "Well, as sinister as it's chuckling is, at least it's happy. That's a good thing, right?"
+      }
+     ],
+     [
+      {
+       "npc": "When we gonna fighting things, boss?"
+      },
+      {
+       "player": "Soon enough."
+      },
+      {
+       "npc": "Hur hur hur. I gets the fighting."
+      }
+     ],
+     [
+      {
+       "npc": "I are turnip hear me roar! I too deadly to ignore."
+      },
+      {
+       "player": "I'm glad it's on my side... and not behind me."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Graaah!",
+   "Hur hur hur!"
+  ]
+ },
+ "Spirit cockatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Bwwwark bwwwark!",
+   "Bwwwark!"
+  ]
+ },
+ "Spirit guthatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Caaaw caaaw!",
+   "Caaaw!"
+  ]
+ },
+ "Spirit saratrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Hoooot hoooot!",
+   "Hoooot!"
+  ]
+ },
+ "Spirit zamatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Screeee screeee!",
+   "Screeee!"
+  ]
+ },
+ "Spirit pengatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Awk awk!",
+   "Awk!"
+  ]
+ },
+ "Spirit coraxatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Craaw craaw!",
+   "Craaw!"
+  ]
+ },
+ "Spirit vulatrice": {
+  "talk": [
+   {
+    "if": "mirrorShield",
+    "then": [
+     {
+      "npc": "You know, I'm sensing some trust issues here."
+     },
+     {
+      "player": "I'm not sure I know what you are talking about."
+     },
+     {
+      "npc": "What are you holding?"
+     },
+     {
+      "player": "A mirror shield."
+     },
+     {
+      "npc": "And what do those do?"
+     },
+     {
+      "player": "Mumblemumble..."
+     },
+     {
+      "npc": "What was that?"
+     },
+     {
+      "player": "It protects me from your gaze attack."
+     },
+     {
+      "npc": "See! Why would you need one unless you didn't trust me?"
+     },
+     {
+      "player": "Who keeps demanding that we stop and have staring contests?"
+     },
+     {
+      "npc": "How about we drop this and call it even?"
+     },
+     {
+      "player": "Fine by me."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this what you do for fun?"
+      },
+      {
+       "player": "Sometimes. Why, what do you do for fun?"
+      },
+      {
+       "npc": "I find things and glare at them until they die!"
+      },
+      {
+       "player": "Well...everyone needs a hobby, I suppose."
+      }
+     ],
+     [
+      {
+       "npc": "You know, I think I might train as a hypnotist."
+      },
+      {
+       "player": "Isn't that an odd profession for a cockatrice?"
+      },
+      {
+       "npc": "Not at all! I've already been practicing!"
+      },
+      {
+       "player": "Oh, really? How is that going?"
+      },
+      {
+       "npc": "Not good. I tell them to look in my eyes and that they are feeling sleepy."
+      },
+      {
+       "player": "I think I can see where this is headed."
+      },
+      {
+       "npc": "And then they just lie there and stop moving."
+      },
+      {
+       "player": "I hate being right sometimes."
+      }
+     ],
+     [
+      {
+       "npc": "Come on, lets have a staring contest!"
+      },
+      {
+       "player": "You win!"
+      },
+      {
+       "npc": "Yay! I win again!"
+      },
+      {
+       "player": "Oh, it's no contest alright."
+      }
+     ],
+     [
+      {
+       "npc": "You know, sometimes I don't think we're good friends."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "Well, you never make eye contact with me for a start."
+      },
+      {
+       "player": "What happened the last time someone made eye contact with you?"
+      },
+      {
+       "npc": "Oh, I petrified them really good! Ooooh...okay, point taken."
+      },
+      {
+       "player": "I'm glad we had this chat."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Scraaaaw scraaaaw!",
+   "Scraaaaw!"
+  ]
+ },
+ "Pyrelord": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "What are we doing here?"
+      },
+      {
+       "player": "Whatever I feel like doing."
+      },
+      {
+       "npc": "I was summoned by a greater demon once you know."
+      },
+      {
+       "npc": "He said we'd see the world..."
+      },
+      {
+       "player": "What happened?"
+      },
+      {
+       "npc": "He was slain; it was hilarious!"
+      }
+     ],
+     [
+      {
+       "npc": "I used to be feared across five planes..."
+      },
+      {
+       "player": "Oh dear, now you're going to be sad all day!"
+      },
+      {
+       "npc": "At least I won't be the only one."
+      }
+     ],
+     [
+      {
+       "npc": "I could teach you to smite your enemies with flames."
+      },
+      {
+       "player": "You're not the only one: we have runes to do that."
+      },
+      {
+       "npc": "Runes? Oh, that's so cute!"
+      },
+      {
+       "player": "Cute?"
+      },
+      {
+       "npc": "Well, not cute so much as tragic. I could teach you to do it without runes."
+      },
+      {
+       "player": "Really?"
+      },
+      {
+       "npc": "No."
+      }
+     ],
+     [
+      {
+       "npc": "Have you never been on fire?"
+      },
+      {
+       "player": "You say that like it's a bad thing."
+      },
+      {
+       "npc": "Isn't it? It gives me the heebie-jeebies!"
+      },
+      {
+       "player": "You're afraid of something?"
+      },
+      {
+       "npc": "Yes: I'm afraid of being you."
+      },
+      {
+       "player": "I don't think he likes me..."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Whoosh!",
+   "Crackle!"
+  ]
+ },
+ "Magpie": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "There's nowt gannin on here..."
+      },
+      {
+       "player": "Err...sure? Maybe?"
+      },
+      {
+       "player": "It seems upset, but what is it saying?"
+      }
+     ],
+     [
+      {
+       "npc": "Howway, let's gaan see what's happenin' in toon."
+      },
+      {
+       "player": "What? I can't understand what you're saying."
+      }
+     ],
+     [
+      {
+       "npc": "Are we gaan oot soon? I'm up fer a good walk me."
+      },
+      {
+       "player": "That...that was just noise. What does that mean?"
+      }
+     ],
+     [
+      {
+       "npc": "Ye' been plowdin' i' the claarts aall day."
+      },
+      {
+       "player": "What? That made no sense."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Chirrup!",
+   "Twitter!"
+  ]
+ },
+ "Bloated leech": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "I'm afraid it's going to have to come off, $name."
+      },
+      {
+       "player": "What is?"
+      },
+      {
+       "npc": "Never mind. Trust me, I'm almost a doctor."
+      },
+      {
+       "player": "I think I'll get a second opinion."
+      }
+     ],
+     [
+      {
+       "npc": "You're in a critical condition."
+      },
+      {
+       "player": "Is it terminal?"
+      },
+      {
+       "npc": "Not yet. Let me get a better look and I'll see what I can do about it."
+      },
+      {
+       "player": "There are two ways to take that...and I think I'll err on the side of caution."
+      }
+     ],
+     [
+      {
+       "npc": "Let's get a look at that brain of yours."
+      },
+      {
+       "player": "What? My brains stay inside my head, thanks."
+      },
+      {
+       "npc": "That's ok, I can just drill a hole."
+      },
+      {
+       "player": "How about you don't and pretend you did?"
+      }
+     ],
+     [
+      {
+       "npc": "I think we're going to need to operate."
+      },
+      {
+       "player": "I think we can skip that for now."
+      },
+      {
+       "npc": "Who's the doctor here?"
+      },
+      {
+       "player": "Not you."
+      },
+      {
+       "npc": "I may not be a doctor, but I'm keen. Does that not count?"
+      },
+      {
+       "player": "In most other fields, yes; in medicine, no."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Gurgle!",
+   "Schlurp!"
+  ]
+ },
+ "Spirit terrorbird": {
+  "talk": [
+   {
+    "if": "upTo8",
+    "then": [
+     {
+      "npc": "This is a fun little walk."
+     },
+     {
+      "player": "Why do I get the feeling you'll change your tune when I start loading you up with items?"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "has9",
+    "then": [
+     {
+      "npc": "I can keep this up for hours."
+     },
+     {
+      "player": "I'm glad, as we still have plenty of time to go."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "has10",
+    "then": [
+     {
+      "npc": "Are we going to visit a bank soon?"
+     },
+     {
+      "player": "I'm not sure, you still have plenty of room for more stuff."
+     },
+     {
+      "npc": "Just don't leave it too long, okay?"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "has11",
+    "then": [
+     {
+      "npc": "Can we go to a bank now?"
+     },
+     {
+      "player": "Just give me a little longer, okay?"
+     },
+     {
+      "npc": "That's what you said last time!"
+     },
+     {
+      "player": "Did I?"
+     },
+     {
+      "npc": "Yes!"
+     },
+     {
+      "player": "Well, I mean it this time, promise."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "npc": "So...heavy..."
+   },
+   {
+    "player": "I knew you'd change your tune once you started carrying things."
+   },
+   {
+    "npc": "Can we go bank this stuff now?"
+   },
+   {
+    "player": "Sure. You do look like you're about to collapse."
+   }
+  ],
+  "overhead": [
+   "Scree screee!",
+   "Screee!"
+  ]
+ },
+ "Abyssal parasite": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "*Stomach-turning slurping noises*<br>(Tdsa tukk!)"
+      },
+      {
+       "player": "Oh, the noises again.",
+       "mood": "Drunk"
+      },
+      {
+       "npc": "*Unpleasant slurpings*<br>(Hem s'htee?)"
+      },
+      {
+       "player": "Please, just stop talking!",
+       "mood": "Shock"
+      }
+     ],
+     [
+      {
+       "npc": "*Obscene gurglings*<br>(Ace'e e ur'y!)"
+      },
+      {
+       "player": "I think I'm going to be sick... The noises! Oh, the terrifying noises.",
+       "mood": "Shock"
+      }
+     ],
+     [
+      {
+       "npc": "*Slobberings and slurpings*<br>(Ongk n'hd?)"
+      },
+      {
+       "player": "Oh, I'm not feeling so well.",
+       "mood": "Drunk"
+      },
+      {
+       "npc": "*Teeth-vibrating hisses and liquid slaverings*<br>(Uge f't es?)"
+      },
+      {
+       "player": "Please, have mercy!",
+       "mood": "Drunk"
+      },
+      {
+       "npc": "*Noises akin to a clogged drain being plunged*<br>(F'tp ohl't?)"
+      },
+      {
+       "player": "I shouldn't have eaten that kebab. Please stop talking!",
+       "mood": "Drunk"
+      }
+     ],
+     [
+      {
+       "npc": "*Sounds best left undescribed*<br>(Noslr'rh...)"
+      },
+      {
+       "player": "What's the matter?",
+       "mood": "Sad"
+      },
+      {
+       "npc": "*More sounds best left undescribed*<br>(Kdso seo...)"
+      },
+      {
+       "player": "Could you...could you mime what the problem is?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "*Slighly lounder noises that are best left undescribed*<br>(Yiao itl!)"
+      },
+      {
+       "player": "I want to help it but, aside from the language gap, it's noises make me retch!",
+       "mood": "Sad"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Schlorp!",
+   "Gurgle"
+  ]
+ },
+ "Spirit jelly": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Play play play play!"
+      },
+      {
+       "player": "The only game I have time to play is the 'Staying Very Still' game."
+      },
+      {
+       "npc": "But that game is soooooo booooooring..."
+      },
+      {
+       "player": "How about we use the extra house rule, that makes it the 'Staying Very Still and Very Quiet' game."
+      },
+      {
+       "npc": "Happy happy! I love new games!"
+      }
+     ],
+     [
+      {
+       "npc": "It's playtime now!"
+      },
+      {
+       "player": "Okay, how about we play the 'Staying Very Still' game."
+      },
+      {
+       "npc": "But that game is booooooring..."
+      },
+      {
+       "player": "If you win then you can pick the next game, how about that?"
+      },
+      {
+       "npc": "Happy happy!"
+      }
+     ],
+     [
+      {
+       "npc": "Can we go over there now, please please please pleeeeeease?"
+      },
+      {
+       "player": "Go over where?"
+      },
+      {
+       "npc": "I dunno, someplace fun, please please please!"
+      },
+      {
+       "player": "Okay, but first, let's play the 'Sitting Very Still' game."
+      },
+      {
+       "npc": "But that game is booooooring..."
+      },
+      {
+       "player": "Well, if you win we can go somewhere else, okay?"
+      },
+      {
+       "npc": "Happy happy!"
+      }
+     ],
+     [
+      {
+       "npc": "What game are we playing now?"
+      },
+      {
+       "player": "It's called the 'Staying Very Still' game."
+      },
+      {
+       "npc": "This game is booooooring..."
+      },
+      {
+       "player": "Hey, all that moping doesn't look very still to me."
+      },
+      {
+       "npc": "I never win at this game..."
+      },
+      {
+       "player": "You know what? I think I'll not count it this one time"
+      },
+      {
+       "npc": "Happy happy! You're the best friend ever!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Jiggle!",
+   "Flobble!"
+  ]
+ },
+ "Ibis": {
+  "talk": [
+   {
+    "if": "sharks",
+    "then": [
+     {
+      "npc": "Can I look after those sharks for you?"
+     },
+     {
+      "player": "I don't know. Would you eat them?"
+     },
+     {
+      "npc": "Yes! Ooops..."
+     },
+     {
+      "player": "I think I'll hang onto them myself for now."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "I'm the best fisherman ever!"
+      },
+      {
+       "player": "Where is your skillcape to prove it, then?"
+      },
+      {
+       "npc": "At home..."
+      },
+      {
+       "player": "I'll bet it is."
+      }
+     ],
+     [
+      {
+       "npc": "I'll bet it is."
+      },
+      {
+       "player": "I like to fish!"
+      }
+     ],
+     [
+      {
+       "npc": "I'll bet it is."
+      },
+      {
+       "player": "I like to fish!"
+      }
+     ],
+     [
+      {
+       "npc": "Hey, where are we?"
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "I just noticed we weren't fishing."
+      },
+      {
+       "player": "Well, we can't fish all the time."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Chirp!",
+   "Twitter!"
+  ]
+ },
+ "Spirit kyatt": {
+  "talk": [
+   {
+    "choice": [
+     {
+      "text": "Chat",
+      "echo": false,
+      "next": [
+       {
+        "if": "wool",
+        "then": [
+         {
+          "npc": "Human, hand me that ball of wool."
+         },
+         {
+          "player": "Aww...do you want to play with it?"
+         },
+         {
+          "npc": "I do not 'play', human."
+         },
+         {
+          "player": "If you say so, kitty! Alright, you can have it."
+         },
+         {
+          "npc": "Aha! Ball of wool: you are mine now. I will destroy you!"
+         },
+         {
+          "player": "Well I'm not giving it to you, now! I'll never get it back."
+         },
+         {
+          "npc": "Then you leave me no choice but to destroy YOU, human!"
+         },
+         {
+          "player": "Bad kitty!"
+         },
+         {
+          "end": true
+         }
+        ]
+       },
+       {
+        "any": [
+         [
+          {
+           "npc": "Guess who wants a belly rub, human."
+          },
+          {
+           "player": "Umm...is it me?"
+          },
+          {
+           "npc": "No, human, it is not you. Guess again."
+          },
+          {
+           "player": "Is it the Duke of Lumbridge?"
+          },
+          {
+           "npc": "You try my patience, human!"
+          },
+          {
+           "player": "Is it Zamorak? That would explain why he's so cranky."
+          },
+          {
+           "npc": "Please do not make me destroy you before I get my belly rub!"
+          }
+         ],
+         [
+          {
+           "player": "Here, kitty!"
+          },
+          {
+           "npc": "What do you want, human?"
+          },
+          {
+           "player": "I just thought I would see how you were."
+          },
+          {
+           "npc": "I do not have time for your distractions. Leave me be!"
+          },
+          {
+           "player": "Well, sorry! Would a ball of wool cheer you up?"
+          },
+          {
+           "npc": "How dare you insult my intelli- what colour wool?"
+          },
+          {
+           "player": "Umm...white?"
+          },
+          {
+           "npc": "I will end you!"
+          }
+         ],
+         [
+          {
+           "player": "Hello, kitty cat!"
+          },
+          {
+           "npc": "Human, leave me be. I'm far too busy to deal with your nonsense."
+          },
+          {
+           "player": "What are you up to?"
+          },
+          {
+           "npc": "I am engaged in an intricate dirt-purging operation!"
+          },
+          {
+           "player": "Aww, kitty's cleaning his paws! How cute!"
+          },
+          {
+           "npc": "Know this, human. Once I finish cleaning my paws..."
+          },
+          {
+           "npc": "I will destroy you!"
+          }
+         ],
+         [
+          {
+           "player": "Here, kitty!"
+          },
+          {
+           "npc": "Do not toy with me, human!"
+          },
+          {
+           "player": "What about under your chin?"
+          },
+          {
+           "npc": "I am not one of your playful kittens, human. I eat playful kittens for breakfast!"
+          },
+          {
+           "player": "Not even behind your ears?"
+          },
+          {
+           "say": "You lean down and tickle the kyatt behind the ears."
+          },
+          {
+           "npc": "I will...purrrrr...ooh that's quite nice...destroy...purrrrrrr...you."
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Teleport",
+      "echo": false,
+      "next": [
+       {
+        "teleport": "kyatt"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "overhead": [
+   "Grrrrrr!",
+   "Mrrrowl!"
+  ]
+ },
+ "Spirit larupia": {
+  "talk": [
+   {
+    "choice": [
+     {
+      "text": "Chat",
+      "echo": false,
+      "next": [
+       {
+        "any": [
+         [
+          {
+           "player": "Kitty cat!"
+          },
+          {
+           "npc": "What is your wish master?"
+          },
+          {
+           "player": "Have you ever thought about doing something other than hunting and serving me?"
+          },
+          {
+           "npc": "You mean, like stand-up comedy, master?"
+          },
+          {
+           "player": "Umm...yes, like that."
+          },
+          {
+           "npc": "No, master."
+          }
+         ],
+         [
+          {
+           "player": "Hello friend!"
+          },
+          {
+           "npc": "'Friend', master? I do not understand this word."
+          },
+          {
+           "player": "Friends are people, or animals, who like one another. I think we are friends."
+          },
+          {
+           "npc": "Ah, I think I understand friends, master."
+          },
+          {
+           "player": "Great!"
+          },
+          {
+           "npc": "A friend is someone who looks tasty, but you don't eat."
+          },
+          {
+           "player": "!",
+           "mood": "Scared"
+          }
+         ],
+         [
+          {
+           "npc": "What are we doing today, master?"
+          },
+          {
+           "player": "I don't know, what do you want to do?"
+          },
+          {
+           "npc": "I desire only to hunt and to serve my master."
+          },
+          {
+           "player": "Err...great! I guess I'll decide then."
+          }
+         ],
+         [
+          {
+           "npc": "Master, do you ever worry that I might eat you?"
+          },
+          {
+           "player": "No, of course not! We're pals."
+          },
+          {
+           "npc": "That is good, master."
+          },
+          {
+           "player": "Should I?"
+          },
+          {
+           "npc": "Of course not, master."
+          },
+          {
+           "player": "Oh. Good."
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Teleport",
+      "echo": false,
+      "next": [
+       {
+        "teleport": "larupia"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "overhead": [
+   "Hssssss!",
+   "Ssssss!"
+  ]
+ },
+ "Spirit graahk": {
+  "talk": [
+   {
+    "choice": [
+     {
+      "text": "Chat",
+      "echo": false,
+      "next": [
+       {
+        "any": [
+         [
+          {
+           "player": "Your spikes are looking particularly spiky today."
+          },
+          {
+           "npc": "Really, you think so?"
+          },
+          {
+           "player": "Yes. Most pointy, indeed."
+          },
+          {
+           "npc": "That's really kind of you to say. I was going to spike you but I won't now..."
+          },
+          {
+           "player": "Thanks?"
+          },
+          {
+           "npc": "...I'll do it later instead."
+          },
+          {
+           "player": "*sigh!*"
+          }
+         ],
+         [
+          {
+           "npc": "My spikes hurt, could you pet them for me?"
+          },
+          {
+           "player": "Aww, of course I can I'll just... Oww! I think you drew blood that time."
+          }
+         ],
+         [
+          {
+           "npc": "Hi!"
+          },
+          {
+           "player": "Hello. Are you going to spike me again?"
+          },
+          {
+           "npc": "No, I got a present to apologise for last time."
+          },
+          {
+           "player": "That's really sweet, thank you."
+          },
+          {
+           "npc": "Here you go, it's a special cushion to make you comfortable."
+          },
+          {
+           "player": "It's made of spikes!"
+          },
+          {
+           "npc": "Yes, but they're therapeutic spikes."
+          },
+          {
+           "player": "..."
+          }
+         ],
+         [
+          {
+           "player": "How's your day going?"
+          },
+          {
+           "npc": "It's great! Actually I've got something to show you!"
+          },
+          {
+           "player": "Oh? What's that?"
+          },
+          {
+           "npc": "You'll need to get closer!"
+          },
+          {
+           "player": "I can't see anything..."
+          },
+          {
+           "npc": "It's really small - even closer."
+          },
+          {
+           "player": "Oww! I'm going to have your spikes trimmed!"
+          }
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Teleport",
+      "echo": false,
+      "next": [
+       {
+        "teleport": "graahk"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "overhead": [
+   "Howl!",
+   "Rowr!"
+  ]
+ },
+ "Karamthulhu overlord": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "player": "Do you want-"
+      },
+      {
+       "npc": "Silence!"
+      },
+      {
+       "player": "But I only...",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Silence!"
+      },
+      {
+       "player": "Now, listen here...",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "SIIIIIILLLLLEEEEENCE!"
+      },
+      {
+       "player": "Fine!",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Good!"
+      },
+      {
+       "player": "Maybe I'll be so silent you'll think I never existed",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Oh, how I long for that day..."
+      }
+     ],
+     [
+      {
+       "npc": "Kneel before my awesome might!"
+      },
+      {
+       "player": "I would, but I have a bad knee you see..."
+      },
+      {
+       "npc": "Your feeble prattlings matter not, air-breather! Kneel or face my wrath!"
+      },
+      {
+       "player": "I'm not afraid of you. You're only a squid in a bowl!"
+      },
+      {
+       "npc": "Only? I, radiant in my awesomeness, am 'only' a squid in a bowl? Clearly you need to be shown in your place, lung-user!"
+      },
+      {
+       "say": "*The Karamthulhu overlord narrows its eye and you find yourself unable to breathe!"
+      },
+      {
+       "player": "Gaak! Wheeeze!",
+       "mood": "Scared"
+      },
+      {
+       "npc": "Who rules?"
+      },
+      {
+       "player": "You rule!",
+       "mood": "Scared"
+      },
+      {
+       "npc": "And don't forget it!"
+      }
+     ],
+     [
+      {
+       "player": "..."
+      },
+      {
+       "npc": "The answer 'be silent'!"
+      },
+      {
+       "player": "You have no idea what I was going to ask you."
+      },
+      {
+       "npc": "Yes I do; I know all!"
+      },
+      {
+       "player": "Then you will not be surprised to know I was going to ask you what you wanted to do today."
+      },
+      {
+       "npc": "You dare doubt me!"
+      },
+      {
+       "npc": "The answer 'be silent' because your puny compressed brain could not even begin to comprehend my needs!"
+      },
+      {
+       "player": "Well, how about I dismiss you so you can go and do what you like?"
+      },
+      {
+       "npc": "Well, how about I topple your nations into the ocean and dance my tentacle-waving victory dance upon your watery graves?"
+      },
+      {
+       "player": "Yeah...well..."
+      },
+      {
+       "npc": "Silence! Your burbling vexes me greatly!"
+      }
+     ],
+     [
+      {
+       "player": "Errr...Have you calmed down yet?"
+      },
+      {
+       "npc": "Calmed down? Why would I need to calm down?"
+      },
+      {
+       "player": "Well there is that whole 'god complex' thing..."
+      },
+      {
+       "npc": "Complex? What 'complex' are you drooling about this time, minion?"
+      },
+      {
+       "npc": "It is a sad thing indeed when a god as powerful as I cannot gain recognition from the foolish mewling sheep of this 'surface' place."
+      },
+      {
+       "player": "I don't really think sheep really make mewling noises...",
+       "mood": "Shifty"
+      },
+      {
+       "npc": "Silence!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "(Bow down!)",
+   "(Obey!)"
+  ]
+ },
+ "Smoke devil": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "When are you going to be done with that?"
+      },
+      {
+       "player": "Soon, I hope."
+      },
+      {
+       "npc": "Good, because this place is too breezy."
+      },
+      {
+       "player": "What do you mean?"
+      },
+      {
+       "npc": "I mean, it's tricky to keep hovering in this draft."
+      },
+      {
+       "player": "Ok, we'll move around a little if you like."
+      },
+      {
+       "npc": "Yes please!"
+      }
+     ],
+     [
+      {
+       "npc": "Hey!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Where are we going again?"
+      },
+      {
+       "player": "Well, I have a lot of things to do today, so we might go a lot of places."
+      },
+      {
+       "npc": "Are we there yet?"
+      },
+      {
+       "player": "No, not yet."
+      },
+      {
+       "npc": "How about now?"
+      },
+      {
+       "player": "No.",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Are we still not there?"
+      },
+      {
+       "player": "NO!",
+       "mood": "Angry"
+      },
+      {
+       "npc": "Okay, just checking."
+      }
+     ],
+     [
+      {
+       "npc": "Ah, this is the life!"
+      },
+      {
+       "player": "Having a good time up there?"
+      },
+      {
+       "npc": "Yeah! It's great to feel the wind in your tentacles."
+      },
+      {
+       "player": "Sadly, I don't know what that feels like."
+      },
+      {
+       "npc": "Why not?"
+      },
+      {
+       "player": "No tentacles for a start."
+      },
+      {
+       "npc": "Well, nobody's perfect."
+      }
+     ],
+     [
+      {
+       "npc": "Why is it always so cold here?"
+      },
+      {
+       "player": "I don't think it's that cold."
+      },
+      {
+       "npc": "It is compared to back home."
+      },
+      {
+       "player": "How hot is it where you are from?"
+      },
+      {
+       "npc": "I can never remember. What is the vaporisation point of steel again?"
+      },
+      {
+       "player": "Pretty high."
+      },
+      {
+       "player": "No wonder you feel cold here..."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Hoot!",
+   "Honk!"
+  ]
+ },
+ "Abyssal lurker": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Craaw...<br>(Djrej gf'jg sgshe...)"
+      },
+      {
+       "player": "What? Are we in danger, or something?",
+       "mood": "Quiz"
+      }
+     ],
+     [
+      {
+       "npc": "Craweeeeee?<br>(G-harrve shelmie?)"
+      },
+      {
+       "player": "What? Do you want something?",
+       "mood": "Quiz"
+      }
+     ],
+     [
+      {
+       "npc": "Craaw craw!<br>(Jehjfk l'ekfh skjd.)"
+      },
+      {
+       "player": "What? Is there somebody down an old well, or something?",
+       "mood": "Quiz"
+      }
+     ],
+     [
+      {
+       "npc": "Craaw, screeeee!<br>(To poshi v'kaa!)"
+      },
+      {
+       "player": "What? Is that even a language?",
+       "mood": "Quiz"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Craaaw!",
+   "Screee!"
+  ]
+ },
+ "Spirit cobra": {
+  "talk": [
+   {
+    "if": "charos",
+    "then": [
+     {
+      "npc": "You are under my power!"
+     },
+     {
+      "player": "No, you are under my power!"
+     },
+     {
+      "npc": "No, you are under my power!"
+     },
+     {
+      "player": "No, my power is greater!"
+     },
+     {
+      "npc": "Your power is the greater..."
+     },
+     {
+      "player": "Your powers are no match for mine!"
+     },
+     {
+      "npc": "You are convinced you have won this argument..."
+     },
+     {
+      "player": "I won the argument...yay!"
+     },
+     {
+      "npc": "*Manic serpentine laughter*"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Do we have to do thissss right now?"
+      },
+      {
+       "player": "Yes, I'm afraid so."
+      },
+      {
+       "npc": "You are under my sssspell..."
+      },
+      {
+       "player": "I will do as you ask..."
+      },
+      {
+       "npc": "Do we have to do thissss right now?"
+      },
+      {
+       "player": "Not at all, I had just finished!"
+      }
+     ],
+     [
+      {
+       "npc": "You are feeling ssssleepy..."
+      },
+      {
+       "player": "I am feeling sssso ssssleepy..."
+      },
+      {
+       "npc": "You will bring me lotssss of sssstuff!"
+      },
+      {
+       "player": "What ssssort of sssstuff?"
+      },
+      {
+       "npc": "What ssssort of sssstuff have you got?"
+      },
+      {
+       "player": "All kindsss of sssstuff."
+      },
+      {
+       "npc": "Then just keep bringing sssstuff until I'm ssssatissssfied!"
+      }
+     ],
+     [
+      {
+       "npc": "I'm bored, do ssssomething to entertain me..."
+      },
+      {
+       "player": "Errr, I'm not here to entertain you, you know."
+      },
+      {
+       "npc": "You will do as I assssk..."
+      },
+      {
+       "player": "Your will is my command..."
+      },
+      {
+       "npc": "I'm bored, do ssssomething to entertain me..."
+      },
+      {
+       "player": "I'll dance for you!"
+      }
+     ],
+     [
+      {
+       "npc": "I am king of the world!"
+      },
+      {
+       "player": "You know, I think there is a law against snakes being the king."
+      },
+      {
+       "npc": "My will is your command..."
+      },
+      {
+       "player": "I am yours to command..."
+      },
+      {
+       "npc": "I am king of the world!"
+      },
+      {
+       "player": "All hail King Serpentor!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Hssssssss!",
+   "Hsss!"
+  ]
+ },
+ "Stranger plant": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "I'M STRANGER PLANT!"
+      },
+      {
+       "player": "I know you are."
+      },
+      {
+       "npc": "I KNOW! I'M JUST SAYING!"
+      },
+      {
+       "player": "Do you have to shout like that all of the time?"
+      },
+      {
+       "npc": "WHO'S SHOUTING?"
+      },
+      {
+       "player": "If this is you speaking normally, I'd hate to hear you shouting."
+      },
+      {
+       "npc": "OH, SNAP!"
+      }
+     ],
+     [
+      {
+       "npc": "WILL WE HAVE TO BE HERE LONG?"
+      },
+      {
+       "player": "We'll be here until I am finished."
+      },
+      {
+       "npc": "BUT THERE'S NO DRAMA HERE!"
+      },
+      {
+       "player": "Well, how about you pretend to be an undercover agent."
+      },
+      {
+       "npc": "WONDERFUL! WHAT'S MY MOTIVATION?"
+      },
+      {
+       "player": "You're trying to remain stealthy and secretive, while looking out for clues."
+      },
+      {
+       "npc": "I'LL JUST GET INTO CHARACTER! AHEM!"
+      },
+      {
+       "npc": "PAPER! PAPER! VARROCK HERALD FOR SALE!"
+      },
+      {
+       "player": "What kind of spy yells loudly like that?"
+      },
+      {
+       "npc": "ONE WHOSE COVER IDENTITY IS A PAPER-SELLER, OF COURSE!"
+      },
+      {
+       "player": "Ask a silly question..."
+      }
+     ],
+     [
+      {
+       "npc": "DIIIIVE!"
+      },
+      {
+       "player": "What? Help! Why dive?"
+      },
+      {
+       "npc": "OH, DON'T WORRY! I JUST LIKE TO YELL THAT FROM TIME TO TIME!"
+      },
+      {
+       "player": "Well, can you give me a little warning next time?"
+      },
+      {
+       "npc": "WHAT, AND TAKE ALL THE FUN OUT OF LIFE?"
+      },
+      {
+       "player": "If by 'fun' you mean 'sudden heart attacks', then yes, please take them out of my life!"
+      }
+     ],
+     [
+      {
+       "npc": "I THINK I'M WILTING!"
+      },
+      {
+       "player": "Do you need some water?"
+      },
+      {
+       "npc": "DON'T BE SILLY! I CAN PULL THAT OUT OF THE GROUND!"
+      },
+      {
+       "player": "Then why are you wilting?"
+      },
+      {
+       "npc": "IT'S SIMPLE: THERE'S A DISTINCT LACK OF DRAMA!"
+      },
+      {
+       "player": "Drama?"
+      },
+      {
+       "npc": "YES, DRAMA!"
+      },
+      {
+       "player": "Okay..."
+      },
+      {
+       "player": "Let's see if we can find some for you."
+      },
+      {
+       "npc": "LEAD ON!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Rustle!",
+   "Snapsnap!"
+  ]
+ },
+ "Barker toad": {
+  "talk": [
+   {
+    "if": "toad",
+    "then": [
+     {
+      "npc": "Bwaaarp graaaawk? (What's that croaking in your inventory?)"
+     },
+     {
+      "player": "Ah, you mean that toad?"
+     },
+     {
+      "player": "Oh, I'm guessing you're not going to like me carrying a toad about."
+     },
+     {
+      "npc": "Craaawk, croak. (I might not be all that happy, no.)"
+     },
+     {
+      "player": "I'm not going to eat it."
+     },
+     {
+      "npc": "Craaaaawk braaap croak. (Weeeeell, I'd hope not! Reminds me of my mama toad. She was inflated and fed to a jubbly, you know. A sad, demeaning way to die.)"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Ladies and gentlemen, for my next trick, I shall swallow this fly!"
+      },
+      {
+       "player": "Seen it."
+      },
+      {
+       "npc": "Ah, but last time was the frog...on fire?"
+      },
+      {
+       "player": "No! That would be a good trick."
+      },
+      {
+       "npc": "Well, it won't be this time either."
+      },
+      {
+       "player": "Awwwww..."
+      }
+     ],
+     [
+      {
+       "npc": "Roll up, roll up, roll up! See the greatest show on Gielinor!"
+      },
+      {
+       "player": "Where?"
+      },
+      {
+       "npc": "Well, it's kind of...you."
+      },
+      {
+       "player": "Me?"
+      },
+      {
+       "npc": "Roll up, roll up, roll up! See the greatest freakshow on Gielinor!"
+      },
+      {
+       "player": "Don't make me smack you, slimy."
+      }
+     ],
+     [
+      {
+       "npc": "We need to set up the big top somewhere near here. The locals look friendly enough."
+      },
+      {
+       "player": "Are you kidding?"
+      },
+      {
+       "npc": "Your problem is that you never see opportunities."
+      }
+     ],
+     [
+      {
+       "npc": "Braaaaaaaaaaaaaaaaaaaaaaap! (*Burp!*)"
+      },
+      {
+       "player": "That's disgusting behaviour!"
+      },
+      {
+       "npc": "Braap craaaaawk craaaawk. (That, my dear boy, was my world-renowned belching.)"
+      },
+      {
+       "player": "I got that part. Why are you so happy about it?"
+      },
+      {
+       "npc": "Braaaaaaap craaaaaawk craaaaaaaawk. (My displays have bedazzled the crowned heads of Gielinor.)"
+      },
+      {
+       "player": "I'd give you a standing ovation, but I have my hands full."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Braaaaap!",
+   "Craaaaaaak!"
+  ]
+ },
+ "War tortoise": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "say": "*The tortoise waggles its head about*"
+      },
+      {
+       "npc": "What are we doing in this dump?"
+      },
+      {
+       "player": "Well, I was just going to take care of a few things."
+      },
+      {
+       "say": "*The tortoise shakes its head*"
+      },
+      {
+       "npc": "I don't believe it. Stuck here with this young whippersnapper running around having fun."
+      },
+      {
+       "player": "You know, I'm sure you would enjoy it if you gave it a chance."
+      },
+      {
+       "npc": "Oh, you would say that, wouldn't you?"
+      }
+     ],
+     [
+      {
+       "npc": "Hold up a minute, there."
+      },
+      {
+       "player": "What do you want?"
+      },
+      {
+       "say": "*The tortoise bobs its head*"
+      },
+      {
+       "npc": "For you to slow down!"
+      },
+      {
+       "player": "Well, I've stopped now."
+      },
+      {
+       "npc": "Yes, but you'll soon start up again, won't you?"
+      },
+      {
+       "player": "Probably."
+      },
+      {
+       "say": "* The tortoise waggles its head despondently.*"
+      },
+      {
+       "npc": " I don't believe it...."
+      }
+     ],
+     [
+      {
+       "say": "* The tortoise bobs its head around energetically.*"
+      },
+      {
+       "npc": "Oh, so now you're paying attention to me, are you?"
+      },
+      {
+       "player": "I pay you plenty of attention!"
+      },
+      {
+       "npc": "Only when you want me to carry those heavy things of yours."
+      },
+      {
+       "player": "I don't ask you to carry anything heavy."
+      },
+      {
+       "npc": "What about those lead ingots?"
+      },
+      {
+       "player": "What lead ingots?"
+      },
+      {
+       "say": "*The tortoise droops its head*"
+      },
+      {
+       "npc": "Well, that's what it felt like...."
+      },
+      {
+       "npc": "*grumble grumble*"
+      }
+     ],
+     [
+      {
+       "say": "*The tortoise exudes an air of reproach*"
+      },
+      {
+       "npc": "Are you going to keep rushing around all day?"
+      },
+      {
+       "player": "Only for as long as I have the energy to."
+      },
+      {
+       "npc": "Oh. I'm glad that my not being able to keep up with you brings you such great amusement."
+      },
+      {
+       "player": "I didn't mean it like that."
+      },
+      {
+       "say": "*The tortoise waggles its head disapprovingly.*"
+      },
+      {
+       "npc": "Well, when you are QUITE finished laughing at my expense, how about you pick up a rock larger than your body and go crawling about with it?"
+      },
+      {
+       "npc": "We'll see how energetic you are after an hour or two of that."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Hsss..."
+  ]
+ },
+ "Bunyip": {
+  "talk": [
+   {
+    "if": "rawFish",
+    "then": [
+     {
+      "npc": "I see you've got some fish there, mate."
+     },
+     {
+      "player": "Yeah, but I might cook them up before I give them to you!"
+     },
+     {
+      "npc": "Humans...always ruining good fishes."
+     },
+     {
+      "player": "You know, some people prefer them cooked."
+     },
+     {
+      "npc": "Yeah. We call 'em freaks."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Where are we going and why is it not to the beach?"
+      },
+      {
+       "player": "Well, we have a fair few places to go, but I suppose we could go to the beach if we get time."
+      },
+      {
+       "npc": "Bonza! I'll get my board ready!"
+      },
+      {
+       "player": "Well, even if we do go to the beach I don't know if we'll have time for that."
+      },
+      {
+       "npc": "Awww, that's a drag..."
+      }
+     ],
+     [
+      {
+       "npc": "Hey Bruce, can we go down to the beach t'day?"
+      },
+      {
+       "player": "Well, I have a lot of things to do today but maybe later."
+      },
+      {
+       "npc": "Bonza!"
+      }
+     ],
+     [
+      {
+       "npc": "Pass me another bunch of shrimps, mate!"
+      },
+      {
+       "player": "I don't know if I want any more water runes."
+      },
+      {
+       "npc": "Righty, but I do know that I want some shrimps!"
+      },
+      {
+       "player": "A fair point."
+      }
+     ],
+     [
+      {
+       "npc": "Sigh..."
+      },
+      {
+       "player": "What's the matter?"
+      },
+      {
+       "npc": "I'm dryin' out in this sun, mate."
+      },
+      {
+       "player": "Well, what can I do to help?"
+      },
+      {
+       "npc": "Well, fish oil is bonza for the skin, ya know."
+      },
+      {
+       "player": "Oh, right, I think I see where this is going."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Glorp glorp!",
+   "Glorp!"
+  ]
+ },
+ "Fruit bat": {
+  "talk": [
+   {
+    "if": "papayas",
+    "then": [
+     {
+      "npc": "Squeek squeek-a-squeek squeeek? (Can I have a papaya?)"
+     },
+     {
+      "player": "No, I have a very specific plan for them."
+     },
+     {
+      "npc": "Squeek? (What?)"
+     },
+     {
+      "player": "I was just going to grate it over some other vegetables and eat it. Yum."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Squeek-a-squeek squeek? (How much longer do you want me for?)"
+      },
+      {
+       "player": "I don't really know at the moment, it all depends what I want to do today."
+      }
+     ],
+     [
+      {
+       "npc": "Squeak squeek-a-squeak. (This place is fun!)"
+      },
+      {
+       "player": "Glad you think so!"
+      }
+     ],
+     [
+      {
+       "npc": "Squeek squeek squeek-a-squeek? (Where are we going?)"
+      },
+      {
+       "player": "Oh, we're likely to go to a lot of places today."
+      }
+     ],
+     [
+      {
+       "npc": "Squeek squeek-a-squeek squeek? (Can you smell lemons?)"
+      },
+      {
+       "player": "No, why do you ask?"
+      },
+      {
+       "npc": "Squeak-a-squeak squeek. (Must just be thinking about them.)"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Squeeeak!",
+   "Squeee!"
+  ]
+ },
+ "Ravenous locust": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Click whiiine whiiiiine click click? (Hey, man, can you spare some lentils?)"
+      },
+      {
+       "player": "What would you want with lentils?"
+      },
+      {
+       "npc": "Whiiiiiinewhiiiiiiine click whiiiiiiiine. (I was going to make a casserole.)"
+      },
+      {
+       "player": "How? You don't have a fire, pans or thumbs."
+      },
+      {
+       "npc": "Whiiiiiiiiiiiiine! (Stop hassling me, man.)"
+      }
+     ],
+     [
+      {
+       "npc": "Whiiiiiine click click! (Man, it's a totally groovy day.)"
+      },
+      {
+       "player": "That it is."
+      },
+      {
+       "npc": "Whiiiiine whiiiiine whinewhiiiine. (Now, if only I wasn't being held down by 'The Man'.)"
+      },
+      {
+       "player": "Which man?"
+      },
+      {
+       "npc": "Clickclack whiiiiiine whiiiiinewhiiine. ('The Man'; the one that keeps harshing my mellow.)"
+      },
+      {
+       "player": "'Harshing your mellow'? Okay, I don't want to know any more."
+      }
+     ],
+     [
+      {
+       "npc": "Whiiiiiine... (Siiiiigh...)"
+      },
+      {
+       "player": "What's the matter?"
+      },
+      {
+       "npc": "Whiiiine whiiiineclickwhiiiiine whine... (I was just thinking about how meat is murder...)"
+      },
+      {
+       "player": "But it isn't. Killing someone is murder."
+      },
+      {
+       "npc": "Click click! (Good point.)"
+      }
+     ],
+     [
+      {
+       "npc": "Whiiiiine whinewhiiiine? (Man, how about time?)"
+      },
+      {
+       "player": "I think it's about midday."
+      },
+      {
+       "npc": "Clickwhiiiiine whiiiiiiiiiiiiine... (No, man. Isn't time, like, massive?)"
+      },
+      {
+       "player": "I don't think an abstract concept can have mass..."
+      },
+      {
+       "npc": "Whineclick click! (Oh, man, that's heavy.)"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Whiiiiiine!",
+   "Click!"
+  ]
+ },
+ "Arctic bear": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Crikey! We're tracking ourselves a real live one here. I call 'em 'Brighteyes'."
+      },
+      {
+       "player": "Will you stop stalking me like that?",
+       "mood": "Frustrated"
+      },
+      {
+       "npc": "Lookit that! Something's riled this one up good and proper."
+      },
+      {
+       "player": "Who are you talking to anyway?"
+      },
+      {
+       "npc": "Looks like I've been spotted."
+      },
+      {
+       "player": "Did you think you didn't stand out here or something?"
+      }
+     ],
+     [
+      {
+       "npc": "Crikey! Something seems to have startled Brighteyes, here."
+      },
+      {
+       "player": "What? What's happening?"
+      },
+      {
+       "npc": "Maybe he's scented a rival."
+      },
+      {
+       "player": "I smell something, but it's not a rival."
+      }
+     ],
+     [
+      {
+       "npc": "We're tracking Brighteyes here as he goes about his daily routine."
+      },
+      {
+       "player": "My name is $name, not Brighteyes!"
+      },
+      {
+       "npc": "Looks like the little critter's upset about something."
+      },
+      {
+       "player": "I wonder if he'd be quiet if I just did really boring stuff."
+      }
+     ],
+     [
+      {
+       "npc": "These little guys get riled up real easy."
+      },
+      {
+       "player": "Who wouldn't be upset with a huge bear tracking along behind them, commenting on everything they do?"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Unf!",
+   "Graaaowl!"
+  ]
+ },
+ "Phoenix": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Skreee skree skrooo skrooooouuu. (I want to burn something.)"
+      },
+      {
+       "player": "Why are you looking at me like that?"
+      },
+      {
+       "npc": "Skeeeeooouoou! Skree skrooo, skrooouuee skreee! (Please! It won't hurt that much, and I'll bring you back straight away!)"
+      },
+      {
+       "player": "Maybe later. Much later. When I'm dead from natural causes already. And medicine has failed to bring me back."
+      },
+      {
+       "npc": "Skreee skreeeooouu skroou! (I'll hold you to it!)"
+      }
+     ],
+     [
+      {
+       "npc": "May I ask you a question?"
+      },
+      {
+       "player": "Skreeoooouuu, skreeee skreeeeoooo. (Yes, but you have already asked me a question.)"
+      },
+      {
+       "player": "Skreeeooo, skreee skreeeeee skreeoooo. (You should have said 'May I ask you two questions?'.)"
+      },
+      {
+       "npc": "Erm, may I ask you two questions?"
+      },
+      {
+       "player": "Skroo. (No.)"
+      },
+      {
+       "npc": "..."
+      }
+     ],
+     [
+      {
+       "player": "May I ask you... TWO questions?"
+      },
+      {
+       "npc": "Skree ree ree! Skree, skreee skrooou skreeeoou. (Heh heh heh. The answer to your first is yes. You may ask your second.)"
+      },
+      {
+       "player": "What was RuneScape like in the distant past?"
+      },
+      {
+       "npc": "Skreee skreeeeout skreeou. Skreee skree. (It was like it is now, only younger.)"
+      },
+      {
+       "player": "..."
+      },
+      {
+       "player": "You, madam, are the most pestiferous poultry I have ever met."
+      },
+      {
+       "npc": "Skree ree ree! (Heh heh heh!)"
+      }
+     ],
+     [
+      {
+       "player": "Skreeee, skree skrooo. Skrooooou skreee!"
+      },
+      {
+       "npc": "Skreee skroooue, skreeee skreeeeeeeou. (Either you need to practice your phoenixspeak, or I should burn you where you stand.)"
+      },
+      {
+       "player": "So that didn't mean 'How are you feeling today?'"
+      },
+      {
+       "npc": "Skroo. Skroo, skreee skreou. (No, it didn't."
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "Obsidian golem": {
+  "talk": [
+   {
+    "if": "fireCape",
+    "then": [
+     {
+      "npc": "Truly, you are a powerful warrior, Master!"
+     },
+     {
+      "player": "I'm pleased you think so."
+     },
+     {
+      "npc": "It is my duty to respect you, Master."
+     },
+     {
+      "player": "Oh, So you're just saying that to make me happy..."
+     },
+     {
+      "npc": "I obey all orders, Master."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Let us go forth and prove our strength, Master!"
+      },
+      {
+       "player": "Where would you like to prove it?"
+      },
+      {
+       "npc": "The caves of the TzHaar are filled with monsters for us to defeat, Master! TzTok-Jad shall quake in his slippers!"
+      },
+      {
+       "player": "Have you ever met TzTok-Jad?"
+      },
+      {
+       "npc": "Alas, Master, I have not. No Master has ever taken me to see him."
+      }
+     ],
+     [
+      {
+       "npc": "How many foes have you defeated, Master?"
+      },
+      {
+       "player": "Quite a few, I should think."
+      },
+      {
+       "npc": "Was your first foe as mighty as the volcano, Master?"
+      },
+      {
+       "player": "Um, not quite."
+      },
+      {
+       "npc": "I am sure it must have been a deadly opponent, Master!"
+      },
+      {
+       "player": "*Cough* It might have been a chicken. *Cough*"
+      }
+     ],
+     [
+      {
+       "npc": "Master! We are truly a mighty duo!"
+      },
+      {
+       "player": "Do you think so?"
+      },
+      {
+       "npc": "Of course, Master! I am programmed to believe so."
+      },
+      {
+       "player": "Do you do anything you're not programmed to?"
+      },
+      {
+       "npc": "No, Master."
+      },
+      {
+       "player": "I guess that makes things simple for you..."
+      }
+     ],
+     [
+      {
+       "npc": "Do you ever doubt your programming, Master?"
+      },
+      {
+       "player": "I don't have programming. I can think about whatever I like."
+      },
+      {
+       "npc": "What do you think about, Master?"
+      },
+      {
+       "player": "Oh, simple things: the sound of one hand clapping, where the gods come from...Simple things."
+      },
+      {
+       "npc": "Paradox check = positive. Error. Reboot."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Onward to glory!",
+   "Stand back!"
+  ]
+ },
+ "Granite lobster": {
+  "talk": [
+   {
+    "if": "fremennik",
+    "then": [
+     {
+      "any": [
+       [
+        {
+         "npc": "Ho, my Fremennik brother, shall we go raiding?"
+        },
+        {
+         "player": "Well, I suppose we could when I'm done with this."
+        },
+        {
+         "npc": "Yes! To the looting and the plunder!"
+        }
+       ],
+       [
+        {
+         "npc": "We shall heap the helmets of the fallen into a mountain!"
+        },
+        {
+         "player": "The outerlanders have insulted our heritage for the last time!"
+        },
+        {
+         "npc": "The longhall will resound with our celebration!"
+        }
+       ]
+      ]
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "npc": "Clonkclonk clonk grind clonk. (Keep walking, outerlander. We have nothing to discuss.)"
+   },
+   {
+    "player": "Fair enough."
+   },
+   {
+    "npc": "Clonkclonkclonk grind clonk grind? (It's nothing personal, you're just an outerlander, you know?)"
+   }
+  ],
+  "overhead": [
+   "Grind!",
+   "Clonk clonk!"
+  ]
+ },
+ "Praying mantis": {
+  "talk": [
+   {
+    "if": "net",
+    "then": [
+     {
+      "npc": "Clatter click chitter click? (Wouldn't you learn focus better if you used chopsticks?)"
+     },
+     {
+      "player": "Huh?"
+     },
+     {
+      "npc": "Clicker chirrpchirrup. (For catching the butterflies, grasshopper.)"
+     },
+     {
+      "player": "Oh, right! Well, if I use anything but the net I squash them."
+     },
+     {
+      "npc": "Chirrupchirrup click! (Then, I could have them!)"
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Chitter chirrup chirrup? (Have you been following your training, grasshopper?)"
+      },
+      {
+       "player": "Yes, almost every day."
+      },
+      {
+       "npc": "Chirrupchirrup chirrup. ('Almost' is not good enough.)"
+      },
+      {
+       "player": "Well, I'm trying as hard as I can."
+      },
+      {
+       "npc": "Chirrup chitter chitter chirrup? (How do you expect to achieve enlightenment at this rate, grasshopper?)"
+      },
+      {
+       "player": "Spontaneously."
+      }
+     ],
+     [
+      {
+       "npc": "Chitterchitter chirrup clatter. (Today, grasshopper, I will teach you to walk on rice paper.)"
+      },
+      {
+       "player": "What if I can't find any?"
+      },
+      {
+       "npc": "Clatter chitter click chitter... (Then we will wander about and punch monsters in the head...)"
+      },
+      {
+       "player": "I could do in an enlightened way if you want?"
+      },
+      {
+       "npc": "Chirrupchitter! (That will do!)"
+      }
+     ],
+     [
+      {
+       "npc": "Clatter chirrup chirp chirrup clatter clatter. (A wise man once said; 'Feed your mantis and it will be happy'.)"
+      },
+      {
+       "player": "Is there any point to that saying?"
+      },
+      {
+       "npc": "Clatter chirrupchirrup chirp. (I find that a happy mantis is its own point.)"
+      }
+     ],
+     [
+      {
+       "npc": "Clatter chirrupchirp- (Today, grasshopper, we will-)"
+      },
+      {
+       "player": "You know, I'd rather you call me something other than grasshopper."
+      },
+      {
+       "npc": "Clitterchirp? (Is there a reason for this?)"
+      },
+      {
+       "player": "You drool when you say it."
+      },
+      {
+       "npc": "Clickclatter! Chirrup chirpchirp click chitter... (I do not! Why would I drool when I cann you a juicy...)"
+      },
+      {
+       "npc": "...clickclick chitter clickchitter click... (...succulent, nourishing, crunchy...)"
+      },
+      {
+       "npc": "*Drooool*"
+      },
+      {
+       "player": "You're doing it again!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Chitter!",
+   "Clack clack!"
+  ]
+ },
+ "Forge regent": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Crackley spit crack sizzle? (Can we go Smithing?)"
+      },
+      {
+       "player": "Maybe."
+      },
+      {
+       "npc": "Hiss? (Can we go smelt something?)"
+      },
+      {
+       "player": "Maybe."
+      },
+      {
+       "npc": "Flicker crackle sizzle? (Can we go mine something to smelt?)"
+      },
+      {
+       "player": "Maybe."
+      },
+      {
+       "npc": "Sizzle flicker! (Yay! I like doing that!)"
+      },
+      {
+       "player": "..."
+      }
+     ],
+     [
+      {
+       "npc": "Hiss. (I'm happy.)"
+      },
+      {
+       "player": "Good."
+      },
+      {
+       "npc": "Crackle. (Now I'm sad.)"
+      },
+      {
+       "player": "Oh dear, why?"
+      },
+      {
+       "npc": "Hiss-hiss. (Happy again.)"
+      },
+      {
+       "player": "Glad to hear it."
+      },
+      {
+       "npc": "Crackley-crick. (Sad now.)"
+      },
+      {
+       "player": "Um."
+      },
+      {
+       "npc": "Hiss. (Happy.)"
+      },
+      {
+       "player": "Right..."
+      },
+      {
+       "npc": "Crackle. (Sad.)"
+      },
+      {
+       "player": "You're very strange."
+      },
+      {
+       "npc": "Sizzle hiss? (What makes you say that?)"
+      },
+      {
+       "player": "Oh...nothing in particular."
+      }
+     ],
+     [
+      {
+       "npc": "Sizzle! (I like logs.)"
+      },
+      {
+       "player": "They are useful for making planks."
+      },
+      {
+       "npc": "Sizzley crack hiss spit. (No, I just like walking on them. They burst into flames.)"
+      },
+      {
+       "player": "It's a good job I can use you as a firelighter really!"
+      }
+     ],
+     [
+      {
+       "npc": "Sizzle... (I'm bored.)"
+      },
+      {
+       "player": "Are you not enjoying what we're doing?"
+      },
+      {
+       "npc": "Crackley crickle sizzle. (Oh yes, but I'm still bored.)"
+      },
+      {
+       "player": "Oh, I see."
+      },
+      {
+       "npc": "Sizzle hiss? (What's that over there?)"
+      },
+      {
+       "player": "I don't know. Should we go and look?"
+      },
+      {
+       "npc": "Hiss crackle spit sizzle crack? (Nah, that's old news - I'm bored of it now.)"
+      },
+      {
+       "npc": "Sizzle hiss? (What's that over there?)"
+      },
+      {
+       "player": "But...wha...where now?"
+      },
+      {
+       "npc": "Sizzle crack crickle. (Oh no matter, it no longer interests me.)"
+      },
+      {
+       "player": "You're hard work."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Sizzle!",
+   "Crackle!"
+  ]
+ },
+ "Talon beast": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Is this all you apes do all day, then?"
+      },
+      {
+       "player": "Well, we do a lot of other things, too."
+      },
+      {
+       "npc": "That's dull. Lets go find something and bite it."
+      },
+      {
+       "player": "I wouldn't want to spoil my dinner."
+      },
+      {
+       "npc": "So, I have to watch you trudge about again? Talk about boring."
+      }
+     ],
+     [
+      {
+       "npc": "This place smells odd..."
+      },
+      {
+       "player": "Odd?"
+      },
+      {
+       "npc": "Yes, not enough is rotting..."
+      },
+      {
+       "player": "For which I am extremely grateful."
+      }
+     ],
+     [
+      {
+       "npc": "Hey!"
+      },
+      {
+       "player": "Aaaargh!"
+      },
+      {
+       "npc": "Why d'you always do that?"
+      },
+      {
+       "player": "I don't think I'll ever get used to having a huge, ravenous feline sneaking around behind me all the time."
+      },
+      {
+       "npc": "That's okay, I doubt I'll get used to following an edible, furless monkey prancing in front of me all the time either."
+      }
+     ],
+     [
+      {
+       "npc": "C'mon! Lets go fight stuff!"
+      },
+      {
+       "player": "What sort of stuff?"
+      },
+      {
+       "npc": "I dunno? Giants, monsters, vaguely-defined philosophical concepts. You know: stuff."
+      },
+      {
+       "player": "How are we supposed to fight a philosophical concept?"
+      },
+      {
+       "npc": "With subtle arguments and pointy sticks!"
+      },
+      {
+       "player": "Well, I can see you're going to go far in debates."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Growwwl!",
+   "Mrowl!"
+  ]
+ },
+ "Giant ent": {
+  "talk": [
+   {
+    "if": "stage0",
+    "then": [
+     {
+      "stage": 1
+     },
+     {
+      "npc": "Creeeeeeeeeeeak..... (I.....)"
+     },
+     {
+      "player": "Yes?"
+     },
+     {
+      "npc": "....."
+     },
+     {
+      "say": "After a while you realise that the ent has finished speaking for the moment."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "stage1",
+    "then": [
+     {
+      "stage": 2
+     },
+     {
+      "npc": "Creak..... Creaaaaaaaaak..... (Am.....)"
+     },
+     {
+      "player": "Yes?"
+     },
+     {
+      "npc": "....."
+     },
+     {
+      "say": "After a while you realise that the ent has finished speaking for the moment."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "if": "stage2",
+    "then": [
+     {
+      "stage": 3
+     },
+     {
+      "npc": "Grooooooooan..... (Feeling.....)"
+     },
+     {
+      "player": "Yes? We almost have a full sentence now - the suspense is killing me!"
+     },
+     {
+      "npc": "....."
+     },
+     {
+      "say": "After a while you realise that the ent has finished speaking for the moment."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "stage": 0
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Groooooooooan..... (Sleepy.....)"
+      },
+      {
+       "player": "I'm not sure if that was worth all the waiting."
+      }
+     ],
+     [
+      {
+       "npc": "Grooooooan.....creeeeeeeak (Restful.....)"
+      },
+      {
+       "player": "I'm not sure if that was worth all the waiting."
+      }
+     ],
+     [
+      {
+       "npc": "Grrrrooooooooooooooan..... (Achey.....)"
+      },
+      {
+       "player": "I'm not sure if that was worth all the waiting."
+      }
+     ],
+     [
+      {
+       "npc": "Creeeeeeeegroooooooan..... (Goood.....)"
+      },
+      {
+       "player": "I'm not sure if that was worth all the waiting."
+      }
+     ],
+     [
+      {
+       "npc": "Creeeeeeeeeeeeeaaaaaak..... (Tired.....)"
+      },
+      {
+       "player": "I'm not sure if that was worth all the waiting."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Groooooan!",
+   "Creeeeak!"
+  ]
+ },
+ "Fire titan": {
+  "talk": [
+   {
+    "if": "tinderbox",
+    "then": [
+     {
+      "npc": "Relight my fire."
+     },
+     {
+      "npc": "A tinderbox is my only desire."
+     },
+     {
+      "player": "What are you singing?"
+     },
+     {
+      "npc": "Just a song I heard a while ago."
+     },
+     {
+      "player": "A tinderbox is my only desire."
+     },
+     {
+      "npc": "You're just jealous of my singing voice."
+     },
+     {
+      "player": "Where did you hear this again?"
+     },
+     {
+      "npc": "Oh, you know, just with some other fire titans. Out for a night on the pyres."
+     },
+     {
+      "player": "Hmm. Come on then. We have stuff to do."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Pick flax."
+      },
+      {
+       "npc": "Jump to it."
+      },
+      {
+       "npc": "If you want to get to Fletching level 99."
+      },
+      {
+       "player": "That song...is terrible."
+      },
+      {
+       "npc": "Sorry."
+      }
+     ],
+     [
+      {
+       "npc": "You're fanning my flame with your wind spells."
+      },
+      {
+       "npc": "I'm singeing the curtains with my heat."
+      },
+      {
+       "player": "Oooh, very mellow."
+      }
+     ],
+     [
+      {
+       "npc": "I'm burning up."
+      },
+      {
+       "npc": "I want the world to know."
+      },
+      {
+       "npc": "I got to let it show."
+      },
+      {
+       "player": "Catchy."
+      }
+     ],
+     [
+      {
+       "npc": "It's raining flame!"
+      },
+      {
+       "npc": "Huzzah!"
+      },
+      {
+       "player": "You have a...powerful voice."
+      },
+      {
+       "npc": "Thanks"
+      }
+     ],
+     [
+      {
+       "npc": "Let's go fireside."
+      },
+      {
+       "npc": "I think I've roasted the sofa."
+      },
+      {
+       "npc": "I think I've burnt down the hall."
+      },
+      {
+       "player": "Can't you sing quietly?"
+      },
+      {
+       "npc": "Sorry."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Come on and fight!",
+   "Hey, tiny!"
+  ]
+ },
+ "Moss titan": {
+  "talk": [
+   {
+    "npc": "Oh, look! A bug!"
+   },
+   {
+    "player": "It's quite a large bug."
+   },
+   {
+    "npc": "He's so cute! I wanna keep him."
+   },
+   {
+    "player": "Well, be careful."
+   },
+   {
+    "npc": "I'm gonna call him Buggie and I'm gonna keep him in a box."
+   },
+   {
+    "player": "Don't get overexcited."
+   },
+   {
+    "npc": "I'm gonna feed him and we're gonna be so happy together!"
+   },
+   {
+    "say": "The Moss titan begins to bounce up and down."
+   },
+   {
+    "npc": "Aww...Buggie went squish."
+   },
+   {
+    "player": "Sigh."
+   }
+  ],
+  "overhead": [
+   "Don't get me mad!",
+   "Little soft humies!"
+  ]
+ },
+ "Ice titan": {
+  "talk": [
+   {
+    "npc": "It's too hot here."
+   },
+   {
+    "player": "It's really not that hot. I think it's rather pleasant."
+   },
+   {
+    "npc": "Well, it's alright for some. Some of us don't like the heat. I burn easily - well, okay, melt."
+   },
+   {
+    "player": "Well, at least I know where to get a nice cold drink if I need one."
+   },
+   {
+    "npc": "What was that?"
+   },
+   {
+    "player": "Nothing. Hehehehe"
+   }
+  ],
+  "overhead": [
+   "I'm melting!",
+   "It's so warm here!"
+  ]
+ },
+ "Hydra": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Raaaspraaasp? (Isn't it hard to get things done with just one head?)"
+      },
+      {
+       "player": "Not really!"
+      },
+      {
+       "npc": "Raaasp raaaaap raaaasp? (Well I suppose you work with what you got, right?"
+      },
+      {
+       "npc": "Raaaaaasp raaaasp raaaasp. (At least he doesn't have someone whittering in their ear all the time.)"
+      },
+      {
+       "npc": "Raaaaaaasp! (Quiet, you!)"
+      }
+     ],
+     [
+      {
+       "npc": "Raaaasp raaaasp! (Man, I feel good!)"
+      },
+      {
+       "npc": "Raaasp ssssss raaaasp. (That's easy for you to say.)"
+      },
+      {
+       "player": "What's up?"
+      },
+      {
+       "npc": "Raaa.... (well...)"
+      },
+      {
+       "npc": "Raaaaasp sss rassssp. (Don't pay any attention, they are just feeling whiny.)"
+      },
+      {
+       "player": "But they're you, aren't they?"
+      },
+      {
+       "npc": "Raaaasp raasp rasssp! (Don't remind me!)"
+      }
+     ],
+     [
+      {
+       "npc": "Rassssp rasssssp! (You know, two heads are better than one!)"
+      },
+      {
+       "npc": "Raaaasp rassssp sssssp.... (Unless you're the one doing all the heavy thinking....)"
+      },
+      {
+       "player": "I think I'll stick to one for now, thanks."
+      }
+     ],
+     [
+      {
+       "npc": "Raaaaaaasp. (Siiiigh.)"
+      },
+      {
+       "npc": "Raasp raasp raaaaasp? (What's up this time?)"
+      },
+      {
+       "player": "Can I help?"
+      },
+      {
+       "npc": "Rasssp ssssssp? raaaaasp raaaasp. (Do you mind? This is a private conversation.)"
+      },
+      {
+       "player": "Well, excu-u-use me."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Rassssssp!",
+   "Raaaaasp!"
+  ]
+ },
+ "Spirit dagannoth": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Grooooooowl graaaaawl raaaawl? (Are you ready to surrender to the power of the Deep Waters?)"
+      },
+      {
+       "player": "Err, not really."
+      },
+      {
+       "npc": "Rooooowl? (How about now?)"
+      },
+      {
+       "player": "No, sorry."
+      },
+      {
+       "npc": "Rooooowl? (How about now?)"
+      },
+      {
+       "player": "No, sorry. You might want to try again a little later."
+      }
+     ],
+     [
+      {
+       "npc": "Groooooowl. Hsssssssssssssss! (The Deeps will swallow the lands. None will stand before us!)"
+      },
+      {
+       "player": "What if we build boats?"
+      },
+      {
+       "npc": "Hsssssssss groooooowl? Hssssshsss grrooooooowl? (What are boats? The tasty wooden containers full of meat?)"
+      },
+      {
+       "player": "I suppose they could be described as such, yes."
+      }
+     ],
+     [
+      {
+       "npc": "Hssssss graaaawl grooooowl, growwwwwwwwwl! (Oh how the bleak gulfs hunger for the Day of Rising.)"
+      },
+      {
+       "player": "My brain hurts when I listen to you talk..."
+      },
+      {
+       "npc": "Raaaaawl groooowl grrrrawl! (That's the truth biting into your clouded mind!)"
+      },
+      {
+       "player": "Could you try using a little less truth please?"
+      }
+     ],
+     [
+      {
+       "npc": "Raaaawl! (Submit!)"
+      },
+      {
+       "player": "Submit to what?"
+      },
+      {
+       "npc": "Hssssssssss rawwwwwl graaaawl! (To the inevitable defeat of all life on the Surface!)"
+      },
+      {
+       "player": "I think I'll wait a little longer before I just keep over and submit, thanks"
+      },
+      {
+       "npc": "Hsssss, grooooowl, raaaaawl. (Well, it's your choice, but those that submit first will be eaten first.)"
+      },
+      {
+       "player": "I'll pass on that one, thanks."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Raaaw!",
+   "Grrrowl!"
+  ]
+ },
+ "Lava titan": {
+  "talk": [
+   {
+    "choice": [
+     {
+      "text": "Talk-to",
+      "echo": false,
+      "next": [
+       {
+        "player": "Isn't it a lovely day, Titan?"
+       },
+       {
+        "npc": "It is quite beautiful. The perfect sort of day for a limerick. Perhaps, I could tell you one?"
+       },
+       {
+        "player": "That sounds splendid."
+       },
+       {
+        "npc": "There once was a bard of Edgeville,"
+       },
+       {
+        "npc": "Whose limericks were quite a thrill,"
+       },
+       {
+        "npc": "He wrote this one here,"
+       },
+       {
+        "npc": "His best? Nowhere near,"
+       },
+       {
+        "npc": "But at least half a page it did fill."
+       }
+      ]
+     },
+     {
+      "text": "Teleport to Lava Maze",
+      "echo": false,
+      "next": [
+       {
+        "choice": [
+         {
+          "text": "Yes. I'm sure.",
+          "echo": false,
+          "next": [
+           {
+            "teleport": "lava"
+           }
+          ]
+         },
+         {
+          "text": "Nevermind. That sounds dangerous.",
+          "echo": false,
+          "next": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "overhead": [
+   "Sacred flames...",
+   "By my fire..."
+  ]
+ },
+ "Swamp titan": {
+  "talk": [
+   {
+    "npc": "I'm alone, all alone I say."
+   },
+   {
+    "player": "Oh, stop being so melodramatic."
+   },
+   {
+    "npc": "It's not easy being greenery...well, decomposing greenery."
+   },
+   {
+    "player": "Surely, you're not the only swamp...thing in the world? What about the other swamp titans?"
+   },
+   {
+    "npc": "They're not my friends...they pick on me...they're so mean..."
+   },
+   {
+    "player": "Why would they do that?"
+   },
+   {
+    "npc": "They think I DON'T smell."
+   },
+   {
+    "player": "Oh, yes. That is, er, mean..."
+   }
+  ],
+  "overhead": [
+   "Something smells clean...",
+   "The power of stench compels you!"
+  ]
+ },
+ "Bronze minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Iron minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Steel minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Mithril minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Adamant minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Rune minotaur": {
+  "talk": [
+   {
+    "if": "horns",
+    "then": [
+     {
+      "npc": "..."
+     },
+     {
+      "player": "What?"
+     },
+     {
+      "npc": "Are you having a laugh?"
+     },
+     {
+      "player": "I'm not sure I know what you-"
+     },
+     {
+      "npc": "Listen, no-horns, you have two choices: take off the horns yourself or I'll headbutt you until they fall off."
+     },
+     {
+      "player": "Yessir."
+     },
+     {
+      "npc": "Good, no-horns. Let's not have this conversation again."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "All this walking about is making me angry."
+      },
+      {
+       "player": "You seem to be quite happy about that."
+      },
+      {
+       "npc": "Yeah! There's nothing like getting a good rage on and then working it out on some no-horns."
+      },
+      {
+       "player": "I can't say I know what you mean."
+      },
+      {
+       "npc": "Well I didn't think a no-horns like you would get it!"
+      }
+     ],
+     [
+      {
+       "npc": "Can you tell me why we're not fighting yet?"
+      },
+      {
+       "player": "Buck up; I'll find you something to hit soon."
+      },
+      {
+       "npc": "You'd better, no-horns, because that round head of yours is looking mighty axeable."
+      }
+     ],
+     [
+      {
+       "npc": "Hey, no-horns?"
+      },
+      {
+       "player": "Why do you keep calling me no-horns?"
+      },
+      {
+       "npc": "Do I really have to explain that?"
+      },
+      {
+       "player": "No, thinking about it, it's pretty self-evident."
+      },
+      {
+       "npc": "Glad we're on the same page, no-horns."
+      },
+      {
+       "player": "So, what did you want?"
+      },
+      {
+       "npc": "I've forgotten, now. I'm sure it'll come to me later."
+      }
+     ],
+     [
+      {
+       "npc": "Hey no-horns!"
+      },
+      {
+       "player": "Yes?"
+      },
+      {
+       "npc": "Oh, I don't have anything to say, I was just yelling at you."
+      },
+      {
+       "player": "Why?"
+      },
+      {
+       "npc": "No reason. I do like to mess with the no-horns, though."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Out of the way!",
+   "Hey, no-horns!"
+  ]
+ },
+ "Unicorn stallion": {
+  "talk": [
+   {
+    "if": "hurt60",
+    "then": [
+     {
+      "npc": "Whicker snort! Whinny whinny whinny. (You're hurt! Let me try to heal you.)"
+     },
+     {
+      "player": "Yes, please do!"
+     },
+     {
+      "npc": "Snuffle whicker whicker neigh neigh... (Okay, we'll begin with acupuncture and some reiki, then I'll get my crystals...)"
+     },
+     {
+      "player": "Or you could use some sort of magic...like the other unicorns..."
+     },
+     {
+      "npc": "Whicker whinny whinny neigh. (Yes, but I believe in alternative medicine.)"
+     },
+     {
+      "player": "Riiight. Don't worry about it, then; I'll be fine."
+     },
+     {
+      "end": true
+     }
+    ]
+   },
+   {
+    "any": [
+     [
+      {
+       "npc": "Neigh neigh neighneigh snort? (Isn't everything so awesomely wonderful?)"
+      },
+      {
+       "player": "Err...yes?"
+      },
+      {
+       "npc": "Whicker whicker snuffle. (I can see you're not tuning in, $name.)"
+      },
+      {
+       "player": "No, no, I'm completely at one with...you know...everything."
+      },
+      {
+       "npc": "Whicker! (Cosmic.)"
+      }
+     ],
+     [
+      {
+       "npc": "Whicker whicker. Neigh, neigh, whinny. (I feel so, like, enlightened. Let's meditate and enhance our auras.)"
+      },
+      {
+       "player": "I can't do that! I barely even know you."
+      },
+      {
+       "npc": "Whicker... (Bipeds...)"
+      }
+     ],
+     [
+      {
+       "npc": "Whinny whinny whinny. (I think I'm astrally projecting.)"
+      },
+      {
+       "player": "Okay... Hang on. Seeing as I summoned you here, wouldn't that mean you are physically projecting instead?"
+      },
+      {
+       "npc": "Whicker whicker whicker. (You're, like, no fun at all, man.)"
+      }
+     ],
+     [
+      {
+       "npc": "Whinny, neigh! (Oh, happy day!)"
+      },
+      {
+       "player": "Happy day? Is that some sort of holiday or something?"
+      },
+      {
+       "npc": "Snuggle whicker (Man, you're totally, like, uncosmic, $name.)"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Whinney!",
+   "Neigh!"
+  ]
+ },
+ "Geyser titan": {
+  "talk": [
+   {
+    "npc": "Did you know a snail can sleep up to three years?"
+   },
+   {
+    "player": "I wish I could do that. Ah...sleep."
+   }
+  ],
+  "overhead": [
+   "Pah!",
+   "Flee from me!"
+  ]
+ },
+ "Wolpertinger": {
+  "talk": [
+   {
+    "npc": "Rawr!"
+   }
+  ],
+  "overhead": [
+   "Mew!",
+   "Raawr!"
+  ]
+ },
+ "Abyssal titan": {
+  "talk": [
+   {
+    "npc": "Scruunt, scraaan....."
+   }
+  ],
+  "overhead": [
+   "Mwanu b'ruum!",
+   "T'verah hoshay!"
+  ]
+ },
+ "Iron titan": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "player": "Titan?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Yes, boss?"
+      },
+      {
+       "player": "What's that in your hand?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "I'm glad you asked that, boss."
+      },
+      {
+       "npc": "This is the prototype for the Iron Titan (tm) action figure. You just pull this string here and he fights crime with real action sounds."
+      },
+      {
+       "player": "Titan?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Yes, boss?"
+      },
+      {
+       "player": "Never mind."
+      }
+     ],
+     [
+      {
+       "npc": "Boss!"
+      },
+      {
+       "player": "What?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "I've just had a vision of the future."
+      },
+      {
+       "player": "I didn't know you were a fortune teller. Let's hear it then."
+      },
+      {
+       "npc": "Just imagine, boss, an Iron Titan (tm) on every desk."
+      },
+      {
+       "player": "That doesn't even make sense."
+      },
+      {
+       "npc": "Hmm. It was a bit blurry, perhaps the future is having technical issues at the moment."
+      },
+      {
+       "player": "Riiight."
+      }
+     ],
+     [
+      {
+       "player": "Boss?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Yes, titan?"
+      },
+      {
+       "player": "You know how you're the boss and I'm the titan?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Yes?"
+      },
+      {
+       "player": "Do you think we could swap for a bit?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "No, titan!"
+      },
+      {
+       "player": "Aww..."
+      }
+     ],
+     [
+      {
+       "player": "How are you today, titan?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "I'm very happy."
+      },
+      {
+       "player": "That's marvellous, why are you so happy?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Because I love the great taste of Iron Titan (tm) cereal!"
+      },
+      {
+       "player": "?",
+       "mood": "Quiz"
+      },
+      {
+       "player": "You're supposed to be working for me, not promoting yourself."
+      },
+      {
+       "npc": "Sorry, boss."
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Victory!",
+   "Crush them!"
+  ]
+ },
+ "Pack yak": {
+  "talk": [
+   {
+    "npc": "Barroobaroooo baaaaaaaaarooo!"
+   }
+  ],
+  "overhead": [
+   "Barooo barooo!",
+   "Barooo!"
+  ]
+ },
+ "Steel titan": {
+  "talk": [
+   {
+    "any": [
+     [
+      {
+       "npc": "Forward, master, to a battle that will waken the gods!"
+      },
+      {
+       "player": "I'd rather not, if it's all the same to you."
+      },
+      {
+       "npc": "I shall never meet my end at this rate..."
+      }
+     ],
+     [
+      {
+       "npc": "How do you wish to meet your end, master?"
+      },
+      {
+       "player": "Hopefully not for a very long time."
+      },
+      {
+       "npc": "You do not wish to be torn asunder by the thousand limbs of a horde of demons?"
+      },
+      {
+       "player": "No! I'm quite happy picking flax and turning unstrung bows into gold..."
+      }
+     ],
+     [
+      {
+       "npc": "Why must we dawdle when glory awaits?"
+      },
+      {
+       "player": "I'm beginning to think you just want me to die horribly..."
+      },
+      {
+       "npc": "We could have deaths that bards sing of for a thousand years."
+      },
+      {
+       "player": "That's not much compensation."
+      }
+     ],
+     [
+      {
+       "npc": "Master, we should be marching into glorious battle!"
+      },
+      {
+       "player": "You know, I think you're onto something."
+      },
+      {
+       "npc": "We could find a death befitting such heroes of RuneScape!"
+      },
+      {
+       "player": "Ah. You know, I'd prefer not to die..."
+      },
+      {
+       "npc": "Beneath the claws of a mighty foe shall I be sent into the embrace of death!"
+      }
+     ],
+     [
+      {
+       "npc": "Let us go forth to battle, my lord!"
+      },
+      {
+       "player": "Why do you like fighting so much? It's not very nice to kill things.",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "It is the most honourable thing in life."
+      },
+      {
+       "player": "But I summoned you, I'm not sure I can even say that you're alive...",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Alas, you have discovered the woe of all summoned creatures' existence."
+      },
+      {
+       "player": "Really? I was right?",
+       "mood": "Quiz"
+      },
+      {
+       "npc": "Oh, woe...woe!"
+      }
+     ]
+    ]
+   }
+  ],
+  "overhead": [
+   "Stand back!",
+   "I Am Legend!"
+  ]
+ }
+}

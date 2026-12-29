@@ -1,0 +1,1 @@
+{"fields":{"name":"Phoenix eggling","modelIds":["models:m45428"],"size":1,"idleSeqId":"animations:a11138","walkSeqId":"animations:a11139","widthScale":64,"heightScale":64,"combatLevel":-1,"isInteractable":true,"isClickable":true,"drawMapDot":false,"rotationSpeed":32,"actions":["Talk-to",null,"Pick-up",null,null],"chatheadModelIds":["models:m45307"]}}

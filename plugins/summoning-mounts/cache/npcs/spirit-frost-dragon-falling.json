@@ -1,0 +1,1 @@
+{"fields":{"name":"Spirit frost dragon","combatLevel":0,"isFollower":false,"isInteractable":true,"isClickable":true,"drawMapDot":false,"rotationSpeed":32,"widthScale":110,"heightScale":110,"modelIds":[59395],"size":5,"idleSeqId":7870,"walkSeqId":7870,"chatheadModelIds":["models:frost-dragon-head"],"actions":[null,null,null,null,null]}}

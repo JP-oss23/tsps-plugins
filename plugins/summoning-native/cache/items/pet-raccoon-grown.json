@@ -1,0 +1,1 @@
+{"fields":{"name":"Raccoon","examine":"It can walk behind you.","model":"models:m30556","zoom2d":1178,"xan2d":78,"yan2d":1952,"zan2d":0,"offsetX2d":7,"offsetY2d":-18,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

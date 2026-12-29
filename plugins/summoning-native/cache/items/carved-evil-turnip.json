@@ -1,0 +1,1 @@
+{"fields":{"name":"Carved evil turnip","examine":"An ingredient for a Summoning pouch.","model":"models:m31544","zoom2d":1124,"xan2d":501,"yan2d":105,"zan2d":0,"offsetX2d":-3,"offsetY2d":-4,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":true,"ambient":25},"stats":{"value":100}}

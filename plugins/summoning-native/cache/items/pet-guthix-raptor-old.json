@@ -1,0 +1,1 @@
+{"fields":{"name":"Guthix raptor","examine":"It can walk behind you.","model":"models:m30555","zoom2d":1697,"xan2d":2012,"yan2d":1817,"zan2d":0,"offsetX2d":11,"offsetY2d":-19,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

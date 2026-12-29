@@ -1,0 +1,1 @@
+{"fields":{"name":"Terrier","examine":"It can walk behind you.","model":"models:m30561","zoom2d":659,"xan2d":60,"yan2d":1826,"zan2d":0,"offsetX2d":-3,"offsetY2d":-9,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

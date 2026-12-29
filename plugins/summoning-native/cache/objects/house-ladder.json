@@ -1,0 +1,1 @@
+{"fields":{"name":"Ladder","sizeX":1,"sizeY":1,"clipType":2,"blocksProjectile":true,"actions":["Climb-up",null,null,null,null],"models":[["models:m11538"]],"types":[10],"isInteractive":1,"supportItems":1,"contouredGround":-1,"contourGroundType":0,"mergeNormals":true,"clipMask":14,"recolorFrom":[7836,7834,7958,6932,6930],"recolorTo":[6439,6435,6430,6554,6550]}}

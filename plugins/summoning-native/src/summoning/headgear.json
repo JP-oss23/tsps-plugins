@@ -1,0 +1,20 @@
+[
+  {"base": "summoning:antlers", "enchanted": "summoning:antlers", "charged": "summoning:antlers-charged", "level": 10, "room": 40, "name": "Antlers"},
+  {"base": "summoning:lizard-skull", "enchanted": "summoning:lizard-skull", "charged": "summoning:lizard-skull-charged", "level": 30, "room": 65, "name": "Lizard skull"},
+  {"base": "summoning:feather-headdress-blue", "enchanted": "summoning:feather-headdress-blue", "charged": "summoning:feather-headdress-blue-charged", "level": 50, "room": 150, "name": "Feather headdress"},
+  {"base": "summoning:feather-headdress-yellow", "enchanted": "summoning:feather-headdress-yellow", "charged": "summoning:feather-headdress-yellow-charged", "level": 50, "room": 150, "name": "Feather headdress"},
+  {"base": "summoning:feather-headdress-red", "enchanted": "summoning:feather-headdress-red", "charged": "summoning:feather-headdress-red-charged", "level": 50, "room": 150, "name": "Feather headdress"},
+  {"base": "summoning:feather-headdress-stripy", "enchanted": "summoning:feather-headdress-stripy", "charged": "summoning:feather-headdress-stripy-charged", "level": 50, "room": 150, "name": "Feather headdress"},
+  {"base": "summoning:feather-headdress-orange", "enchanted": "summoning:feather-headdress-orange", "charged": "summoning:feather-headdress-orange-charged", "level": 50, "room": 150, "name": "Feather headdress"},
+  {"base": 6326, "enchanted": "summoning:snakeskin-bandana-e", "charged": "summoning:snakeskin-bandana-charged", "level": 20, "room": 50, "name": "Snakeskin bandana"},
+  {"base": 3749, "enchanted": "summoning:archer-helm-e", "charged": "summoning:archer-helm-charged", "level": 30, "room": 70, "name": "Archer helm"},
+  {"base": 3751, "enchanted": "summoning:berserker-helm-e", "charged": "summoning:berserker-helm-charged", "level": 30, "room": 70, "name": "Berserker helm"},
+  {"base": 3753, "enchanted": "summoning:warrior-helm-e", "charged": "summoning:warrior-helm-charged", "level": 30, "room": 70, "name": "Warrior helm"},
+  {"base": 3755, "enchanted": "summoning:farseer-helm-e", "charged": "summoning:farseer-helm-charged", "level": 30, "room": 70, "name": "Farseer helm"},
+  {"base": 1163, "enchanted": "summoning:rune-full-helm-e", "charged": "summoning:rune-full-helm-charged", "level": 30, "room": 60, "name": "Rune full helm"},
+  {"base": 3385, "enchanted": "summoning:splitbark-helm-e", "charged": "summoning:splitbark-helm-charged", "level": 30, "room": 50, "name": "Splitbark helm"},
+  {"base": 10828, "enchanted": "summoning:helm-of-neitiznot-e", "charged": "summoning:helm-of-neitiznot-charged", "level": 45, "room": 90, "name": "Helm of neitiznot"},
+  {"base": 1149, "enchanted": "summoning:dragon-med-helm-e", "charged": "summoning:dragon-med-helm-charged", "level": 50, "room": 110, "name": "Dragon med helm"},
+  {"base": 9096, "enchanted": "summoning:lunar-helm-e", "charged": "summoning:lunar-helm-charged", "level": 55, "room": 110, "name": "Lunar helm"},
+  {"base": 11826, "enchanted": "summoning:armadyl-helmet-e", "charged": "summoning:armadyl-helmet-charged", "level": 60, "room": 120, "name": "Armadyl helmet"}
+]

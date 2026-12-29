@@ -1,0 +1,1 @@
+{"copyFrom":2804,"fields":{"name":"Chicken","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:chickens-head"],"desc":"It is not impressed by you."}}

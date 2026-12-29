@@ -1,0 +1,1 @@
+{"fields":{"name":"Talon beast charm","examine":"An ingredient for a Summoning pouch.","model":"models:m31550","zoom2d":550,"xan2d":512,"yan2d":0,"zan2d":0,"offsetX2d":1,"offsetY2d":0,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":true,"ambient":25},"stats":{"value":100}}

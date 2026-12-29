@@ -1,0 +1,1 @@
+{"fields":{"name":"Monkey","examine":"It can walk behind you.","model":"models:m30544","zoom2d":530,"xan2d":55,"yan2d":1812,"zan2d":0,"offsetX2d":3,"offsetY2d":-7,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"ambient":25},"stats":{"value":1}}

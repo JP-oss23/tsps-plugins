@@ -1,0 +1,1 @@
+{"fields":{"name":"Fishbowl","examine":"An ingredient for a Summoning pouch.","model":"models:m14186","zoom2d":1000,"xan2d":284,"yan2d":1800,"zan2d":0,"offsetX2d":1,"offsetY2d":27,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":true,"ambient":40,"contrast":100},"stats":{"value":100}}

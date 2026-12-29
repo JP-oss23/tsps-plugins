@@ -1,0 +1,1 @@
+{"fields":{"name":"Ground fishing bait","examine":"Fishing bait, ground to a paste for a chick.","model":"models:m31545","zoom2d":656,"xan2d":558,"yan2d":363,"zan2d":0,"offsetX2d":0,"offsetY2d":1,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":1,"isTradable":true,"ambient":25},"stats":{"value":3}}

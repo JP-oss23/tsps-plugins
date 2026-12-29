@@ -1,0 +1,1 @@
+{"fields":{"name":"Beetle bits","examine":"Bits of beetle.","model":"models:m31524","zoom2d":2022,"xan2d":507,"yan2d":1646,"zan2d":0,"offsetX2d":1,"offsetY2d":15,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"ambient":25},"stats":{"value":2}}

@@ -1,0 +1,1 @@
+{"fields":{"name":"Trapdoor key","examine":"It's the key to Pikkupstix's trapdoor.","model":"models:m2372","zoom2d":700,"xan2d":328,"yan2d":20,"zan2d":0,"offsetX2d":-3,"offsetY2d":5,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false,"recolorFrom":[8128],"recolorTo":[8390]},"stats":{"value":1}}

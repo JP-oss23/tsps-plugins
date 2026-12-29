@@ -1,0 +1,1 @@
+{"fields":{"name":"Greyhound","modelIds":["models:m30454"],"size":2,"idleSeqId":"animations:a7575","walkSeqId":"animations:a8333","widthScale":110,"heightScale":110,"combatLevel":-1,"isInteractable":true,"isClickable":true,"drawMapDot":false,"rotationSpeed":32,"actions":["Talk-to",null,"Pick-up",null,null],"chatheadModelIds":["models:m31226"]}}

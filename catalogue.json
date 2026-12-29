@@ -108,6 +108,30 @@
             "category": "Community",
             "version": "0.2.0",
             "description": "Loads what you make in TSPS Studio beside everything your server already has: weapons, armour, items, creatures, objects, animations, graphics, arenas, boss fights, cutscenes, spells and whole worlds with their caves, ships and map. Put the files the Studio makes in server/data/studio."
+        },
+        {
+            "id": "summoning-native",
+            "name": "Summoning",
+            "author": "JP-oss23",
+            "category": "Summoning",
+            "version": "1.0.0",
+            "description": "The Summoning skill of 2009. How to play: 1) Do the quest Wolf Whistle: talk to Pikkupstix in Taverley. 2) Kill monsters for charms. 3) Take charms, spirit shards and a pouch to the obelisk in his cellar and make a familiar's pouch. 4) Click Summon on the pouch. The familiar fights, carries or gathers for you. Click the Summoning orb at the minimap for its tab: call, special move, dismiss. 5) Refill your points at any obelisk. Also has pets, scrolls, potions and a cape."
+        },
+        {
+            "id": "summoning-mounts",
+            "name": "SummoningMounts",
+            "author": "JP-oss23",
+            "category": "Summoning",
+            "version": "1.0.0",
+            "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs the plugin summoning-native."
+        },
+        {
+            "id": "summoning-companies",
+            "name": "SummoningCompanies",
+            "author": "JP-oss23",
+            "category": "Summoning",
+            "version": "1.0.0",
+            "description": "Summon small groups, from chickens (Summoning 10) to aviansies (94). How to play: 1) Make a company's pouch at the Summoning obelisk and click Summon. 2) Open the summoning tab and tick who should listen. 3) Click an order: Move, Attack, Gather or Bring, then click the target. Follow, Stay, Guard and Call work at once. 4) Upgrade pouches up to level 10 at an obelisk. 5) Buy the Orb of command from Pikkupstix to lead them from above. Needs the plugin summoning-native."
         }
     ]
 }

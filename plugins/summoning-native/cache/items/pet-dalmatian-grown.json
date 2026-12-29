@@ -1,0 +1,1 @@
+{"fields":{"name":"Dalmatian","examine":"It can walk behind you.","model":"models:m30542","zoom2d":400,"xan2d":153,"yan2d":1949,"zan2d":0,"offsetX2d":4,"offsetY2d":-1,"inventoryActions":[null,null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":2,"isTradable":false},"stats":{"value":1}}

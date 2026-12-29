@@ -1,0 +1,1 @@
+{"fields":{"name":"Call to arms scroll","examine":"A scroll for a familiar's special move.","model":"models:m30706","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"inventoryActions":["Cast",null,null,null,"Drop"],"groundActions":[null,null,"Take",null,null],"stackability":1,"isTradable":true,"ambient":25},"stats":{"value":227}}
