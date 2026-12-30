@@ -30,7 +30,7 @@ const FISH = {
   cage: { swing: 619, fish: [[377, 40, 90]] }, harpoon: { swing: 618, fish: [[359, 35, 80], [371, 50, 100]] },
 };
 /** The things in the fields that are picked from beside them; nettles sting and grain is picked from its own tile. */
-const CROPS = new Map(require("../Game.js").main().pickables.pickables
+const CROPS = new Map(require("../Game.js").main().pickables()
   .filter(({ stepOnto, needsGloves }) => !stepOnto && !needsGloves).map(({ name, item }) => [name, item]));
 /** A banana tree with bananas in it. */
 const BANANA = 1963, BANANA_TREES = [2073, 2077];
@@ -42,10 +42,10 @@ const optionsOf = (npc) => (defined(npc)?.actions ?? []).filter(Boolean).map((op
 
 /** What an object gives a company: { skill, item, level, xp }. */
 function yieldOf(object) {
-  const name = object.getDefinition?.()?.getName?.() ?? "", { woodcutting, mining } = require("../Game.js").main(), number = object.getId();
-  const tree = woodcutting?.TREES_BY_OBJECT_ID?.get(number) ?? woodcutting?.TREES_BY_NAME?.get(name);
+  const name = object.getDefinition?.()?.getName?.() ?? "", services = require("../Game.js").main(), number = object.getId();
+  const tree = services.tree(number, name);
   if (tree?.logId) return { skill: "woodcutting", item: tree.logId, level: tree.requiredLevel, xp: tree.xpReward };
-  const rock = mining?.ROCK_BY_NAME?.get(name);
+  const rock = services.rock(name);
   if (rock?.oreId) return { skill: "mining", item: rock.oreId, level: rock.level, xp: rock.xp };
   const crop = number >= BANANA_TREES[0] && number <= BANANA_TREES[1] ? BANANA : CROPS.get(name);
   return crop ? { skill: "picking", item: crop, level: 1, xp: 0 } : null;

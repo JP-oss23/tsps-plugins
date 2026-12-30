@@ -7,6 +7,11 @@
   "category": "Summoning",
   "requiredClientPlugins": ["summoning"],
   "source": "src/SummoningCompanies.entry.js",
+  "resources": {
+    "tab": "interface",
+    "upgrade": "interface",
+    "list": "interface"
+  },
   "cache": {
     "items": {
       "chickens-pouch": "items/chickens-pouch.json",

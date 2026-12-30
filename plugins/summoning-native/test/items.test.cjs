@@ -221,7 +221,7 @@ test("Wolf Whistle has its row in the quest list", () => {
   const main = Game.main;
   Game.main = () => services;
   try { server.load("Quest").start(server.api, () => {}); } finally { Game.main = main; }
-  assert.deepEqual(quest.list, { rowId: 70000 });
+  assert.deepEqual(quest.list, { rowId: Game.id("summoning:wolf-whistle") });
   assert.ok(Number.isInteger(quest.varpId));
   assert.equal(typeof quest.buildJournal, "function");
 });

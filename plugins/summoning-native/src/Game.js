@@ -6,35 +6,16 @@
 /** The packages of the things that the code names in short: "summoning:obelisk". */
 const PACKAGES = { summoning: "summoning-native", mounts: "summoning-mounts", companies: "summoning-companies" };
 const FOLDERS = { sprites: "sprite", animations: "animation", graphics: "graphic", models: "model" };
-/** Interfaces, shops and the like have no place in the plugin cache, so their numbers are fixed. */
-const FIXED = {
-  "summoning:skill": 24,
-  "summoning:wolf-whistle": 70000,
-  "summoning:shop": 70001,
-  "summoning:bogrog-shop": 70002,
-  "summoning:pet-shop": 70003,
-  "summoning:pouches": 31000,
-  "summoning:scrolls": 31001,
-  "summoning:swap-pouches": 31002,
-  "summoning:swap-scrolls": 31003,
-  "summoning:details": 31004,
-  "summoning:burden": 31005,
-  "summoning:burden-side": 31006,
-  "summoning:guide": 31007,
-  "summoning:guide-pets": 31008,
-  "summoning:guide-other": 31009,
-};
 let api = null, idOf = null, services = null, others = null;
 
 /** "summoning:obelisk" or "summoning:sprites/orb" as its number. */
 function id(name) {
-  if (Object.hasOwn(FIXED, name)) return FIXED[name];
   const [short, thing] = name.split(":"), plugin = PACKAGES[short] ?? short, [folder, alias] = thing.split("/");
   if (alias) return idOf(`${plugin}:${alias}`, FOLDERS[folder]);
   for (const kind of ["item", "npc", "object"]) {
     try { return idOf(`${plugin}:${thing}`, kind); } catch { /* not one of these */ }
   }
-  throw new Error(`Unknown name ${name}`);
+  return idOf(`${plugin}:${thing}`);
 }
 
 function start(pluginApi, ready) {
@@ -66,4 +47,4 @@ function familiarsOfOthers() {
   return others;
 }
 
-module.exports = { familiarsOfOthers, FIXED, id, start, main, core: () => api.core };
+module.exports = { familiarsOfOthers, id, start, main, core: () => api.core };

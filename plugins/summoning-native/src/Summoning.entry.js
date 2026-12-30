@@ -18,7 +18,7 @@ function unlocks() {
 }
 
 const SKILL = {
-  key: "SUMMONING", name: "Summoning", clientId: Game.id("summoning:skill"),
+  key: "SUMMONING", name: "Summoning",
   // Only an obelisk or a potion gives points back.
   regenerates: false,
   // Half of the level, so the highest combat level is 138 as in 2009. In the Wilderness it only counts for who has a familiar with them.
@@ -31,34 +31,43 @@ const SKILL = {
   guide: "::familiar guide",
 };
 
-/** The parts that plugins with more familiars build on ("summoning:services", README). */
-const FILES = {
-  get Companion() { return require("./summoning/Companion.Summoning.js"); },
-  get Data() { return require("./summoning/Data.Summoning.js"); },
-  get Details() { return require("./summoning/Details.Summoning.js"); },
-  get Familiars() { return require("./summoning/Familiars.Summoning.js"); },
-  get Headgear() { return require("./summoning/Headgear.Summoning.js"); },
-  get Items() { return require("./summoning/Items.Summoning.js"); },
-  get Layout() { return require("./summoning/Layout.Summoning.js"); },
-  get Specials() { return require("./summoning/Specials.Summoning.js"); },
-};
+// Publish only the operations that companion plugins use, after their data is available.
+function services() {
+  const select = (source, names) => Object.freeze(Object.fromEntries(names.map(name => {
+    if (source[name] === undefined) throw new Error(`Missing Summoning service ${name}`);
+    return [name, source[name]];
+  })));
+  return Object.freeze({
+    Companion: select(require("./summoning/Companion.Summoning.js"), ["isReady", "refusal", "send"]),
+    Data: select(require("./summoning/Data.Summoning.js"), ["FAMILIARS", "number", "summoning", "animation", "graphic", "spawns"]),
+    Details: select(require("./summoning/Details.Summoning.js"), ["openFamiliar", "openTab", "shareTab"]),
+    Familiars: select(require("./summoning/Familiars.Summoning.js"), [
+      "FULL_SPECIAL", "away", "byNpc", "call", "comeBack", "die", "dismiss", "follow", "hit", "later",
+      "mayFight", "of", "remove", "removeNow", "setOn", "shoot", "stay", "strengthen",
+    ]),
+    Headgear: select(require("./summoning/Headgear.Summoning.js"), ["supplies"]),
+    Items: select(require("./summoning/Items.Summoning.js"), ["fits", "restoreAll", "savedAll"]),
+    Layout: select(require("./summoning/Layout.Summoning.js"), ["FONT", "uid", "board", "button", "ops", "well"]),
+    Specials: select(require("./summoning/Specials.Summoning.js"), ["aimOf", "cast", "mayCast", "spend"]),
+  });
+}
 
 module.exports = {
   name: "Summoning",
   description: "The Summoning skill: charms, pouches, scrolls, familiars and their points.",
   dependsOn: ["PluginCache", "ContentServices", "ClientContent"],
   register(api) {
-    api.core.Skill.register(SKILL);
-    let ready = false;
+    let available;
     api.onCustomEvent("cache:collect", ({ bundles }) => bundles.push({ namespace: ID, directory: __dirname }));
     api.onCustomEvent("cache:ready", (cache) => {
       Game.start(api, cache);
+      api.core.Skill.register({ ...SKILL, clientId: Game.id("summoning:skill") });
       require("./Start.js").start(api);
-      ready = true;
+      available = services();
     });
-    api.onCustomEvent("summoning:services", (request) => { if (ready) request.files = FILES; });
+    api.onCustomEvent("summoning:services", (request) => { if (available) request.services = available; });
     api.onCustomEvent("client-content:collect", ({ rows }) => {
-      if (!ready) return;
+      if (!available) return;
       const tabs = { groups: [Game.id("summoning:details")] };
       api.emitCustomEvent("summoning:tabs", tabs);
       rows.push(...require("./Client.js").rows(tabs.groups));

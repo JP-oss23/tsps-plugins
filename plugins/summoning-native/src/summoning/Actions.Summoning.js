@@ -5,7 +5,7 @@
 
 const Familiars = require("./Familiars.Summoning.js");
 const Specials = require("./Specials.Summoning.js");
-const Main = require("../Game.js").main(), { DialogueExpression } = Main;
+const Main = require("../Game.js").main(), { DialogueExpression } = require("../Game.js").core();
 const TALK = require("./talk.json");
 const { number, summoning, animation, graphic } = require("./Data.Summoning.js");
 
@@ -152,7 +152,7 @@ function burrow(player) {
   Familiars.later(BURROW_TICKS, () => {
     if (Familiars.of(player) !== familiar || familiar.npc !== npc) return;
     Familiars.call(player);
-    ItemOnGroundManager.registerLocation(player, new Item(Main.mining.ROCK_BY_NAME.get(name).oreId, 1), familiar.npc.getLocation().clone());
+    ItemOnGroundManager.registerLocation(player, new Item(Main.rock(name).oreId, 1), familiar.npc.getLocation().clone());
   });
 }
 
@@ -186,7 +186,7 @@ const swap = (player, from, to, amount = 1) => { player.getInventory().deleteNum
 
 /** Lights logs where the familiar stands, without a tinderbox. False for what is no logs. */
 function light(player, item) {
-  const logs = Main.firemaking, log = logs.LIGHTABLE_LOGS_BY_ID.get(item), { npc, row } = Familiars.of(player);
+  const logs = Main.firemaking, log = logs.log(item), { npc, row } = Familiars.of(player);
   const name = row.name.toLowerCase();
   if (!log) return player.sendMessage(`The ${name} only burns logs.`);
   if (!logs.canPlayerBurnLog(player, item)) return player.sendMessage(`You need a Firemaking level of ${log.requiredLevel} to burn this.`);

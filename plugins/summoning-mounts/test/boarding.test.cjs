@@ -27,7 +27,7 @@ function board({ during = () => {}, companion = true }) {
     Wilderness: { isInLocation: () => false }, RegionManager: { isWater: () => false, blocked: () => false }, readTemplateRegion: () => ({ settings: new Uint8Array(4096) }), setSeatedPose() {},
     BoatManager: { getBoatAboard: () => null, spawnStatic: () => ({ deckBaseX: 0, deckBaseY: 0 }), getDeck: () => deck, dispose: () => log.push(["dispose"]), onAfterTick() {} } };
   const files = { Familiars, Data: { number: (name) => name }, Companion: { refusal: () => (state.companion ? null : "no client plugin") } };
-  const api = new Proxy({ core, emitCustomEvent: (_name, request) => { request.files = files; }, onCustomEvent: (name, handler) => { events[name] = handler; } }, { get: (own, name) => own[name] ?? (() => {}) });
+  const api = new Proxy({ core, emitCustomEvent: (_name, request) => { request.services = files; }, onCustomEvent: (name, handler) => { events[name] = handler; } }, { get: (own, name) => own[name] ?? (() => {}) });
   require(path.join(SRC, "Game.js")).start(api, { idOf: () => 1 });
   const Flight = require(path.join(SRC, "mounts", "Flight.Mounts.js"));
   Flight.start(api);

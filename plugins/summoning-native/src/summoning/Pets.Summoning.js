@@ -52,7 +52,7 @@ const any = (list) => list[core.Misc.getRandom(list.length - 1)];
 
 function grow(player, npc, pet, stage) {
   const next = pet.stages[stage + 1];
-  Main.pets.replaceFollowerNpc(player, npc, number(next.npc), number(next.item));
+  api.emitCustomEvent("pets:replace-follower", { player, npc, npcId: number(next.npc), itemId: number(next.item) });
   player.sendMessage("Your pet has grown larger.");
 }
 

@@ -1,6 +1,6 @@
 "use strict";
 
-// Every thing that this plugin names is in a plugin.json of the three Summoning plugins, or has a fixed number in Game.js.
+// Every thing that this plugin names is in a plugin.json of the three Summoning plugins,.
 
 const assert = require("node:assert/strict");
 const { existsSync, readFileSync, readdirSync } = require("node:fs");
@@ -13,14 +13,16 @@ const manifestOf = (id) => JSON.parse(readFileSync(path.join(PLUGINS, id, "plugi
 const manifest = manifestOf(path.basename(HERE)), source = path.join(HERE, "src");
 
 test("every thing that the plugin names exists", () => {
-  const known = new Set(), fixed = readFileSync(path.join(source, "Game.js"), "utf8").match(/const FIXED = \{[^}]*\}/)?.[0] ?? "";
+  const known = new Set();
+  for (const [short, id] of Object.entries(PACKAGES))
+    for (const alias of Object.keys(manifestOf(id).resources ?? {})) known.add(`${short}:${alias}`);
   for (const [short, id] of Object.entries(PACKAGES)) for (const [kind, things] of Object.entries(manifestOf(id).cache))
     for (const name of Object.keys(things)) known.add(["items", "npcs", "objects"].includes(kind) ? `${short}:${name}` : `${short}:${kind}/${name}`);
   const missing = new Set();
   // In data every such text is a name, except the kind of a special move. In code there are also events.
   for (const file of readdirSync(source, { recursive: true }).filter((name) => name.endsWith(".json")))
     for (const [, name] of readFileSync(path.join(source, file), "utf8").matchAll(/(?<!"kind": ?)"((?:summoning|mounts|companies):[a-z0-9/-]+)"/g))
-      if (!known.has(name) && !fixed.includes(`"${name}"`)) missing.add(name);
+      if (!known.has(name)) missing.add(name);
   assert.deepEqual([...missing], []);
 });
 

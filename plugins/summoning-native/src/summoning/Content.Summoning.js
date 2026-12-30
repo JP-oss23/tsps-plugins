@@ -3,7 +3,7 @@
 // What this plugin adds to other skills and systems of the server: a herb with its potion, creatures for box traps, pets, shops, an egg
 // in bird's nests, hidden levels, and who may attack a familiar.
 
-const { id, main } = require("../Game.js");
+const { id } = require("../Game.js");
 const { number } = require("./Data.Summoning.js");
 const Familiars = require("./Familiars.Summoning.js");
 const Specials = require("./Specials.Summoning.js");
@@ -20,10 +20,10 @@ const TRADE = 3;
 /** In 2009 the raven had a nest of its own; how often it fell is an estimate. */
 const EGG_CHANCE = 1 / 20;
 
-function herbs() {
-  main().crops.registerCrop({ key: "SPIRIT_WEED", seed: id("summoning:spirit-weed-seed"), produce: id("summoning:grimy-spirit-weed"), level: 36, plantXp: 32, harvestXp: 36, low: 41, looksLike: "TOADFLAX",
+function herbs(api) {
+  api.emitCustomEvent("farming:register-crop", { key: "SPIRIT_WEED", seed: id("summoning:spirit-weed-seed"), produce: id("summoning:grimy-spirit-weed"), level: 36, plantXp: 32, harvestXp: 36, low: 41, looksLike: "TOADFLAX",
     grows: { name: "Spirit weed", type: "HERB", minutes: 20, stages: 4, regrow: 0, lives: 2 } });
-  main().herblore.register({
+  api.emitCustomEvent("herblore:register", {
     herbs: [{ grimy: id("summoning:grimy-spirit-weed"), clean: id("summoning:clean-spirit-weed"), level: 35, xp: 7.8 }],
     recipes: [
       { product: id("summoning:spirit-weed-potion"), level: 40, xp: 0, ticks: 1, message: "You put the spirit weed into the vial of water.",
@@ -34,10 +34,10 @@ function herbs() {
   });
 }
 
-function creatures() {
+function creatures(api) {
   for (const [name, looks, level, xp, needs] of CATCHES) for (let look = 0; look < looks; look++) {
     const key = look ? `${name}-${look}` : name;
-    main().hunter.registerCreature({ npc: id(`summoning:wild-${key}`), level, xp, loot: [[id(`summoning:pet-${key}`), 1]], ...needs && { needs: number(needs) } });
+    api.emitCustomEvent("hunter:register-creature", { npc: id(`summoning:wild-${key}`), level, xp, loot: [[id(`summoning:pet-${key}`), 1]], ...needs && { needs: number(needs) } });
   }
 }
 
@@ -75,10 +75,10 @@ function aimedAtNpc(api, event) {
 }
 
 function start(api) {
-  herbs();
-  creatures();
+  herbs(api);
+  creatures(api);
   trade(api);
-  main().pets.addLatePets(api, Pets.rows());
+  api.emitCustomEvent("pets:register", { pets: Pets.rows() });
   api.onCustomEvent("woodcutting:nest-search", egg.bind(null, api));
   api.onCustomEvent("player:input", aimedAtNpc.bind(null, api));
   const boosted = new Map(BOOSTS.map((name) => [api.core.Skill[name], name]));

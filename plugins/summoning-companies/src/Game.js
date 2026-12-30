@@ -6,23 +6,16 @@
 /** The packages of the things that the code names in short: "summoning:obelisk". */
 const PACKAGES = { summoning: "summoning-native", mounts: "summoning-mounts", companies: "summoning-companies" };
 const FOLDERS = { sprites: "sprite", animations: "animation", graphics: "graphic", models: "model" };
-/** Interfaces, shops and the like have no place in the plugin cache, so their numbers are fixed. */
-const FIXED = {
-  "companies:tab": 31010,
-  "companies:upgrade": 31011,
-  "companies:list": 31012,
-};
 let api = null, idOf = null, services = null;
 
 /** "summoning:obelisk" or "summoning:sprites/orb" as its number. */
 function id(name) {
-  if (Object.hasOwn(FIXED, name)) return FIXED[name];
   const [short, thing] = name.split(":"), plugin = PACKAGES[short], [folder, alias] = thing.split("/");
   if (alias) return idOf(`${plugin}:${alias}`, FOLDERS[folder]);
   for (const kind of ["item", "npc", "object"]) {
     try { return idOf(`${plugin}:${thing}`, kind); } catch { /* not one of these */ }
   }
-  throw new Error(`Unknown name ${name}`);
+  return idOf(`${plugin}:${thing}`);
 }
 
 function start(pluginApi, ready) {
@@ -42,15 +35,15 @@ function main() {
 }
 
 let familiars = null;
-/** A file of the Summoning plugin, which this one adds familiars to: "Familiars", "Data", "Details" and so on. */
+/** A service of the Summoning plugin, which this one adds familiars to: "Familiars", "Data", "Details" and so on. */
 function summoning(name) {
   if (!familiars) {
-    const request = { files: null };
+    const request = { services: null };
     api.emitCustomEvent("summoning:services", request);
-    familiars = request.files;
+    familiars = request.services;
     if (!familiars) throw new Error("This plugin needs the Summoning plugin");
   }
   return familiars[name];
 }
 
-module.exports = { FIXED, id, start, main, core: () => api.core, summoning };
+module.exports = { id, start, main, core: () => api.core, summoning };

@@ -6,6 +6,23 @@
   "description": "The Summoning skill of 2009. How to play: 1) Do the quest Wolf Whistle: talk to Pikkupstix in Taverley. 2) Kill monsters for charms. 3) Take charms, spirit shards and a pouch to the obelisk in his cellar and make a familiar's pouch. 4) Click Summon on the pouch. The familiar fights, carries or gathers for you. Click the Summoning orb at the minimap for its tab: call, special move, dismiss. 5) Refill your points at any obelisk. Also has pets, scrolls, potions and a cape.",
   "category": "Summoning",
   "source": "src/Summoning.entry.js",
+  "resources": {
+    "skill": "skill",
+    "wolf-whistle": "quest",
+    "shop": "shop",
+    "bogrog-shop": "shop",
+    "pet-shop": "shop",
+    "pouches": "interface",
+    "scrolls": "interface",
+    "swap-pouches": "interface",
+    "swap-scrolls": "interface",
+    "details": "interface",
+    "burden": "interface",
+    "burden-side": "interface",
+    "guide": "interface",
+    "guide-pets": "interface",
+    "guide-other": "interface"
+  },
   "cache": {
     "items": {
       "gold-charm": "items/gold-charm.json",

@@ -87,7 +87,7 @@ Another plugin can add familiars without changing this one, as [`summoning-mount
 | Event | When | What you can do |
 |---|---|---|
 | `summoning:familiars` `{ rows }` | Once, at `cache:ready` | Add rows as in `src/summoning/familiars.json`. The windows, the guide and the shops take them along. Names are `"<your plugin's id>:<thing>"` |
-| `summoning:services` `{ files }` | You emit it yourself, after `cache:ready` | Read `files`: the code of this plugin, such as `Familiars` |
+| `summoning:services` `{ services }` | After `cache:ready` | Use the selected operations for familiars, items, layouts and companion messages. |
 | `summoning:tabs` `{ groups }` | A player logs in | Add the numbers of your own interfaces, which then open in the summoning tab |
 | `summoning:special` `{ player, familiar, target }` | A special move is cast | Do it and set `done`, or say why not and set `refused` |
 | `summoning:familiar-option` `{ player, npc, familiar, clickType }` | A click on your own familiar | Do it and set `handled` |

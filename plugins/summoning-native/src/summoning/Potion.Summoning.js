@@ -19,9 +19,7 @@ function drink(player) {
 
 /** Spirit weed for another herb or its seed; anything else stays what it is. */
 function spiritWeedFor(itemId) {
-  const { CROPS } = require("../Game.js").main().crops;
-  for (const crop of CROPS.values()) {
-    if (crop.type !== "HERB") continue;
+  for (const crop of require("../Game.js").main().crops.herbs()) {
     if (crop.seed === itemId) return id("summoning:spirit-weed-seed");
     if (crop.produce === itemId) return id("summoning:grimy-spirit-weed");
   }

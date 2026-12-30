@@ -123,8 +123,7 @@ function leave(player, familiar, special, item, place) {
 
 /** The farming patch that an object in the world is. */
 function patchOf(player, object) {
-  const { patches: Farming, crops: Farm } = Main;
-  return Farm.CACHE.patches.find((patch) => patch.id === object.getId() && Farming.nearPatch(player, patch)) ?? null;
+  return Main.patches.find(player, object.getId()) ?? null;
 }
 
 const KINDS = {
@@ -261,9 +260,9 @@ const KINDS = {
   },
   /** The beaver walks to a tree, chops at it for a while, and keeps the log in its pack. */
   multichop(player, familiar, special, object) {
-    const { Animation, Graphic, Misc } = core, { woodcutting } = Main;
+    const { Animation, Graphic, Misc } = core;
     if (!object) { player.sendMessage("To cast Multichop, use the Cast button in your familiar's tab on a tree."); return false; }
-    const tree = woodcutting.TREES_BY_OBJECT_ID.get(object.getId()) ?? woodcutting.TREES_BY_NAME.get(object.getDefinition()?.getName?.());
+    const tree = Main.tree(object.getId(), object.getDefinition()?.getName?.());
     if (!tree?.logId || patchOf(player, object)) { player.sendMessage("Your beaver can only chop naturally growing trees."); return false; }
     if (Familiars.space(familiar) < 1) { player.sendMessage("Your beaver's pack is too full to store any more logs."); return false; }
     let chopped = 0;
