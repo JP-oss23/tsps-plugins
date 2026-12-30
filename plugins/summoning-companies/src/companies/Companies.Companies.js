@@ -717,7 +717,7 @@ function start(pluginApi) {
   api.onNpcHitModify(takenBySkin);
   api.onPlayerProcess(({ player }) => tick(player));
   // The world goes on where they are, also without a player near.
-  Eyes.addLookouts(() => [...out.keys()].flatMap(eyesOf));
+  api.onCustomEvent("world:collect-lookouts", collectLookouts);
   api.onPlayerLogin(({ player }) => {
     for (const saved of player.getAttribute(SAVED_ATTRIBUTE) ?? NONE) {
       const row = COMPANIES.find(({ company }) => company.key === saved.key);
@@ -748,3 +748,7 @@ module.exports = {
   COMPANIES, SAVED_ATTRIBUTE, LEVELS, placeBehind, HANDS, CHEST, LEASH, SIGHT, eyesOf, around, rest, GUARD_REACH, callBack, JOBS, DOES, FULL_SPECIAL, start, of, alive, dressOf, held, roomFor, stacks, nameOf, tileOf, far, limitFor, memberOf, summon, dismiss, order, call, statsOf, lookOf, give, boostOf, MOST_LEVEL, WORK_LEASH, across, isFree, areaOf, go, at, beside, STUCK_TICKS,
   mayFight, refusal, victimOf, attackers, freeNear, effectOf, save, restoreForTest, useCoreForTest, animation, cycle: () => now,
 };
+
+function collectLookouts({ places }) {
+  for (const player of out.keys()) places.push(...eyesOf(player));
+}

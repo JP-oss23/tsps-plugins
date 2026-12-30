@@ -144,7 +144,8 @@ function burrow(player) {
     found.add(MapObjects.getType(at.transform(x, y), 10, player.getPrivateArea?.() ?? null)?.getDefinition()?.getName?.());
   }
   const name = BURROW.findLast((rocks) => found.has(rocks));
-  if (!name) return player.sendMessage("There are no rocks around here for the desert wyrm to mine from!");
+  const rock = name && Main.rock(name);
+  if (!rock) return player.sendMessage("There are no rocks around here for the desert wyrm to mine from!");
   if (World.getProcessCycle() < familiar.busyUntil) return player.sendMessage("Your familiar is busy.");
   familiar.busyUntil = World.getProcessCycle() + BURROW_TICKS;
   npc.performAnimation(new Animation(animation(7800)));
@@ -152,7 +153,7 @@ function burrow(player) {
   Familiars.later(BURROW_TICKS, () => {
     if (Familiars.of(player) !== familiar || familiar.npc !== npc) return;
     Familiars.call(player);
-    ItemOnGroundManager.registerLocation(player, new Item(Main.rock(name).oreId, 1), familiar.npc.getLocation().clone());
+    ItemOnGroundManager.registerLocation(player, new Item(rock.oreId, 1), familiar.npc.getLocation().clone());
   });
 }
 
@@ -186,7 +187,7 @@ const swap = (player, from, to, amount = 1) => { player.getInventory().deleteNum
 
 /** Lights logs where the familiar stands, without a tinderbox. False for what is no logs. */
 function light(player, item) {
-  const logs = Main.firemaking, log = logs.log(item), { npc, row } = Familiars.of(player);
+  const logs = Main.firemaking, log = logs?.log(item), { npc, row } = Familiars.of(player);
   const name = row.name.toLowerCase();
   if (!log) return player.sendMessage(`The ${name} only burns logs.`);
   if (!logs.canPlayerBurnLog(player, item)) return player.sendMessage(`You need a Firemaking level of ${log.requiredLevel} to burn this.`);

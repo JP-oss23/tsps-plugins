@@ -3,7 +3,6 @@
 // The familiars that are out: one per player. A familiar follows its owner, fights with them in multicombat areas, can be attacked by
 // other players in the Wilderness, carries or finds items, and goes when its time is over, when it is dismissed and when its owner leaves (it is saved, and back at the next login).
 
-const Eyes = require("../Game.js").core().RemoteView;
 const Items = require("./Items.Summoning.js");
 const { FAMILIARS, byNpc, SAVED_ATTRIBUTE, animation, graphic, number, summoning } = require("./Data.Summoning.js");
 
@@ -448,7 +447,7 @@ function start(pluginApi) {
   });
   api.persistAttribute(SAVED_ATTRIBUTE, null);
   api.onPlayerProcess(tick);
-  Eyes.addLookouts(() => [...familiars.values()].filter(({ npc, stays, away }) => stays && !away && npc?.isRegistered()).map(({ npc }) => { const at = npc.getLocation(); return { x: at.getX(), y: at.getY(), z: at.getZ() }; }), "summoning");
+  api.onCustomEvent("world:collect-lookouts", collectLookouts);
   api.onPlayerLogin(({ player }) => {
     const saved = player.getAttribute(SAVED_ATTRIBUTE), row = saved && FAMILIARS.find((familiar) => familiar.npc === saved.npc);
     if (row) summon(player, row, { ...saved, items: Items.restoreAll(player, saved.items) });
@@ -474,3 +473,11 @@ const boostOf = (player, name) => familiars.get(player)?.row.boosts?.[name] ?? 0
 const restoreForTest = (player, row) => familiars.set(player, familiarOf(row, null));
 
 module.exports = { die, away, comeBack, boostOf, restoreForTest, start, summon, fits, renew, dismiss, call, whistle, store, takeItems, withdraw, mayFight, victimOf, setOn, stay, follow, jump, stow, space, later, dangerousTo: dangerous, refusal, shoot, hit, strengthen, strengthOf, remove, removeNow, of, held, roomOf, FULL_SPECIAL, save, byNpc, animation };
+
+function collectLookouts({ places }) {
+  for (const { npc, stays, away } of familiars.values()) {
+    if (!stays || away || !npc?.isRegistered()) continue;
+    const at = npc.getLocation();
+    places.push({ x: at.getX(), y: at.getY(), z: at.getZ() });
+  }
+}

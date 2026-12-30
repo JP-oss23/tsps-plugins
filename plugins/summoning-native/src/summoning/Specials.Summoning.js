@@ -123,7 +123,7 @@ function leave(player, familiar, special, item, place) {
 
 /** The farming patch that an object in the world is. */
 function patchOf(player, object) {
-  return Main.patches.find(player, object.getId()) ?? null;
+  return Main.patches?.find(player, object.getId()) ?? null;
 }
 
 const KINDS = {
