@@ -364,12 +364,12 @@
             "id": "hd",
             "name": "117 HD",
             "author": "117",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "description": "HD lighting, environments and shadows.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.0.1"
             }
         },
         {
