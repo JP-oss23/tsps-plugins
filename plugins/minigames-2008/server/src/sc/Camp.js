@@ -82,8 +82,12 @@ const tent = { ...around(SHOP), maxY: 10008, roof: true };
 const low = () => [HUT, SHOP].map(around).flatMap(({ minX, maxX, minY, maxY }) => range(minX, maxX + 1).flatMap((x) => range(minY, maxY + 1).map((y) => [x, y, 1, { height: 1 }])));
 const roofs = () => range(HUT.minX, HUT.maxX).flatMap((x) => range(HUT.minY, HUT.maxY).map((y) => [x, y]));
 
-/** The ground of the camp: dirt, darker along the rock, with trodden paths of grey stone between the portal, the pens and the huts. */
-const DIRT = [63, 63, 98], LIGHT = 64, DARK = 35, STONE = 654, NARROW = 1.7;
+/**
+ * The ground of the camp, as in 2008: brown dirt, darker along the rock, with worn grey stone between the portal, the pens and the huts. It is all ground that
+ * the client blends, so a path has no hard edge; it is wider than it looks.
+ */
+const DIRT = 63, LIGHT = 64, DARK = 35, STONE = 171;
+const WORN = 2.6, FRAY = 1;
 const PATHS = [
   [[3166, 10021], [3164, 10015], [3165, 10011], [3165, 9996]], [[3165, 10007], [3162, 10007]], [[3165, 10011], [3172, 10010]], [[3162, 10004], [3168, 10004]],
   [[3164, 9998], [3161, 10000], [3161, 10002], [3154, 10002]], [[3154, 10002], [3150, 10005], [3151, 10009], [3151, 10013]],
@@ -97,23 +101,17 @@ function toPath(x, y) {
   return Math.min(...PATHS.flatMap((path) => path.slice(1).map((to, index) => far([path[index], to]))));
 }
 const on = (area, x, y) => x >= area.minX && x <= area.maxX && y >= area.minY && y <= area.maxY;
-const HALF = 1;
 function paint(x, y, { rock, overlay }) {
-  if (!on(CAMP, x, y)) return null;
-  if (rock) return { underlay: DARK };
-  const trodden = (east, north) => toPath(x + east, y + north) < NARROW;
+  if (!on(CAMP, x, y) || x >= 3178 && y >= 10011) return null;
+  if (rock) return { underlay: DARK, beneath: DIRT };
   const patch = Dungeon.chance(x >> 1, y >> 1), pen = PENS.some((one) => on(one, x, y));
-  const underlay = pen && patch > 0.6 ? LIGHT : DIRT[Math.floor(patch * 3)];
-  if (pen) return { overlay: 0, shape: 0, turn: 0, underlay };
-  if (overlay) return { underlay };
-  if (trodden(0, 0)) return { overlay: STONE, shape: 0, turn: 0, underlay };
-  // In the corners of a path half the tile is stone.
-  const half = [[1, 0], [0, -1], [-1, 0], [0, 1]].findIndex(([east, north], index, all) => trodden(east, north) && trodden(...all[index + 1 & 3]));
-  return half < 0 ? { underlay } : { overlay: STONE, shape: HALF, turn: half + 3 & 3, underlay };
+  if (pen) return { overlay: 0, shape: 0, turn: 0, beneath: DIRT, underlay: patch > 0.6 ? LIGHT : DIRT };
+  if (!overlay && toPath(x, y) < WORN + (patch - 0.5) * FRAY) return { underlay: STONE, beneath: DIRT };
+  return { underlay: DIRT, beneath: DIRT };
 }
 
 /** Only a little rubble is left on the ground, away from the paths. */
-const sweep = (x, y) => on(CAMP, x, y) && (toPath(x, y) < 3 || Dungeon.chance(x, y, 3) < 0.6);
+const sweep = (x, y) => on(CAMP, x, y) && (toPath(x, y) < 1.5 || Dungeon.chance(x, y, 3) < 0.6);
 
 const lay = (api, Maps) => Dungeon.mend(api, Maps, { sweep, rocks: ROCKS, open: [CAMP], cleared: [...[...PENS, HUT, PORTAL].map(around), tent], added: objects(), roofs: roofs(), ground: low(), paint });
 

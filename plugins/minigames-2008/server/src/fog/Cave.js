@@ -19,12 +19,16 @@ const FURNITURE = [
   [CRATES, 3182, 10022, 2], [CRATE, 3188, 10023, 2, TILTED], [CRATES, 3188, 10022, 2, TILTED], [CRATE, 3189, 10022, 2],
 ];
 /** The passageway has a piece of Old School's own wall on each side of its mouth: these two pieces make way for it. */
-const OPENED = [0, 1].map((step) => [31559, LOBBY.passage.x + step, LOBBY.passage.y, 0, 0, 3]);
+const OPENED = [0, 1].map((step) => [31559, LOBBY.passage.x, LOBBY.passage.y + step, 0, 0, 0]);
 
 /** The floor of 2008: the same ground and pebbles as in the waiting room, on about four of five tiles. */
 const GROUND = 189, PEBBLES = [30183, 30183, 30183, 30183, 30181, 30181, 30182];
+/** South of the lobby a closed part of the cave has the same ground: the client blends colours over five tiles. */
+const POCKET = { minX: 3178, minY: 10011 };
 function paint(x, y, { raised, rock, overlay, things }) {
-  if (raised || x < LOBBY.minX - 3 || y < LOBBY.minY - 1 || y > LOBBY.maxY + 1) return null;
+  if (x < LOBBY.minX - 3 || y < LOBBY.minY - 1 && x < POCKET.minX || y < POCKET.minY) return null;
+  if (raised) return { beneath: GROUND };
+  if (y > LOBBY.maxY + 1) return { underlay: GROUND };
   const bare = rock || overlay || things.length || Dungeon.chance(x, y) > 0.78;
   return { underlay: GROUND, objects: bare ? [] : [[own(PEBBLES[Math.floor(Dungeon.chance(x, y, 1) * PEBBLES.length)]), 22, Math.floor(Dungeon.chance(x, y, 2) * 4)]] };
 }

@@ -23,7 +23,7 @@ Much of the floor in the guild, the arena and the island is made of floor decora
 
 The caves are Old School's own and keep their walls. What stands in them is of 2008, in Old School's colours:
 
-- **Passageway of Fist of Guthix** (`fog-passage`): two pieces of Old School's cave wall (model 34127), with the cave mouth of 2008 (model 33066) cut into it. The greys are those of the wall.
+- **Passageway of Fist of Guthix** (`fog-passage`): two pieces of Old School's cave wall (model 34127) with an arch in them, as the mouth of 2008 (model 33066) was. That one is made for the higher walls of 2008: in this cave it stuck out above the wall. The greys are those of the wall. The waiting room has the original.
 - **Banker**: Old School's own models for a banker with a bank on their back (40775, 39541, 39542), in the colours of 2008.
 - **Statues of Stealing Creation**: a third darker, as Old School has no pure white stone.
-- **Ground**: the numbers of 2008 where Old School still has them (189 for Fist of Guthix, 63 and 64 for the camp). The camp's paths are one of Old School's own greys.
+- **Ground**: the numbers of 2008 where Old School still has them (189 for Fist of Guthix, 63 and 64 for the camp, with 171 for its stone). There are no edges between dirt and stone, as in 2008: the client blends them. It also blends what lies under the rock, so that ground is the same.

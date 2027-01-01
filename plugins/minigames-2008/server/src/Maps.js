@@ -108,7 +108,8 @@ module.exports = ({ id, as }) => {
    * Changes Old School's own square whose south-west corner is the tile (x, y), and leaves the rest of it as it is.
    * `gone(object row)` picks what goes, `added` are object rows, `roofs` are [x, y] of tiles that now have a roof over them,
    * `ground` are [x, y, plane, what changes] of tiles whose floor is another.
-   * `paint(x, y, tile, what stands there)` is asked for every tile of the floor that players walk on, and gives { underlay, objects, ... } or nothing.
+   * `paint(x, y, tile, what stands there)` is asked for every tile of the floor that players walk on, and gives { underlay, objects, ... } or nothing;
+   * `beneath` is the underlay below a raised floor: nobody sees it, but the client blends it into the ground beside it.
    * Planes are as players see them: where a square has a raised floor, its file keeps the ground one plane higher.
    */
   function change(api, x, y, { gone, added, roofs = [], ground = [], paint }) {
@@ -124,8 +125,10 @@ module.exports = ({ id, as }) => {
       for (const [object, east, north, plane, shape] of all) if (plane === 0) stands.set(east * SIDE + north, [...stands.get(east * SIDE + north) ?? [], [object, shape]]);
       for (let east = 0; east < SIDE; east++) for (let north = 0; north < SIDE; north++) {
         const tile = tiles[raised(east, north) * SIDE * SIDE + east * SIDE + north];
-        const { objects = [], ...change } = tile.underlay && paint(east, north, { ...tile, raised: raised(east, north) === 1 }, stands.get(east * SIDE + north) ?? []) || {};
+        const { objects = [], beneath, ...change } = tile.underlay && paint(east, north, { ...tile, raised: raised(east, north) === 1 }, stands.get(east * SIDE + north) ?? []) || {};
         Object.assign(tile, change);
+        const low = tiles[east * SIDE + north];
+        if (beneath && low !== tile && low.underlay) low.underlay = beneath;
         painted.push(...objects.map(([object, shape, turn]) => [object, east, north, 0, shape, turn]));
       }
     }

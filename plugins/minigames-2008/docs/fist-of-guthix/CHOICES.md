@@ -12,7 +12,7 @@ In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Ga
 - There are two scoreboards. In 2008 there were three, but the cave has only two bays for them.
 - The banker with the bank on their back walks around, as in 2008 ([wiki](https://runescape.wiki/w/Banker_(Maximillian_Sackville))). Guides only say "near Fiara".
 - Fiara stands in the bay of the northern wall, with no crates behind them. Their exact place in 2008 isn't in the map: it is an estimate.
-- The passageway is in the nook at the north-eastern end. In 2008 it was in the eastern wall. It is made of two pieces of Old School's own cave wall with the mouth of 2008 in it.
+- The passageway is in the eastern wall, as in 2008. It is made of two pieces of Old School's own cave wall with the mouth of 2008 in it.
 
 **The waiting room** is the hall of 2008 (map square 25, 87), 50 by 35 tiles, with its benches, punchbags and the entrance that nobody can open. It is a place of its own, on a square that Old School's map doesn't use. Everyone waits in the same hall; only the arena is made anew for each round.
 

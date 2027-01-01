@@ -16,12 +16,12 @@ const DISPENSERS = [arena(10, 49), arena(18, 25), arena(22, 73), arena(45, 12), 
 /** The waiting room of 2008: a hall of its own, with benches and punchbags. */
 const WAITING = { minX: old(1605, 0).x, maxX: old(1656, 0).x, minY: old(0, 5583).y, maxY: old(0, 5621).y, plane: 0, arrive: old(1652, 5600) };
 /**
- * The lobby is Old School's own closed site of Fist of Guthix, in the dungeon under Ferox Enclave. In the nook at its eastern end a
- * passageway leads to the waiting room; it is two tiles wide, this one and the one to the east.
+ * The lobby is Old School's own closed site of Fist of Guthix, in the dungeon under Ferox Enclave. In its eastern wall, as in 2008, a
+ * passageway leads to the waiting room; it is two tiles wide, this one and the one to the north.
  */
 const LOBBY = {
   minX: 3168, maxX: 3197, minY: 10021, maxY: 10032, plane: 0, arrive: { x: 3175, y: 10026, z: 0 },
-  passage: { x: 3193, y: 10032, z: 0, face: 0 }, return: { x: 3194, y: 10030, z: 0 },
+  passage: { x: 3198, y: 10025, z: 0, face: 1 }, return: { x: 3196, y: 10025, z: 0 },
   scores: [{ x: 3176, y: 10021, z: 0, face: 2 }, { x: 3184, y: 10021, z: 0, face: 2 }],
 };
 /** The rocks that kept everyone out: [object, x, y]. */

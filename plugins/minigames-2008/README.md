@@ -25,7 +25,7 @@ One against one, in a cave where a stone of power gathers charge near the Fist o
 
 1. **Get in.** Go to the dungeon under **Ferox Enclave**. From the stairs the druids' cave is to the east (`::tele 3175 10026`).
 2. **Ask Fiara** what this is. She lets you in after that. You bring no food, potions, runes or essence into the arena.
-3. **Go through the passageway** in the north-eastern corner of the lobby, to the waiting room. Players are paired at random.
+3. **Go through the passageway** in the eastern wall of the lobby, to the waiting room. Players are paired at random.
 4. **Hunted:** take a stone from a dispenser and wield it. You gather charge, and more of it the closer you are to the middle. It drains your levels and hitpoints, and you can't fight while you hold it. The small houses hide you, but hurt you.
 5. **Hunter:** kill the other before they gather much.
 6. **Swap.** After two rounds the highest charge wins.
