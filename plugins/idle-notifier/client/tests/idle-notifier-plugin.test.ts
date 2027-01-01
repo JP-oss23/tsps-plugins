@@ -44,6 +44,9 @@ type State = {
     animation: number;
     graphic: number;
     interacting: Actor | null;
+    /** Facing somebody the client doesn't have yet. */
+    targetOutOfView: boolean;
+    gatheringBuff: number;
     x: number;
     hp: number;
     hpMax: number;
@@ -55,7 +58,7 @@ type State = {
     keyboardIdleTicks: number;
 };
 const state: State = {
-    gameState: GameState.LOGGED_IN, animation: -1, graphic: -1, interacting: null, x: 3200, hp: 50, hpMax: 50, prayer: 40, prayerMax: 40,
+    gameState: GameState.LOGGED_IN, animation: -1, graphic: -1, interacting: null, targetOutOfView: false, gatheringBuff: 0, x: 3200, hp: 50, hpMax: 50, prayer: 40, prayerMax: 40,
     energy: 10000, spec: 1000, lastPressed: -1e9, keyboardIdleTicks: 1000,
 };
 const player = {
@@ -65,12 +68,13 @@ const player = {
     getGraphic: () => state.graphic,
     getWorldLocation: () => ({ x: state.x, y: 3200, plane: 0 }),
     getInteracting: () => state.interacting,
+    isInteracting: () => state.targetOutOfView || state.interacting !== null,
 } as unknown as Player;
 const someoneElse = { ...player } as Player;
 const client = {
     getGameState: () => state.gameState,
     getLocalPlayer: () => player,
-    getVarpValue: (id: number) => (id === VarPlayerID.SA_ENERGY ? state.spec : 0),
+    getVarpValue: (id: number) => (id === VarPlayerID.SA_ENERGY ? state.spec : id === VarPlayerID.GROUP_GATHERING_ACTIVE_BUFF ? state.gatheringBuff : 0),
     getVarbitValue: () => 0,
     getRealSkillLevel: (skill: SkillId) => (skill === SkillId.Hitpoints ? state.hpMax : state.prayerMax),
     getBoostedSkillLevel: (skill: SkillId) => (skill === SkillId.Hitpoints ? state.hp : state.prayer),
@@ -192,6 +196,18 @@ assert.equal(fight(() => hit(someoneElse, HitsplatID.DAMAGE_ME)), 6, "nor a hit 
 assert.equal(fight(() => showGraphic(SpotanimID.FAILEDSPELL_IMPACT)), 8, "a spell that splashed on you");
 assert.equal(fight(() => showGraphic(-1)), 6, "another graphic");
 
+// You face a goblin that comes into view after the news: no second event follows.
+sent.length = 0;
+state.targetOutOfView = true;
+bus.post(new InteractingChanged(player, null));
+tick();
+state.interacting = before.interacting = npc(10, "Goblin", ["Attack"]);
+state.targetOutOfView = false;
+tick();
+state.interacting = null;
+assert.equal(secondsUntilNotified(), 6);
+assert.deepEqual(sent, ["You are now out of combat!"]);
+
 // Other players' animations and targets are theirs.
 sent.length = 0;
 state.animation = AnimationID.HUMAN_WOODCUTTING_RUNE_AXE;
@@ -246,6 +262,20 @@ assert.equal(gatheringBuff(-1), 5, "when it runs out");
     };
     assert.deepEqual(turnOn(GameState.LOGGED_IN), ["You are now idle!"]);
     assert.deepEqual(turnOn(GameState.LOGIN_SCREEN), [], "not before you are in");
+
+    late.length = 0;
+    state.gatheringBuff = 96;
+    const started = new IdleNotifierPlugin(client, { notify: (m) => late.push(m) });
+    started.now = () => clock;
+    void started.start();
+    state.gatheringBuff = 0;
+    started.onVarbitChanged(new VarbitChanged(VarPlayerID.GROUP_GATHERING_ACTIVE_BUFF, -1, -1));
+    for (let i = 0; i < 10; i++) {
+        clock += 600;
+        started.onGameTick();
+    }
+    assert.deepEqual(late, ["You are now idle!"], "the buff was already running");
+    void started.stop();
 }
 
 // --- Movement idle (off by default) ------------------------------------------------------------
