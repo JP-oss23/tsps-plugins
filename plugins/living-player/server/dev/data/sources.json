@@ -1,0 +1,293 @@
+{
+  "about": "Register of where each Living Player fact comes from and how far it can be trusted. 'verbatim' says whether the text was read as the source wrote it. Update this file with any new data file or generated module (tests/living-player/sources.test.cjs fails otherwise).",
+  "sources": {
+    "wiki-facts": {
+      "files": [
+        "data/wiki-facts.json",
+        "data/wiki-revisions.json"
+      ],
+      "source": "OSRS Wiki through the MediaWiki API (scripts/wiki-fetch.cjs, scripts/living-wiki.cjs)",
+      "verbatim": "full",
+      "reliability": "high",
+      "pinned": "exact revision id, timestamp and sha256 per page in data/wiki-revisions.json",
+      "caveats": [
+        "Infobox Activity pages often have no requirements field: reported as not-in-infobox, never as none",
+        "Wilderness boss rows have no Requirements column",
+        "An either-or requirement is flagged alt, not read as hard",
+        "Wikitext only: no rendered table or template expansion"
+      ]
+    },
+    "wiki-quests": {
+      "files": [
+        "data/wiki-quests.json"
+      ],
+      "source": "OSRS Wiki quest pages (Quest details and Quest rewards templates) through the MediaWiki API (scripts/living-wiki-quests.cjs)",
+      "verbatim": "full",
+      "reliability": "high",
+      "pinned": "revid per quest, matching data/wiki-revisions.json",
+      "caveats": [
+        "192 pages parsed; miniquests and quests without these templates are absent",
+        "7 quests disagree with the cache on quest requirements and 9 on skills: both sides are listed in the file, the index keeps the higher skill level and the Wiki's quest tree",
+        "unlock reward lines are free text: only 'Access to [[X]]' is resolved to an index key"
+      ],
+      "crossChecks": [
+        "direct quest requirements and skill levels compared with the cache quest table (tests)"
+      ]
+    },
+    "quest-cache": {
+      "files": [
+        "data/quest-cache.json"
+      ],
+      "source": "cache 243 quest table (DB table 0) read over the agent MCP (scripts/dump-quest-cache.cjs)",
+      "verbatim": "full",
+      "reliability": "high",
+      "pinned": "cache osrs-243_2026-12-09",
+      "caveats": [
+        "169 of the table's 224 rows are readable as dbro",
+        "requirement_quests values are table row ids, not the id column",
+        "skill ids use the standard order"
+      ],
+      "crossChecks": [
+        "Wiki optimal quest guide order never precedes a cache prerequisite (test)"
+      ]
+    },
+    "optimal-quest-order": {
+      "files": [
+        "data/optimal-quest-order.json"
+      ],
+      "source": "OSRS Wiki Optimal quest guide",
+      "verbatim": "partial",
+      "reliability": "medium",
+      "pinned": "retrieved 2026-12-16, no revision recorded",
+      "caveats": [
+        "entries 202-213 came from a model summary of the page's last part",
+        "fetched through a summarising tool before the API tool existed: re-pin with scripts/wiki-fetch.cjs"
+      ]
+    },
+    "living-guides": {
+      "files": [
+        "data/living-guides.json"
+      ],
+      "source": "OSRS Wiki training guide titles with local inspection",
+      "verbatim": "none",
+      "reliability": "low",
+      "pinned": "no revision",
+      "caveats": [
+        "indexed excerpts, not page text",
+        "every candidate is unverified and changes no coverage"
+      ]
+    },
+    "content-inventory": {
+      "files": [
+        "../src/data/knowledge/WorldIndex.LivingPlayer.js"
+      ],
+      "source": "TSPS docs/progress/osrs-progress.json plus the cache quest table and the optimal guide",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "the TSPS checkout it was built from",
+      "caveats": [
+        "the inventory can lag the game",
+        "most non-quest categories are group headings, not entries"
+      ]
+    },
+    "osrsreboxed": {
+      "files": [
+        "../src/data/knowledge/Entities.LivingPlayer.js",
+        "data/entities-full.json"
+      ],
+      "source": "RSPSApp/osrsreboxed-db at a pinned revision",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "sha256 of each export in scripts/living-research.py",
+      "caveats": [
+        "may lag cache 243",
+        "names, levels and requirements only",
+        "the runtime module keeps only name, wiki page, combat range and slayer level per monster; the full records (members, masters, attack types) are in data/entities-full.json (research layer)"
+      ]
+    },
+    "tsps-bot-data": {
+      "files": [
+        "../src/data/knowledge/Methods.LivingPlayer.js"
+      ],
+      "source": "TSPS bot-script make methods and skilling routines",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "the TSPS checkout it was built from",
+      "caveats": [
+        "methods are proposed, never verified",
+        "a make method with a level above 99 is flagged"
+      ]
+    },
+    "authored-relations": {
+      "files": [
+        "../src/data/knowledge/Relations.LivingPlayer.js"
+      ],
+      "source": "hand-authored, each with a Wiki source and review date",
+      "verbatim": "none",
+      "reliability": "medium",
+      "pinned": "review date per entry",
+      "caveats": [
+        "only Tombs of Amascut today"
+      ]
+    },
+    "research-database": {
+      "files": [
+        "scripts/living-research.py"
+      ],
+      "source": "osrsreboxed-db exports (hash pinned) and the TSPS item definitions",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "sha256 per export; output stays in ignored dist/",
+      "caveats": [
+        "offline developer reference, never in the runtime bundle"
+      ]
+    },
+    "wiki-monsters": {
+      "files": [
+        "data/wiki-monsters.json"
+      ],
+      "source": "OSRS Wiki Infobox Monster for 1,331 of 1,338 bestiary pages through the MediaWiki API (scripts/living-wiki-monsters.cjs)",
+      "verbatim": "full",
+      "reliability": "high",
+      "pinned": "revid per page, matching data/wiki-revisions.json",
+      "caveats": [
+        "6 demonic larva pages and 1 unpinned page have no infobox",
+        "per-version facts: a page can list several versions with different levels",
+        "Wikitext only: no template expansion, so values built by templates are dropped",
+        "about 1 MB: research data, too large to bundle; only compact fields may be merged into the runtime"
+      ],
+      "crossChecks": [
+        "combat level and slayer level compared with osrsreboxed-db (3 combat disagreements, all Great Olm parts where osrsreboxed has 0; 0 slayer disagreements)"
+      ]
+    },
+    "gear-ladders": {
+      "files": [
+        "../src/data/combat/Gear.LivingPlayer.js"
+      ],
+      "source": "osrsreboxed-db equipment stats and skill requirements, via dist/living-research.sqlite (scripts/living-gear.py)",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "osrsreboxed-db revision pinned in scripts/living-research.py",
+      "caveats": [
+        "ranked by raw stat bonuses, not damage per second: speed, special attacks and set effects are ignored",
+        "skill requirements only: quest, achievement-diary and item-set requirements are not in the source",
+        "PvP, Deadman and event variants and items nothing drops or sells are filtered by name and by acquisition, so a rare real item can be missing",
+        "strong gear with no recorded requirement is left out as suspect (82 items) rather than assumed wearable by anyone"
+      ]
+    },
+    "monster-mechanics": {
+      "files": [
+        "../src/data/combat/Mechanics.LivingPlayer.js"
+      ],
+      "source": "compact form of data/wiki-monsters.json (scripts/living-mechanics.cjs)",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "revisions in data/wiki-revisions.json",
+      "caveats": [
+        "first version of each page only: monsters with several versions (phases, locations) share one set of numbers",
+        "no special mechanics, drop tables, locations or required equipment yet",
+        "defences are the Wiki's numbers, not damage per second"
+      ]
+    },
+    "wiki-training": {
+      "files": [
+        "data/wiki-training.json"
+      ],
+      "source": "OSRS Wiki Pay-to-play and Free-to-play skill training guides through the MediaWiki API (scripts/living-wiki-training.cjs)",
+      "verbatim": "full",
+      "reliability": "medium",
+      "pinned": "revid per page, matching data/wiki-revisions.json",
+      "caveats": [
+        "37 guide pages: no f2p Hitpoints, Agility, Construction, Thieving, Fletching, Herblore, Slayer, Hunter, Farming or Sailing page, and Attack, Strength and Defence share the Melee guide",
+        "tables differ per page: only level, XP/h, GP/h, cost per XP and the row label are read; other columns are dropped",
+        "a method is a Wiki section: its level range comes from the heading when it has one, otherwise from its table",
+        "requirements are the quests the section links, not a checked requirement list",
+        "rates are the Wiki's own estimates for efficient play, not measured in this game"
+      ]
+    },
+    "training-methods": {
+      "files": [
+        "../src/data/skilling/Training.LivingPlayer.js"
+      ],
+      "source": "compact form of data/wiki-training.json (scripts/living-training.cjs)",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "revisions in data/wiki-revisions.json",
+      "caveats": [
+        "methods are Wiki sections, not verified as playable with the SDK",
+        "rate ranges are the min and max of the section's table, not the rate at a given level",
+        "skills with thin guides (prayer, herblore, slayer) have few entries"
+      ]
+    },
+    "item-prices": {
+      "files": [
+        "data/item-prices.json",
+        "../src/data/economy/Prices.LivingPlayer.js"
+      ],
+      "source": "TSPS server/data/definitions/item-prices.json: stored Grand Exchange quotes, read with TSPS's own rule (buy = higher of high/low, sell = lower) by scripts/living-prices.cjs",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "sha256 of the source file and the newest quote time are inside both files",
+      "caveats": [
+        "a stored snapshot (newest quote 2026-10-23), not live prices: read the real price in the game before paying",
+        "only items the gear ladders can recommend are in the runtime module (177 of 179); the rest are research-only",
+        "a missing price means unknown, never free",
+        "rare items have wide high/low spreads: buy is the pessimistic side"
+      ]
+    },
+    "acquire-data": {
+      "files": [
+        "../src/data/economy/AcquireData.LivingPlayer.js"
+      ],
+      "source": "osrsreboxed-db shop stock and owners, drop tables and ground spawns via dist/living-research.sqlite, ladder items plus skilling tools (scripts/living-acquire.py)",
+      "verbatim": "derived",
+      "reliability": "medium",
+      "pinned": "osrsreboxed-db revision pinned in scripts/living-research.py",
+      "caveats": [
+        "no drop rates and no shop prices in the source: a drop is only 'a monster that can drop it', a shop only 'stocks it'",
+        "95 of 191 items (ladder items and tools) have a non-Exchange source; the rest are Exchange-only or crafted (see the method catalogue)",
+        "shop names and keeper names (up to 12), not locations: the player finds the nearest keeper on the map; quest rewards are not included",
+        "a spawn may be a ground item (server ground-items.json) or a map object with Take: the Lumbridge Swamp nets at (3244,3159) and (3245,3156) are object 674 'Small fishing net' with Take (confirmed in game 2026-12-17), so the player tries a ground pickup and then the object's Take; it remembers the result for a while",
+        "at most 3 shops and 4 monsters are kept per item, with the full count noted"
+      ]
+    },
+    "questhelper-requirements": {
+      "files": [
+        "data/questhelper-requirements.json"
+      ],
+      "source": "RuneLite Quest Helper plugin as run by the isolated test server, read through the agent MCP (scripts/living-questhelper.cjs)",
+      "verbatim": "full",
+      "reliability": "high",
+      "pinned": "the Quest Helper build bundled with the test worktree baseline",
+      "caveats": [
+        "research only, not bundled",
+        "per-account met/pass state is dropped",
+        "204 quests, 0 failed"
+      ]
+    },
+    "registry-evidence": {
+      "files": [
+        "data/registry-evidence.json"
+      ],
+      "source": "Agent MCP runs on the dedicated Living Player test slot (inventory and XP read back from the client observation)",
+      "verbatim": "derived",
+      "reliability": "high",
+      "pinned": "SDK and private commit per entry",
+      "caveats": [
+        "A granted setup is noted per entry; only the autonomous list means no pin and no grant"
+      ]
+    },
+    "probe-suite": {
+      "files": [
+        "data/probe-suite.json"
+      ],
+      "source": "Registry method keys (read.skillMethods rows bound by Registry.LivingPlayer.js) chosen to probe with scripts/living-batch.mjs",
+      "verbatim": "derived",
+      "reliability": "high",
+      "pinned": "the fixture world (tests/living-player/fixtures/world.json) the keys come from",
+      "caveats": [
+        "a list of keys to try, not evidence: results go to data/registry-evidence.json with --record"
+      ]
+    }
+  }
+}

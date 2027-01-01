@@ -1,0 +1,515 @@
+{
+  "$comment": "Evidence by registry key, one immutable private commit per entry (the commit whose bundle was installed). liveVerified: a successful run through the agent MCP (a granted setup is noted). blocked: an attempt the game or the registry refused, kept apart so it never counts as a success. autonomous: chosen by the character with activity auto, no pin and no grant.",
+  "liveVerified": [
+    {
+      "key": "woodcutting:gather:oak",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "42edb24",
+      "slot": 5,
+      "how": "bot_plan run, method pinned, setup granted Bronze axe and Woodcutting 15; 6 Oak logs, XP 2411 -> 2636 (6 x 37.5), no other tree cut"
+    },
+    {
+      "key": "fletching:make:headless arrow",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "f5ff338",
+      "slot": 5,
+      "how": "bot_plan run, method pinned, setup granted 15 Arrow shaft, 15 Feather; Fletching XP 0 -> 15; one useItemOnItem makes the lot, no make menu opens (single product)"
+    },
+    {
+      "key": "thieving:gather:man",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "e9ea1d0",
+      "slot": 5,
+      "how": "bot_plan run on a fresh bot, method pinned, NO setup and no grant; Thieving XP 0 -> 72 (9 pickpockets at 8 XP) by clicking Pickpocket on Lumbridge men"
+    },
+    {
+      "key": "agility:lap:draynor village rooftop",
+      "date": "2026-12-18",
+      "sdk": "d48c6ff80f",
+      "private": "f296244",
+      "slot": 5,
+      "how": "bot_plan run (Lapper, new account, nothing granted), method pinned: walked to the rough wall at 3103,3279 and ran 3 laps on its own; Agility 1 -> 4 (380 XP), lap count 3, a Lumbridge & Draynor easy diary task completed"
+    },
+    {
+      "key": "prayer:use:bones",
+      "date": "2026-12-18",
+      "sdk": "00fecafbd7",
+      "private": "d99e298",
+      "slot": 5,
+      "how": "bot_plan run (Burier, new account, nothing granted), method pinned: fought Men and Rats in Lumbridge for the bones (fightForItem, nearest dropper), buried them; Prayer 0 -> 27 XP (6 bones x 4.5)"
+    },
+    {
+      "key": "magic:cast:wind strike",
+      "date": "2026-12-18",
+      "sdk": "60fd4f9290",
+      "private": "771028f",
+      "slot": 5,
+      "how": "bot_plan run, method pinned, setup granted 30 Air and 30 Mind runes, new account Mage at the Lumbridge chickens: Wind Strike cast at Chickens until the runes ran out, Magic 1 -> 2 (107+ XP); two steps judged INTERRUPTED by the chicken hitting back, fixed in the next commit"
+    },
+    {
+      "key": "crafting:make:ball of wool",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3082,3431: made 27 Ball of wool"
+    },
+    {
+      "key": "crafting:make:beer glass",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 16 Beer glass"
+    },
+    {
+      "key": "firemaking:use:achey tree logs",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2630,2956: burnt 20 logs"
+    },
+    {
+      "key": "firemaking:use:logs",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3218,3232: burnt 23 logs"
+    },
+    {
+      "key": "fletching:make:arrow shaft",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3218,3232: cut 26 Logs into Arrow shaft"
+    },
+    {
+      "key": "fletching:make:bronze arrow",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 162 Bronze arrow"
+    },
+    {
+      "key": "prayer:use:alan's bones",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Alan's bones"
+    },
+    {
+      "key": "prayer:use:babydragon bones",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Babydragon bones"
+    },
+    {
+      "key": "smithing:make:bronze axe",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3361,3156: smithed 23 Bronze axe"
+    },
+    {
+      "key": "smithing:make:bronze bar",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3227,3257: smelted 13 Bronze bar"
+    },
+    {
+      "key": "thieving:gather:builder",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2646,3230: 8 Pickpocket on builder"
+    },
+    {
+      "key": "herblore:make:attack potion(3)",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 13 Attack potion(3)"
+    },
+    {
+      "key": "agility:lap:gnome stronghold agility",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned at the log balance 2474,3437 (the SDK finds the start only within 8 regions: SDK row 25): 2 laps, Agility +231"
+    },
+    {
+      "key": "thieving:gather:farmer",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3152,3289: 8 Pickpocket on farmer, Thieving +145 (an earlier probe ended on three failed pickpockets in a row)"
+    },
+    {
+      "key": "diary:varrock:easy:thessalia",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: the diary counted diary:varrock:easy:thessalia"
+    },
+    {
+      "key": "diary:falador:easy:sarah",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: the diary counted diary:falador:easy:sarah"
+    },
+    {
+      "key": "diary:varrock:easy:dying-tree",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3308,3504: the diary counted diary:varrock:easy:dying-tree"
+    },
+    {
+      "key": "diary:falador:medium:willow",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2910,3430: the diary counted diary:falador:medium:willow"
+    },
+    {
+      "key": "diary:lumbridge:easy:draynor-lap",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: the diary counted diary:lumbridge:easy:draynor-lap"
+    },
+    {
+      "key": "diary:western:easy:gnome-lap",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2474,3437: the diary counted diary:western:easy:gnome-lap"
+    },
+    {
+      "key": "diary:lumbridge:medium:alkharid-lap",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3274,3196: the diary counted diary:lumbridge:medium:alkharid-lap"
+    },
+    {
+      "key": "diary:lumbridge:easy:iron",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3298,3303: the diary counted diary:lumbridge:easy:iron"
+    },
+    {
+      "key": "diary:falador:hard:rooftop-lap",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned at the course: the diary counted, Agility +586"
+    },
+    {
+      "key": "diary:lumbridge:easy:oak",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned in the box: chopped and burnt oak, the diary counted"
+    },
+    {
+      "key": "diary:varrock:easy:iron",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned in the box: the journal named it done (the verdict line scrolled past the runner)"
+    },
+    {
+      "key": "diary:lumbridge:medium:willow",
+      "date": "2026-12-18",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup: the tab's medium count rose to 1 while it chopped willows at 3088,3230 (the row read it as easy until 2026-12-18)"
+    },
+    {
+      "key": "agility:lap:al kharid rooftop",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3274,3196: 1 lap(s) of Al Kharid Rooftop"
+    },
+    {
+      "key": "cooking:make:herring",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3231,3197: cooked 10, burnt 17"
+    },
+    {
+      "key": "crafting:make:pot",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3085,3408: made 21 Pot"
+    },
+    {
+      "key": "prayer:use:bat bones",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Bat bones"
+    },
+    {
+      "key": "prayer:use:bearded gorilla bones",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Bearded gorilla bones"
+    },
+    {
+      "key": "prayer:use:big bones",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Big bones"
+    },
+    {
+      "key": "smithing:make:bronze dagger",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3361,3156: smithed 23 Bronze dagger"
+    },
+    {
+      "key": "smithing:make:bronze mace",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3361,3156: smithed 25 Bronze mace"
+    },
+    {
+      "key": "fletching:make:javelin shaft",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3218,3232: cut 26 Logs into Javelin shaft"
+    },
+    {
+      "key": "herblore:make:imp repellent",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 3 Imp repellent"
+    },
+    {
+      "key": "herblore:use:guam leaf",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 26 Guam leaf"
+    },
+    {
+      "key": "firemaking:use:oak logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3219,3206: burnt 23 logs"
+    },
+    {
+      "key": "firemaking:use:willow logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3236,3238: burnt 26 logs"
+    },
+    {
+      "key": "firemaking:use:teak logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3510,3072: burnt 23 logs"
+    },
+    {
+      "key": "herblore:make:guam potion (unf)",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 13 Guam potion (unf)"
+    },
+    {
+      "key": "fletching:make:bronze javelin",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 162 Bronze javelin"
+    },
+    {
+      "key": "crafting:make:empty cup",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 27 Empty cup"
+    },
+    {
+      "key": "crafting:make:unfired pot",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, at the potter's wheel 3357,3333: made 27 Unfired pot, Crafting +170 (the menu offers Pot: Production.menuLabel)"
+    },
+    {
+      "key": "agility:lap:varrock rooftop",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: 1 lap(s) of Varrock Rooftop"
+    },
+    {
+      "key": "mining:gather:clay rocks",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3180,3372: got 6"
+    },
+    {
+      "key": "mining:gather:copper rocks",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3230,3149: got 7"
+    },
+    {
+      "key": "prayer:use:burnt bones",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Burnt bones"
+    },
+    {
+      "key": "prayer:use:burnt jogre bones",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: Bury 23 Burnt jogre bones"
+    },
+    {
+      "key": "mining:gather:tin rocks",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3224,3149: got 4"
+    },
+    {
+      "key": "smithing:make:bronze bolts (unf)",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3361,3156: smithed 260 Bronze bolts (unf)"
+    },
+    {
+      "key": "smithing:make:bronze med helm",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3361,3156: smithed 26 Bronze med helm"
+    },
+    {
+      "key": "woodcutting:gather:achey tree",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2630,2956: got 5"
+    },
+    {
+      "key": "woodcutting:gather:burnt tree",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3777,3756: got 5"
+    },
+    {
+      "key": "woodcutting:gather:normal tree",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3218,3232: got 3"
+    },
+    {
+      "key": "crafting:make:empty candle lantern",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 20 Empty candle lantern"
+    },
+    {
+      "key": "herblore:make:antipoison(3)",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 13 Antipoison(3)"
+    },
+    {
+      "key": "herblore:make:marrentill potion (unf)",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 13 Marrentill potion (unf)"
+    },
+    {
+      "key": "crafting:make:pie dish",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3085,3408: made 19 Pie dish"
+    },
+    {
+      "key": "firemaking:use:jatoba logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: burnt 23 logs"
+    },
+    {
+      "key": "firemaking:use:maple logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2750,3466: burnt 23 logs"
+    },
+    {
+      "key": "firemaking:use:arctic pine logs",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: burnt 23 logs"
+    },
+    {
+      "key": "agility:lap:shayzien basic agility course",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 1555,3632: 1 lap(s) of Shayzien Basic Agility Course"
+    },
+    {
+      "key": "crafting:make:unfired cup",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3358,3334: made 24 Unfired cup"
+    },
+    {
+      "key": "fletching:make:ogre arrow shaft",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 2630,2956: cut 26 Achey tree logs into Ogre arrow shaft"
+    },
+    {
+      "key": "smithing:make:lunar bar",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3227,3257: smelted 27 Lunar bar"
+    },
+    {
+      "key": "crafting:make:soft clay",
+      "date": "2026-12-19",
+      "slot": 5,
+      "how": "batch probe (scripts/living-batch.mjs), granted setup, spawned near 3222,3218: made 3 Soft clay"
+    }
+  ],
+  "blocked": [
+    {
+      "key": "woodcutting:gather:willow",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "42edb24",
+      "slot": 5,
+      "how": "negative: pinned at Woodcutting 15 (needs 30); the bot stayed at its spawn and took no logs"
+    },
+    {
+      "key": "herblore:make:guam potion (unf)",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "f5ff338",
+      "slot": 5,
+      "how": "negative: the step ran but the game refused (\"You must complete the Druidic Ritual quest\"); skill methods carry no quest requirement, so this is an SDK gap: unmetRequirements cannot see it"
+    },
+    {
+      "key": "herblore:make:guam potion (unf)",
+      "date": "2026-12-17",
+      "sdk": "afecd851b6",
+      "private": "e9ea1d0",
+      "slot": 5,
+      "how": "refusal text \"You must complete the Druidic Ritual quest to unlock the Herblore skill.\" captured and classified offline (tests/living-player/refusal.test.cjs); the planner then stands the quest in for the skill. Walkthrough for the quest is not registered, so it is not executable"
+    }
+  ],
+  "autonomous": [
+    {
+      "key": "cooking:make:shrimps",
+      "date": "2026-12-18",
+      "sdk": "18b9ae6d03",
+      "private": "800583a",
+      "slot": 5,
+      "how": "Bot 5178 on activity auto, no pin, no grant: chose combat, cooked its own catch for food at the Lumbridge house range (3230,3196). Two \"I can't reach that!\" from outside, then walked beside it (fe822c4) and cooked; Cooking 26, one burnt"
+    },
+    {
+      "key": "cooking:make:anchovies",
+      "date": "2026-12-18",
+      "sdk": "18b9ae6d03",
+      "private": "800583a",
+      "slot": 5,
+      "how": "same run as cooking:make:shrimps: 3 anchovies cooked at the Lumbridge house range"
+    },
+    {
+      "key": "quests/the-restless-ghost",
+      "date": "2026-12-18",
+      "sdk": "60fd4f9290",
+      "private": "741a28e",
+      "slot": 5,
+      "how": "bot_plan run, activity questing, wish quests/the-restless-ghost, new account Spook, no setup: Father Aereck, Father Urhney (amulet), amulet worn, ghost at the opened coffin, Wizards Tower basement altar searched (skull; skeleton fled), climbed out by the ladder in view, coffin searched: varp 107 0 -> 5, then chose Cooks Assistant on its own. Breaks fixed on the way: a04b7cb (a wished quest was ignored), 741a28e (no way out of the basement)"
+    },
+    {
+      "key": "quests/romeo-juliet",
+      "date": "2026-12-18",
+      "sdk": "60fd4f9290",
+      "private": "0b109b8",
+      "slot": 5,
+      "how": "bot_plan run, activity questing, wish quests/romeo-juliet, new account Benvolio, no setup: Romeo, Juliet (two shut doors opened), Romeo, Father Lawrence, Cadava bush (fled Dark wizards once), Apothecary, Juliet scene watched (20 lines), Romeo, crypt scene watched: varp 144 0 -> 100, Antique lamp reward, then chose Cooks Assistant. Chain first guided by hand (Rosaline). Breaks fixed: d52437a (doors), f9e1dbd (talks with no menu judged failed), 0b109b8 (walked off in a scene pause and stood in the crypt for good)"
+    }
+  ]
+}

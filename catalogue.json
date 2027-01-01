@@ -116,6 +116,14 @@
             "category": "Skills",
             "version": "1.0.2",
             "description": "Adds the summoning skill and familiars."
+        },
+        {
+            "id": "living-player",
+            "name": "Living Player",
+            "author": "Budbomber",
+            "category": "Community",
+            "version": "0.1.0",
+            "description": "Characters that play the game for themselves: skills, quests, fights, shops and the Grand Exchange, each with its own goals and memory."
         }
     ]
 }
