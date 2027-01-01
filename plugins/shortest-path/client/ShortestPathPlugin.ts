@@ -195,8 +195,6 @@ export class ShortestPathPlugin extends Plugin {
     /** RefreshCoordinator.openItemPanels and itemReplanPending. */
     private readonly openItemPanels = new Set<number>();
     private itemReplanPending = false;
-    /** Logged out since the last game tick. */
-    private loggedOut = false;
     /** The bank store listened to. */
     private bank?: { source: unknown; unbind: () => void };
     /** A main-thread copy of the collision map, loaded only for the collision map debug view. */
@@ -269,7 +267,6 @@ export class ShortestPathPlugin extends Plugin {
         this.lifecycle++;
         this.bank?.unbind();
         this.bank = undefined;
-        this.loggedOut = false;
         this.openItemPanels.clear();
         this.itemReplanPending = false;
         this.setTarget(UNDEFINED);
@@ -599,15 +596,10 @@ export class ShortestPathPlugin extends Plugin {
         this.bindBank();
         this.respawnTick();
         if (this.setting("drawCollisionMap") && !this.debugMap) this.loadDebugMap();
-        if (!this.isLoggedIn()) return;
+        const search = this.activeSearch;
+        if (!search || !this.isLoggedIn()) return;
         const location = this.playerLocation();
         if (location === UNDEFINED) return;
-        const loggedIn = this.loggedOut;
-        this.loggedOut = false;
-        const search = this.activeSearch;
-        if (!search) return;
-        // RuneLite posts a login's spellbook as a change; our client doesn't when it is the last session's.
-        if (loggedIn && this.osrsClient.varManager.getVarbit(VarbitID.SPELLBOOK) !== 0) this.spellbookChanged(location);
         const itemReplan = this.itemReplanPending;
         this.itemReplanPending = false;
         const finishDistance = Number(this.setting("finishDistance"));
@@ -666,10 +658,8 @@ export class ShortestPathPlugin extends Plugin {
 
     /** The shell's onVarbitChanged: item varbits, and the spellbook (which spells the route may cast). */
     onVarbitChanged(event: VarbitChanged): void {
-        if (event.getVarbitId() === VarbitID.SPELLBOOK) {
-            this.loggedOut = false;
-            this.spellbookChanged(this.playerLocation());
-        } else if (ITEM_VARBITS.includes(event.getVarbitId())) this.itemsChanged();
+        if (event.getVarbitId() === VarbitID.SPELLBOOK) this.spellbookChanged(this.playerLocation());
+        else if (ITEM_VARBITS.includes(event.getVarbitId())) this.itemsChanged();
     }
 
     /** RefreshCoordinator.spellbookChanged: restart from where the player stands, unless they set the start. */
@@ -687,7 +677,6 @@ export class ShortestPathPlugin extends Plugin {
             this.prepared = undefined;
             this.openItemPanels.clear();
             this.itemReplanPending = false;
-            this.loggedOut = true;
         }
     }
 

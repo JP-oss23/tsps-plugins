@@ -402,6 +402,14 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
                 clickMenuEntry(row, () => {});
                 assert.equal(plugin.approach.intent, interaction, `${row.option}: does nothing in the game`);
             }
+            // A left click on a button comes with its row, not through dispatchMenuAction.
+            const button = (group: number, option: string) => clickMenuEntry({ option, opcode: MenuOpcode.CC_OP, identifier: 1, param0: -1, param1: (group << 16) | 5 }, () => {});
+            for (const tabs of [161, 164, 548, 601]) button(tabs, 'Inventory');
+            button(541, 'Activate');
+            assert.equal(plugin.approach.intent, interaction, 'tabs and prayers leave the walk alone');
+            button(320, 'View Attack guide');
+            assert.equal(plugin.approach.intent, undefined, 'other buttons end it');
+            await plugin.approach.begin(interaction);
             clickMenuEntry({ option: 'Open', opcode: MenuOpcode.GameObjectFirstOption }, () => {});
             assert.equal(plugin.approach.intent, undefined, 'a click on something else does');
         } finally { unhook(); bus.unregister(plugin); overWidget = false; }

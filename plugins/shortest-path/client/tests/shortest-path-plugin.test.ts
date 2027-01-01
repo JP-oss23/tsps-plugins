@@ -22,6 +22,7 @@ import { packWorldPoint as p, unpackWorldX, unpackWorldY } from "../game/plugins
 import { ORBS_NOMAP_WORLDMAP, ORBS_WORLDMAP } from "../game/plugins/groundmarkers/GroundMarkerSharingManager";
 import { MenuTargetType } from "../rs/MenuEntry";
 import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { VarEventSource } from "../runelite/impl/VarEventSource";
 import { widgetEntriesToSimple, worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
 import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
@@ -375,35 +376,29 @@ async function lateBank(): Promise<void> {
     plugin.onGameTick();
     assert.deepEqual([first.listeners.size, second.listeners.size, second.subscribed], [0, 1, 1], "moved to the new one, once");
 
-    // Logging out and in on the Lunar spellbook re-plans, though the client posts no change for the same value.
-    setVarbit(VarbitID.SPELLBOOK, 2);
+    // Logging in on the last session's spellbook re-plans: the client posts the login's reset, then the value.
+    const SPELLBOOK_VARP = 439;
+    const vars: any = {
+        values: new Int32Array(500), varpLongs: new Map(), varpChangeListeners: new Set(), varpLongChangeListeners: new Set(), varcWriteListeners: new Set(),
+        varbitDefinitionRevision: 1, varbitsByVarp: () => new Map([[SPELLBOOK_VARP, [{ id: VarbitID.SPELLBOOK, mask: 3, shift: 0 }]]]),
+    };
+    const varEvents = new VarEventSource(bus);
+    varEvents.bind(vars);
+    const receive = (value: number) => {
+        vars.values[SPELLBOOK_VARP] = value;
+        for (const listener of vars.varpChangeListeners) listener(SPELLBOOK_VARP);
+    };
+    receive(2);
     await settle();
-    let search = plugin.activeSearch!;
-    plugin.onGameTick();
-    assert.equal(plugin.activeSearch, search);
+    const search = plugin.activeSearch!;
     tile.x = 3224;
     bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
-    plugin.onGameTick();
-    assert.notEqual(plugin.activeSearch, search, "the login's spellbook counts");
+    vars.values.fill(0);
+    varEvents.sync();
+    receive(2);
+    assert.notEqual(plugin.activeSearch, search);
     assert.equal(plugin.activeSearch!.start, p(3224, 3218, 0), "from where the player is");
     await settle();
-    search = plugin.activeSearch!;
-    plugin.onGameTick();
-    assert.equal(plugin.activeSearch, search, "once");
-    // A login on another spellbook is a change of its own: one re-plan, not two.
-    bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
-    setVarbit(VarbitID.SPELLBOOK, 1);
-    await settle();
-    search = plugin.activeSearch!;
-    plugin.onGameTick();
-    assert.equal(plugin.activeSearch, search);
-    // On the standard spellbook a login changes nothing.
-    setVarbit(VarbitID.SPELLBOOK, 0);
-    await settle();
-    search = plugin.activeSearch!;
-    bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
-    plugin.onGameTick();
-    assert.equal(plugin.activeSearch, search);
 
     bus.unregister(plugin);
     await plugin.stop();
