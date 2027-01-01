@@ -40,11 +40,12 @@ function templeClass() {
     postLeave(mobile) { this.remove(mobile); }
   };
 }
-const SQUARE = 64;
-/** Copies the map square of an altar, and says where everything of Data.ALTARS lies in the copy. */
+/** The upper levels hold scenery that is seen from the ground. */
+const SQUARE = 64, PLANES = 4;
+/** Copies the map square of an altar with all its levels, and says where everything of Data.ALTARS lies in the copy. */
 function copyTemple(row) {
   const area = new (templeClass())(), corner = row.altar.map((value) => value >> 6 << 6);
-  for (let x = 0; x < SQUARE / 8; x++) for (let y = 0; y < SQUARE / 8; y++) area.setChunk(0, x, y, { sourceChunkX: corner[0] / 8 + x, sourceChunkY: corner[1] / 8 + y, sourcePlane: 0, rotation: 0 });
+  for (let plane = 0; plane < PLANES; plane++) for (let x = 0; x < SQUARE / 8; x++) for (let y = 0; y < SQUARE / 8; y++) area.setChunk(plane, x, y, { sourceChunkX: corner[0] / 8 + x, sourceChunkY: corner[1] / 8 + y, sourcePlane: plane, rotation: 0 });
   const dx = area.getBaseX() - corner[0], dy = area.getBaseY() - corner[1], [left, right, bottom, top] = row.area;
   return { ...row, temple: area, altar: [row.altar[0] + dx, row.altar[1] + dy], arrival: [row.arrival[0] + dx, row.arrival[1] + dy], area: [left + dx, right + dx, bottom + dy, top + dy] };
 }

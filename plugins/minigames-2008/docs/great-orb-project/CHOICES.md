@@ -4,7 +4,7 @@ What was decided where the sources differ or Old School needs something else.
 
 ## Altars of its own for every game
 
-Every game plays in private copies of the temples. Others crafting runes at an altar are not in the way, and games can run side by side.
+Every game plays in private copies of the temples. Others crafting runes at an altar are not in the way, and games can run side by side. A copy is an instance of Old School's own altar with all four of its levels: part of what you see from the ground, like the top stones of the Chaos altar's arches, lies on the upper ones.
 
 The wiki of 2011 (W11) says that several games could run at the same altar: one of them could be at the altar itself, and the others at a copy. Nobody could see which, so here every game gets a copy.
 
