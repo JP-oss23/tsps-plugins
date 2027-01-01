@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
-import { ChatMessage, NpcSpawned } from "@runelite/api/events";
+import { ChatMessage, NpcSpawned, ScriptPreFired } from "@runelite/api/events";
 import { TEMPOROSS_HUD } from "@runelite/api/gameval/InterfaceID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import * as NpcID from "@runelite/api/gameval/NpcID";
 import * as ObjectID from "@runelite/api/gameval/ObjectID";
 import { TEMPOROSS_REWARDPERMITS, TEMPOROSS_TETHERED } from "@runelite/api/gameval/VarbitID";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { PluginInjector } from "@runelite/client/plugins/PluginInjector";
 import type { OsrsClient } from "../game/OsrsClient";
@@ -54,9 +55,16 @@ async function main(): Promise<void> {
     await plugin.start();
     const hooks = new ClientPluginManager();
     hooks.replace([plugin]);
+    const bus = new EventBus();
+    bus.register(plugin);
+    const fire = (id: number, ...args: number[]) => {
+        hooks.onScriptPreFired(id, undefined, args);
+        plugin.onScriptPreFired(id);
+        bus.post(new ScriptPreFired(id, { getArguments: () => [id, ...args] } as any));
+    };
     const [panel, scene] = plugin.widgetOverlays();
     const hud = (intro: number, energy: number, essence: number, storm: number) =>
-        hooks.onScriptPreFired(4074, undefined, [intro, 1200, energy, essence, 1000, 900, storm, 0, 1, 1, 1, 1, 0, 0, 0]);
+        fire(4074, intro, 1200, energy, essence, 1000, 900, storm, 0, 1, 1, 1, 1, 0, 0, 0);
 
     hud(1, 160, 100, 0);
     assert.match(panel.signature(), /approaching/);
@@ -80,7 +88,10 @@ async function main(): Promise<void> {
     assert.deepEqual(hooks.locOutlines().map(({ loc }) => loc.id), [
         ObjectID.TEMPOROSS_FIRE_VISUALS, ObjectID.TEMPOROSS_TOTEM_NORTH_BROKEN, ObjectID.TEMPOROSS_MAST_BOTTOM_WEST,
     ]);
-    hooks.onScriptPreFired(4069);
+    bus.post(new ScriptPreFired(4074));
+    fire(4074, 1);
+    assert.match(panel.signature(), /Wave in/, "a call without the HUD's arguments changes nothing");
+    fire(4069, 1);
     assert.doesNotMatch(panel.signature(), /Wave in/);
 
     hud(0, 0, 890, 0);

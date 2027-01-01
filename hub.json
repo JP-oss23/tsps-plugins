@@ -215,12 +215,12 @@
             "id": "easy-giantsfoundry",
             "name": "Easy Giants' Foundry",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "See mould recommendations, crucible contents and which tool or heat adjustment you need.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -353,12 +353,12 @@
             "id": "guardians-of-the-rift-helper",
             "name": "Guardians of the Rift Helper",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Highlights active guardians and portals, tracks energy and shows rift timers.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -528,12 +528,12 @@
             "id": "loot-tracker",
             "name": "Loot Tracker",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Track loot from kills, stalls and activities, and its estimated value",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -898,24 +898,24 @@
             "id": "tempoross",
             "name": "Tempoross",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Highlights Tempoross hazards and fishing spots, tracks timers and shows permit counts.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
             "id": "the-gauntlet",
             "name": "The Gauntlet",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Track preparation time and supplies, highlight resources and bosses.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {

@@ -1,6 +1,6 @@
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import { GameState } from "@runelite/api/GameState";
-import type { ChatMessage, GameStateChanged } from "@runelite/api/events";
+import type { ChatMessage, GameStateChanged, ScriptPreFired } from "@runelite/api/events";
 import { GOTR_HUD } from "@runelite/api/gameval/InterfaceID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import { GOTR_GREAT_GUARDIAN } from "@runelite/api/gameval/NpcID";
@@ -93,6 +93,8 @@ export class GuardiansOfTheRiftPlugin extends Plugin {
     };
     static config = GuardiansOfTheRiftConfig;
 
+    static subscribe = { onScriptPreFired: {} };
+
     private readonly config = inject(GuardiansOfTheRiftConfig);
     private readonly client = new ClientImpl(this.osrs);
     private readonly notifier = new Notifier(this.osrs);
@@ -163,8 +165,12 @@ export class GuardiansOfTheRiftPlugin extends Plugin {
         return rows;
     }
 
-    onScriptPreFired(scriptId: number, _vm?: unknown, args?: readonly number[]): void {
-        if (scriptId !== HUD_UPDATE || !args || args.length !== 11) return;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        if (event.getScriptId() !== HUD_UPDATE) return;
+        const args = event.getScriptEvent()?.getArguments().slice(1).map(Number);
+        if (args?.length !== 11) return;
         const [elementalEnergy, catalyticEnergy, , , portal, elemental, catalytic,
             guardians, guardianCap, phaseTicks, portalTicks] = args;
         const previous = this.hud;
