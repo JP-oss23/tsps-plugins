@@ -78,7 +78,7 @@ function start(api) {
 
   api.onBeforeObjectInteraction(askPortal);
   api.onObjectInteraction((event) => {
-    const { player, objectId, option } = event;
+    const { player, objectId } = event;
     if (event.handled) return;
     const handle = (work) => { event.handled = true; work(); };
     if (objectId === portal) return handle(() => enterGuild(player));
@@ -93,7 +93,7 @@ function start(api) {
     if (objectId === as("object", "barrier-yellow") || objectId === as("object", "barrier-green")) return handle(() => {
       if (!member) return;
       const place = event.location ?? at(player);
-      if (option === "Destroy" || event.clickType !== 1) member.game.destroyBarrier(member, place);
+      if (event.clickType !== 1) member.game.destroyBarrier(member, place);
       else member.game.passBarrier(member, place);
     });
   });
@@ -179,7 +179,8 @@ function start(api) {
   api.onCustomEvent("great-orb-project:playing", (request) => { if (Project.memberOf(request.player)?.game.started) request.result = true; });
 
   for (const gone of ["onPlayerLogout", "onPlayerDisconnect"]) api[gone](({ player }) => Project.leave(player));
-  api.onPlayerLogin(({ player }) => strip(player, Project.KIT));
+  // A server that stopped in the middle of a game: its altars are gone, so back to the guild.
+  api.onPlayerLogin(({ player }) => { if (strip(player, Project.KIT) && !Project.inGuild(at(player))) player.moveTo(tile(TILES.back)); });
 
   api.registerCommand("gop", (event) => {
     const { player, parts = [] } = event, [, what] = parts;

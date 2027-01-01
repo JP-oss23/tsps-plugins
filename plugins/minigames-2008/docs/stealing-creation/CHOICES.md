@@ -32,6 +32,7 @@ No source had these numbers:
 - How many hits a shield takes (6,000).
 - Armour of class 1 to 5 for ranged, worked out from the others.
 - Which pen is which colour.
+- A game stops when nobody is left in one of the teams. The other team wins, whatever the scores are.
 
 ## Left out
 

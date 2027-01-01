@@ -36,9 +36,9 @@ function clicks() {
   ["blue", "red"].forEach((colour, team) => ["a", "b"].forEach((which) => on(`door-${colour}-${which}`, (member, event, place) => member.team === team ? member.game.pass(member, place, event.object.getFace()) : message(member.player, "You can't enter the other team's base."))));
   for (const alias of ["l39615", "l39616", "l39617"]) on(alias, (member, _event, place) => member.game.raise(member, place));
   for (let wall = 0; wall < 60; wall++) on(`wall-${wall}`, (member, event, place) => {
-    const { game } = member, { plot } = game.plotOf(place);
-    if (event.option === "Attack") return game.batter(member, place);
-    if (event.option === "Repair") return game.repair(member, place);
+    const { game } = member, { plot } = game.plotOf(place), option = event.option?.toLowerCase();
+    if (option === "attack") return game.batter(member, place);
+    if (option === "repair") return game.repair(member, place);
     if (plot?.team === member.team) return game.pass(member, place, event.object.getFace());
     message(member.player, "Only the team that built this barrier can go through.");
   });
@@ -247,13 +247,15 @@ function start(api) {
   }, core().PlayerRights?.ADMINISTRATOR, "Stealing Creation: in, start, skip, players, points, give.");
 }
 
-/** The old deposit box opens the one of Old School. */
-function depositBox({ player }) {
-  if (Lobby.penOf(player) >= 0) return message(player, "You can't use this now.");
-  const box = DEPOSIT_BOX;
-  server().emitObjectInteraction({ player, object: new (core().GameObject)(box, player.getLocation().clone(), 10, 0, null), objectId: box, definition: core().ObjectDefinition.forId(box), clickType: 1, option: "Deposit", location: at(player), sourceLocation: at(player), handled: false });
+/** The deposit box opens as any other; "Deposit-all" banks what someone carries and wears at once. */
+function depositBox({ player, option }) {
+  if (option?.toLowerCase() !== "deposit-all") return server().emitCustomEvent("bank:open-deposit-box", { player, source: "stealing-creation" });
+  if (server().emitCanBank(player, "deposit-box") === false) return;
+  const full = [player.getInventory(), player.getEquipment()].filter((container) => container.getValidItems().length > 0);
+  if (!full.length) return message(player, "You have nothing to deposit.");
+  for (const container of full) core().Bank.depositItems(player, container, true);
+  Kit.animate(player, 834);
 }
-const DEPOSIT_BOX = 6948;
 
 /** Who may do what on the island. */
 function fighting(api, capes) {

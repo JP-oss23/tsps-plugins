@@ -31,6 +31,7 @@ module.exports = ({ id, as, core, api }) => {
   /** Takes everything of a list of items off a player, from the pack and from what they wear. */
   function strip(player, items) {
     const gone = new Set(items.map(id));
+    let some = false;
     for (const container of [player.getInventory(), player.getEquipment()]) {
       let changed = false;
       container.getItems().forEach((item, slot) => {
@@ -39,8 +40,10 @@ module.exports = ({ id, as, core, api }) => {
         changed = true;
       });
       if (changed) container.refreshItems();
+      some ||= changed;
     }
     refreshWorn(player);
+    return some;
   }
   /** What the server does after worn items change. */
   function refreshWorn(player) {

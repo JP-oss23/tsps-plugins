@@ -30,11 +30,17 @@ function head(player) {
 function join(player) {
   talk(player, "head-mystic", [npc("Climb a stile into one of the pens: the western one is for the blue team, the eastern one for the red team.")]);
 }
+/** A menu shows five things at most, so a longer list goes on behind "More...". */
+function recharging(player, list, from = 0) {
+  const many = list.length - from > 4, shown = list.slice(from, from + (many ? 3 : 4));
+  return [choose(...shown.map((one) => [Windows.title(Rewards.nameOf(one.item.getId())), [run(() => Rewards.recharge(player, one))]]),
+    many && ["More...", [run(() => talk(player, "rewards-mystic", recharging(player, list, from + 3)))]], ["Never mind."])];
+}
 function rewards(player) {
   const list = Rewards.worn(player);
   talk(player, "rewards-mystic", [npc("Have you brought us sacred clay? Then I can share some of it with you."), choose(
     ["What can I get?", [run(() => Rewards.open(player))]],
-    list.length > 0 && ["Can you recharge something for me?", [npc(`Of course. That costs ${Rewards.RECHARGE} points for each item, and 200 for a shield.`), choose(...list.slice(0, 4).map((one) => [`${Rewards.nameOf(one.item.getId())}`, [run(() => Rewards.recharge(player, one))]]), ["Never mind."])]],
+    list.length > 0 && ["Can you recharge something for me?", [npc(`Of course. That costs ${Rewards.RECHARGE} points for each item, and 200 for a shield.`), ...recharging(player, list)]],
     ["How many points do I have?", [npc(`You have ${Lobby.points(player)} reward ${Lobby.points(player) === 1 ? "point" : "points"}.`)]],
     ["What do these things do?", [npc("The tools let you learn twice as fast as you work, until their charge runs out. You choose what a proto-tool becomes. A volatile tool chooses for itself, but teaches you a little more."), npc("The armour and weapons do the same while you fight, and can take the form of a warrior's, a ranger's or a mage's equipment. A shield only protects you.")]],
     ["Goodbye."])]);

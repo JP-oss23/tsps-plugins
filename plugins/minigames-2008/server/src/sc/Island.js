@@ -392,7 +392,8 @@ class Game {
     this.home(member, stay);
     if (betray && !this.over) {
       player.setAttribute("sc_betrayed", Date.now() + CLOCK.left * 600);
-      if (!this.over && [0, 1].some((team) => ![...this.members.values()].some((one) => one.team === team))) this.end();
+      // A team of which nobody is left can't win: the other one does, whatever the scores are.
+      if ([0, 1].some((team) => ![...this.members.values()].some((one) => one.team === team))) this.end(1 - member.team);
     }
   }
   home(member, stay = false) {
@@ -410,10 +411,10 @@ class Game {
     player.getPacketSender().sendPlayerOption(ROB, "", false);
     if (!stay) player.moveTo(tile(CAMP.arrive));
   }
-  end() {
+  end(winner = Rules.winner(this.scores)) {
     if (this.over) return;
     this.over = true;
-    const show = onEnd(this, Rules.winner(this.scores));
+    const show = onEnd(this, winner);
     const stayed = [...this.members.values()];
     for (const { player } of stayed) { player.getCombat().reset(); player.getMovementQueue().reset().setBlockMovement(true); }
     later(CLOCK.end, () => {
