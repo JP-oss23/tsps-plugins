@@ -39,8 +39,8 @@ With the plugin off, every callback leaves the stack as the unpatched script wou
 
 The `ScriptPreFired` hook now runs while the invoked script's arguments are still on the stack.
 
-**Plugin menus.** Bank menus now reach plugins' `transformMenuEntries`. This is for the deposit
-buttons and the tag tabs, as RuneLite's `MenuEntryAdded` does.
+**Plugin menus.** The options are added at `PostMenuSort`, once the bank's menu is complete. RuneLite
+adds them as the item's "Examine" comes by (`MenuEntryAdded`), but a menu here can lack that entry.
 
 ## What's ported
 

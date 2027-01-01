@@ -1,9 +1,7 @@
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
 import type { HelperQuest } from "./QuestHelperProtocol";
 
-/** The quest tab's quest list (QuestWidgets.QUEST_CONTAINER, 399:7); its rows are its children. */
+/** The interface of the quest tab's quest list. */
 export const QUEST_LIST_GROUP = 399;
-export const QUEST_LIST_UID = (QUEST_LIST_GROUP << 16) | 7;
 
 /** Readable names of the helper variants a quest splits into (QuestHelperQuest names). */
 export const variantLabels: Readonly<Record<string, string>> = {
@@ -26,38 +24,31 @@ export function questLabel(quest: HelperQuest, quests: readonly HelperQuest[]): 
     return branch && quests.filter((other) => other.questKey === quest.questKey).length > 1 ? `${quest.name} — ${branch}` : quest.name;
 }
 
-const stripTags = (text: string | undefined) => (text ?? "").replace(/<[^>]*>/g, "").trim();
+const stripTags = (text: string) => text.replace(/<[^>]*>/g, "").trim();
+
+export type QuestMenuOption = { option: string; target: string; onClick: () => void };
 
 /**
- * QuestMenuHandler.handleQuestList: under a quest's "Read journal:" entry, "Start Quest Helper"
- * (or "Stop Quest Helper" for the guide in use) for each unfinished helper route of that quest,
- * so Shield of Arrav offers each gang and Recipe for Disaster each subquest.
+ * QuestMenuHandler.handleQuestList: what goes under a quest's "Read journal:" entry, top first.
+ * "Start Quest Helper" (or "Stop Quest Helper" for the guide in use) for each unfinished helper
+ * route of that quest, so Shield of Arrav offers each gang and Recipe for Disaster each subquest.
  */
-export function questListMenuEntries(
-    entries: SimpleMenuEntry[],
+export function questListOptions(
+    journalTarget: string,
     quests: readonly HelperQuest[],
     selected: string,
     selectedVariant: string | undefined,
     select: (questKey: string, variant?: string) => void,
-): SimpleMenuEntry[] {
-    const index = entries.findIndex((entry) => entry.option === "Read journal:");
-    if (index < 0) return entries;
-    const name = stripTags(entries[index].target);
+): QuestMenuOption[] {
+    const name = stripTags(journalTarget);
     const routes = quests.filter((quest) => quest.supported && quest.name === name);
-    if (!routes.length || routes.every((quest) => quest.status === "FINISHED")) return entries;
-    const added: SimpleMenuEntry[] = [];
+    if (!routes.length || routes.every((quest) => quest.status === "FINISHED")) return [];
     const active = routes.find((quest) => quest.questKey === selected && (!selectedVariant || quest.helperVariant === selectedVariant));
     // RFDStart in use, or a gang chosen, lists only that route's Stop entry, as upstream does.
     const offered = active && (active.helperVariant?.startsWith("SHIELD_OF_ARRAV") || active.helperVariant === "RECIPE_FOR_DISASTER_START") ? [active] : routes;
-    for (const quest of offered) {
-        const isActive = quest === active;
-        added.push({
-            option: `${isActive ? "Stop" : "Start"} Quest Helper`,
-            target: `<col=ff9040>${questLabel(quest, quests)}</col>`,
-            onClick: () => (isActive ? select("") : select(quest.questKey, quest.helperVariant)),
-        });
-    }
-    const out = entries.slice();
-    out.splice(index + 1, 0, ...added);
-    return out;
+    return offered.map((quest) => ({
+        option: `${quest === active ? "Stop" : "Start"} Quest Helper`,
+        target: `<col=ff9040>${questLabel(quest, quests)}</col>`,
+        onClick: () => (quest === active ? select("") : select(quest.questKey, quest.helperVariant)),
+    }));
 }

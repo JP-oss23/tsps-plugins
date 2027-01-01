@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { getVariations, mapVariation } from "@runelite/client/game/ItemVariationMapping";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { sha256Hex } from "../common/utils/sha256";
 import type { BankTagsClient } from "../game/plugins/banktags/bankClient";
-import { Bankmain } from "../game/plugins/banktags/bankmain";
+import { Bankmain, ScriptID } from "../game/plugins/banktags/bankmain";
 import { BankTagsPlugin } from "../game/plugins/banktags/BankTagsPlugin";
 import { Layout } from "../game/plugins/banktags/tabs/Layout";
 import { TabManager } from "../game/plugins/banktags/tabs/TabManager";
@@ -15,7 +17,14 @@ import { assembleRs2asm } from "../rs/cs2/rs2asm";
 import { RUNELITE_BANK_SCRIPTS } from "../rs/cs2/runelite/bankScripts";
 import { Opcodes } from "../rs/cs2/Opcodes";
 import { Inventory } from "../rs/inventory/Inventory";
-import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { MenuOptionClicked, ScriptPostFired, WidgetClosed, WidgetDrag } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import { ClientImpl } from "../runelite/impl/ClientImpl";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
+import { shouldLeftClickOpenMenu, type SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, setMenuEventHooks } from "../ui/menu/menuEvents";
+import { applyMenuTransform } from "../ui/menu/menuTransforms";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
 
 const config = inject(ConfigManager);
@@ -125,6 +134,7 @@ manager.onLoadInvoker = (widget: any) => vm.invokeEventHandler(widget, "onLoad")
 
 const objs = vm.context.objTypeLoader;
 const messages: string[] = [];
+let dragged: any, draggedOn: any;
 const client: BankTagsClient = {
     widgets: manager,
     vm,
@@ -148,11 +158,12 @@ const client: BankTagsClient = {
     isShiftPressed: () => false,
     playSoundEffect: () => {},
     sendChatMessage: (m) => messages.push(m),
-    getDraggedWidget: () => undefined,
-    getDraggedOnWidget: () => undefined,
+    getDraggedWidget: () => dragged,
+    getDraggedOnWidget: () => draggedOn,
     setDraggedOnWidget: () => {},
 };
 const prompts: { title: string; onDone?: (v: string) => void }[] = [];
+let openInput: object | undefined;
 const chatbox: any = {
     openTextInput(title: string) {
         const p: (typeof prompts)[number] = { title };
@@ -163,16 +174,46 @@ const chatbox: any = {
         const b: any = { option: () => b, onClose: () => b, build: () => b };
         return b;
     },
-    getCurrentInput: () => undefined,
-    close: () => {},
+    getCurrentInput: () => openInput,
+    close: () => (openInput = undefined),
 };
 
-const plugin = new BankTagsPlugin(undefined, { client, configManager: config, chatboxPanelManager: chatbox });
-vm.scriptCallbackListeners.add((_s: unknown, eventName: string) => plugin.onScriptCallback({ eventName, vm }));
-vm.scriptPostListeners.add((id: number) => plugin.onScriptFinished(id));
+// The client's own event sources, around the real script VM and bank interface.
+const bus = new EventBus();
+bindScriptEvents(vm, () => manager, bus);
+/** The widget actions the game would run. */
+const ran: any[] = [];
+const mouse = { clickMode2: 1 };
+const osrsClient: any = { cs2Vm: vm, widgetManager: manager, objTypeLoader: objs, inputManager: mouse, handleWidgetAction: (action: any) => ran.push(action) };
+const menus = new MenuEventSource(osrsClient, bus);
+osrsClient.runeLite = { menus };
+setMenuEventHooks(menus);
+const menuOf = (widget: any, ...options: string[]): SimpleMenuEntry[] => applyMenuTransform(
+    [...options.map((option, i) => ({ option, target: "x", opIndex: i + 1, opcode: MenuAction.CC_OP })), { option: "Cancel", target: "" }] as SimpleMenuEntry[],
+    { surface: "widget", menu: true, widgetId: widget.uid, childIndex: widget.childIndex ?? -1, itemId: widget.itemId ?? -1 },
+);
+const names = (menu: SimpleMenuEntry[]) => menu.map((entry) => entry.option);
+/** A click on a row. True when it is left to the game as it was. */
+const click = (entry: SimpleMenuEntry): boolean => {
+    let isGames = false;
+    clickMenuEntry(entry, () => (isGames = true));
+    return isGames;
+};
+
+const plugin = new BankTagsPlugin(undefined, { client, configManager: config, chatboxPanelManager: chatbox, runeLite: new ClientImpl(osrsClient) });
+/** As PluginManager: a plugin hears events once it has started, and no more when it stops. */
+const turnOn = async () => {
+    await plugin.start();
+    bus.register(plugin);
+    inject(ClientThread).runInvokes();
+};
+const turnOff = async () => {
+    bus.unregister(plugin);
+    await plugin.stop();
+};
 
 async function main(): Promise<void> {
-    await plugin.start();
+    await turnOn();
     for (const root of manager.getAllGroupRoots(12)) manager.triggerOnLoad(root);
     const items = manager.getWidgetByUid(Bankmain.ITEMS)!;
     const build = () => vm.invokeEventHandler(items, "onInvTransmit");
@@ -183,26 +224,28 @@ async function main(): Promise<void> {
             .map((c: any) => [c.childIndex, c.itemId, c.rawX, c.rawY]);
     assert.deepEqual(shown().map(([, id]) => id), [COINS, WHIP, PLATEBODY, PLATELEGS, SHARK], "untagged: the whole bank");
 
+    // The bank draws its own tabs again: the tag tabs find their place again.
+    const [scroll] = manager.getWidgetByUid(Bankmain.ITEMS_CONTAINER)!.children!;
+    const { rawY } = scroll;
+    scroll.rawY = -1;
+    bus.post(new ScriptPostFired(ScriptID.BANKMAIN_POPUP_TAB_DRAW));
+    assert.equal(scroll.rawY, rawY);
+
     // The tab layer: scroll, up, down and new-tab buttons in the item container.
     const container = manager.getWidgetByUid(Bankmain.ITEMS_CONTAINER)!;
     assert.equal(container.children!.length, 4);
     assert.equal(container.children![3].spriteId, -205, "the new-tab button is RuneLite's sprite");
 
     // Edit-tags just above Examine, then tagging two items.
-    const bankItemMenu = (slot: number) =>
-        plugin.transformMenuEntries(
-            [{ option: "Withdraw-1", target: "x" }, { option: "Examine", target: "x" }, { option: "Cancel", target: "" }] as SimpleMenuEntry[],
-            { surface: "widget", menu: true, widgetId: items.children![slot]!.uid, childIndex: slot, itemId: items.children![slot]!.itemId },
-        );
+    const bankItemMenu = (slot: number) => menuOf(items.children![slot]!, "Withdraw-1", "Examine");
     let menu = bankItemMenu(1);
-    assert.deepEqual(menu.map((e) => e.option), ["Withdraw-1", "Edit-tags", "Examine", "Cancel"]);
-    // This client drops the bank's op 11 Examine: the option goes where it would be.
-    const noExamine = plugin.transformMenuEntries(
-        [{ option: "Withdraw-1", target: "x" }, { option: "Placeholder", target: "x" }, { option: "Cancel", target: "" }] as SimpleMenuEntry[],
-        { surface: "widget", menu: true, widgetId: items.children![1]!.uid, childIndex: 1, itemId: WHIP },
-    );
-    assert.deepEqual(noExamine.map((e) => e.option), ["Withdraw-1", "Placeholder", "Edit-tags", "Cancel"]);
-    menu[1].onClick!();
+    assert.deepEqual(names(menu), ["Withdraw-1", "Edit-tags", "Examine", "Cancel"]);
+    assert.equal(menu[1].target, "x", "with the item's name");
+    // A menu without Examine: the option goes where it would be.
+    assert.deepEqual(names(menuOf(items.children![1]!, "Withdraw-1", "Placeholder")), ["Withdraw-1", "Placeholder", "Edit-tags", "Cancel"]);
+    assert.deepEqual(names(menuOf({ ...items.children![10]!, itemId: -1 }, "Withdraw-1", "Examine")), ["Withdraw-1", "Examine", "Cancel"], "an empty slot is no item");
+    assert.deepEqual(names(menuOf({ uid: 149 << 16, childIndex: 1, itemId: WHIP }, "Wield", "Examine")), ["Wield", "Examine", "Cancel"], "only in the bank");
+    assert.equal(click(menu[1]), false, "the game does nothing for it");
     assert.equal(prompts.at(-1)!.title, "Abyssal whip tags:<br>(append * for variation tag)");
     prompts.pop()!.onDone!("melee, slayer*");
     assert.equal(config.getConfiguration("banktags", "item_4151"), "melee");
@@ -236,7 +279,34 @@ async function main(): Promise<void> {
 
     // Remove-tag on an item in the tab.
     menu = bankItemMenu(shown()[0][0] as number);
-    assert.ok(menu.some((e) => e.option === "Remove-tag (melee)"));
+    assert.deepEqual(names(menu), ["Withdraw-1", "Edit-tags (2)", "Remove-tag (melee)", "Examine", "Cancel"]);
+
+    // The deposit buttons tag what they would deposit, with the open tag or one that is asked for.
+    menu = menuOf(manager.getWidgetByUid(Bankmain.DEPOSITINV)!, "Deposit inventory");
+    assert.deepEqual(names(menu), ["Deposit inventory", "Tag-inventory", "Tag-inventory", "Cancel"], "the deposit stays the left click");
+    assert.deepEqual(menu.slice(1, 3).map((e) => e.target), ["<col=ff9040>melee</col>", "x"]);
+    assert.deepEqual(names(menuOf(manager.getWidgetByUid(Bankmain.DEPOSITWORN)!, "Deposit worn items")),
+        ["Deposit worn items", "Tag-equipment", "Tag-equipment", "Cancel"]);
+    click(menu[1]);
+    assert.ok(plugin.tagManager.findTag(SHARK, "melee"), "the inventory's shark");
+    plugin.tagManager.removeTag(SHARK, "melee");
+
+    // An item dragged onto a tag tab is tagged once the button is let go.
+    plugin.closeBankTag();
+    build();
+    dragged = items.children![4];
+    draggedOn = container.children![5];
+    bus.post(new WidgetDrag());
+    assert.ok(!plugin.tagManager.findTag(SHARK, "melee"), "still held");
+    // Let go, or ended by the right button.
+    for (const button of [0, 2]) {
+        plugin.tagManager.removeTag(SHARK, "melee");
+        mouse.clickMode2 = button;
+        bus.post(new WidgetDrag());
+        assert.ok(plugin.tagManager.findTag(SHARK, "melee"), `button ${button}`);
+    }
+    dragged = draggedOn = undefined;
+    plugin.tagManager.removeTag(SHARK, "melee");
 
     // A layout: items where it puts them, whatever their bank order.
     const layout = new Layout("melee");
@@ -253,22 +323,40 @@ async function main(): Promise<void> {
     assert.deepEqual(at(WHIP)!.slice(2), [51 + 1 * 48, 36], "slot 9: second row, second column");
     assert.equal(items.children![2]!.itemId, PLATELEGS, "the bank has it, so it's drawn from the bank");
 
-    // A layout placeholder's Duplicate/Remove are handled here, and a left click on one does nothing.
-    const placeholderSlot = 20;
-    const placeholderMenu = plugin.transformMenuEntries(
-        [{ option: "Duplicate-item", target: "x" }, { option: "Remove-layout", target: "x" }, { option: "Cancel", target: "" }] as SimpleMenuEntry[],
-        { surface: "widget", menu: true, widgetId: items.children![placeholderSlot]!.uid, childIndex: placeholderSlot, itemId: PLATELEGS },
-    );
-    assert.deepEqual(placeholderMenu.map((e) => e.option), ["Duplicate-item", "Remove-layout", "Cancel"], "nothing added to a placeholder");
-    assert.ok(placeholderMenu[0].deprioritized && placeholderMenu[0].onClick);
-    assert.equal(plugin.handleWidgetAction({ widget: items.children![placeholderSlot], option: "Duplicate-item", source: "primary" } as any), true);
+    // A layout placeholder's Duplicate/Remove are handled here, and a left click on one opens its menu.
+    const placeholderSlot = 2;
+    const placeholder = { ...items.children![placeholderSlot]!, itemId: PLATELEGS };
+    const placeholderMenu = menuOf(placeholder, "Duplicate-item", "Remove-layout");
+    assert.deepEqual(names(placeholderMenu), ["Duplicate-item", "Remove-layout", "Cancel"], "nothing added to a placeholder");
+    assert.ok(shouldLeftClickOpenMenu(placeholderMenu, false), "right-click only: a left click opens the menu");
+    const laidOutAt = () => plugin.layoutManager.loadLayout("melee")!.getLayout().flatMap((id, slot) => (id === PLATELEGS ? [slot] : []));
+    assert.equal(click(placeholderMenu[0]), false, "never the game's");
+    assert.deepEqual(laidOutAt(), [2, 3], "a copy in the next free slot");
+    assert.equal(click(menuOf({ ...placeholder, childIndex: 3 }, "Duplicate-item", "Remove-layout")[1]), false);
+    assert.deepEqual(laidOutAt(), [2]);
+    assert.deepEqual(ran, []);
+    build();
+
+    // "Auto layout" goes just under a laid-out tab's "Disable layout".
+    assert.deepEqual(names(menuOf(container.children![5]!, "View tag tab", "Disable layout", "Delete tag tab")).filter((option) => !option.startsWith("Auto layout: ")),
+        ["View tag tab", "Disable layout", "Delete tag tab", "Cancel"]);
+    assert.ok(names(menuOf(container.children![5]!, "View tag tab", "Disable layout", "Delete tag tab"))[2].startsWith("Auto layout: "));
 
     assert.ok((items.children![0] as any).jsListeners?.onDragComplete, "a laid-out item's drag rearranges the layout");
 
     // A withdraw from a laid-out slot goes to the item's real bank slot.
-    const event: any = { widget: items.children![9], option: "Withdraw-1", slot: 9, itemId: WHIP, opIndex: 1 };
-    plugin.handleWidgetAction(event);
-    assert.equal(event.slot, 1, "the whip is in bank slot 1");
+    openInput = {};
+    assert.equal(click(menuOf(items.children![9]!, "Withdraw-1", "Examine")[0]), false);
+    assert.deepEqual(ran.map(({ option, slot, itemId, opIndex }) => [option, slot, itemId, opIndex]), [["Withdraw-1", 1, WHIP, 1]], "the whip is in bank slot 1");
+    assert.equal(openInput, undefined, "a click in the bank closes the chatbox input");
+    assert.equal(click({ option: "Walk here", target: "", opcode: 23, param0: 1, param1: 1 } as SimpleMenuEntry), true, "other clicks are the game's");
+    // An older client's calls to its own hooks of these names are ignored.
+    const { warn } = console;
+    console.warn = (...text) => assert.fail(text.join(" "));
+    plugin.onMenuOptionClicked({ option: "View all items" } as any);
+    plugin.onScriptPreFired(ScriptID.BANKMAIN_SEARCH_TOGGLE as any);
+    console.warn = warn;
+    assert.equal(plugin.tabInterface.getActiveTag(), "melee");
 
     // Export, then import into a fresh profile.
     const exported = plugin.tabInterface.exportTab(plugin.tabManager.find("melee")!);
@@ -282,10 +370,21 @@ async function main(): Promise<void> {
 
     // A Grand Exchange search for tag:melee lists the tag's tradeable items.
     vm.context.varManager.setVarcString(359, "tag:melee");
-    assert.equal([...vm.itemSearchListeners].some((listener: () => boolean) => listener()), true);
+    const itemSearch = () => [...vm.itemSearchListeners].some((listener: () => boolean) => listener());
+    assert.equal(itemSearch(), true);
     assert.ok(vm.itemSearchResults.includes(WHIP) && vm.itemSearchResults.includes(PLATEBODY));
     assert.equal(vm.itemSearchCount, vm.itemSearchResults.length);
+    vm.context.varManager.setVarcString(359, "whip");
+    assert.equal(itemSearch(), false, "any other search is the game's");
     vm.context.varManager.setVarcString(359, "");
+
+    // Another tab of the bank closes the tag.
+    const seen: unknown[] = [];
+    const unsubscribe = bus.subscribe(MenuOptionClicked, () => seen.push(plugin.tabInterface.getActiveTag()));
+    click(menuOf(manager.getWidgetByUid(Bankmain.UNIVERSE)!, "View all items")[0]);
+    unsubscribe();
+    assert.deepEqual(seen, ["melee"], "after the other plugins saw the click");
+    assert.equal(plugin.tabInterface.getActiveTag(), null);
 
     // Closing the tag: the whole bank again.
     plugin.closeBankTag();
@@ -295,8 +394,24 @@ async function main(): Promise<void> {
     assert.equal((items.children![0] as any).jsListeners?.onDragComplete, undefined);
     assert.ok((items.children![0] as any).eventHandlers?.onDragComplete);
 
-    await plugin.stop();
+    // Closing the bank closes the tag.
+    plugin.openBankTag("melee");
+    bus.post(new WidgetClosed(12, 0, false));
+    assert.equal(plugin.tabInterface.getActiveTag(), "melee", "still loaded");
+    bus.post(new WidgetClosed(12, 0, true));
+    assert.equal(plugin.tabInterface.getActiveTag(), null);
+    config.unsetConfiguration("banktags", "tab"); // or it opens again with the bank
+    for (const root of manager.getAllGroupRoots(12)) manager.triggerOnLoad(root);
+    build();
+
+    await turnOff();
     assert.equal(container.children, null, "the tab layer is removed");
+    assert.deepEqual(names(bankItemMenu(1)), ["Withdraw-1", "Examine", "Cancel"]);
+
+    // On again with the bank open: the tabs are there at once.
+    await turnOn();
+    assert.ok(container.children!.length >= 4);
+    await turnOff();
     clearConfig();
     console.log("bank-tags tests passed");
 }

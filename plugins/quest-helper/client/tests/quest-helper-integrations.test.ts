@@ -4,20 +4,26 @@ import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { WorldMapPointManager } from "@runelite/client/ui/overlay/worldmap/WorldMapPointManager";
 import { PluginManager } from "@runelite/client/plugins/PluginManager";
 import { CLIENT_TOKEN } from "@runelite/client/plugins/PluginInjector";
-import { GameStateChanged, GameTick, PluginChanged, PluginMessage } from "@runelite/api/events";
+import { GameStateChanged, GameTick, PluginChanged, PluginMessage, ScriptCallbackEvent, ScriptPostFired } from "@runelite/api/events";
 import { QuestHelperPlugin } from "../game/plugins/questhelper/QuestHelperPlugin";
 import { QuestHelperBankTab, quantityToStackSize } from "../game/plugins/questhelper/QuestHelperBankTab";
-import { QuestHelperGrandExchange } from "../game/plugins/questhelper/QuestHelperGrandExchange";
+import { QuestHelperGrandExchange, SEARCHBOX_LOADED } from "../game/plugins/questhelper/QuestHelperGrandExchange";
 import { GameState } from "@runelite/api/GameState";
 import type { HelperBankTab } from "../game/plugins/questhelper/QuestHelperProtocol";
 import type { BankTagsClient } from "../game/plugins/banktags/bankClient";
-import { Bankmain } from "../game/plugins/banktags/bankmain";
+import { Bankmain, ScriptID } from "../game/plugins/banktags/bankmain";
 import { TileHighlightManager } from "../game/highlights/TileHighlightManager";
 import { Inventory } from "../rs/inventory/Inventory";
 import { createScriptEvent } from "../rs/cs2/Cs2Vm";
 import { state as network } from "../network/serverConnection/state";
 import { parsePluginMessage } from "../common/network/PluginMessage";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
+import { MenuAction } from "@runelite/api/MenuAction";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
+import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, setMenuEventHooks } from "../ui/menu/menuEvents";
+import { applyMenuTransform } from "../ui/menu/menuTransforms";
 import { retainedInventory } from "../game/sync/InventoryStopTransmit";
 
 async function main() {
@@ -141,9 +147,27 @@ async function main() {
         missingItems: [MILK, FLOUR],
     };
     const tab = new QuestHelperBankTab(bankClient, { selectedQuestName: () => "Cook's Assistant", bankTab: () => tabData, sendChatMessage: (m) => messages.push(m) });
-    vm.scriptPreListeners.add((id: number) => tab.onScriptPreFired(id));
-    vm.scriptPostListeners.add((id: number) => tab.onScriptPostFired(id));
-    vm.scriptCallbackListeners.add((_s: unknown, name: string) => tab.onScriptCallback(name));
+    const vmClient = client as any;
+    // The plugin's own handlers, through the client's event sources, with this tab and search in it.
+    Object.assign(vmClient, { cs2Vm: vm, objTypeLoader: objs });
+    const ran: any[] = [];
+    vmClient.handleWidgetAction = (action: any) => ran.push(action);
+    (plugin as any).bankTab = tab;
+    bindScriptEvents(vm, () => widgets, bus);
+    const menus = new MenuEventSource({ ...vmClient, widgetManager: widgets } as any, bus);
+    vmClient.runeLite = { menus };
+    setMenuEventHooks(menus);
+    const menuOf = (widget: any, option: string, target = ""): SimpleMenuEntry[] => applyMenuTransform(
+        [{ option, target, opIndex: 1, opcode: MenuAction.CC_OP }, { option: "Cancel", target: "" }],
+        { surface: "widget", menu: true, widgetId: widget.uid, childIndex: widget.childIndex ?? -1, itemId: widget.itemId ?? -1 },
+    );
+    /** A click on the top row. True when it is left to the game as it was. */
+    const click = (menu: SimpleMenuEntry[]): boolean => {
+        let isGames = false;
+        clickMenuEntry(menu[0], () => (isGames = true));
+        return isGames;
+    };
+    await manager.setPluginEnabled(QuestHelperPlugin, true);
 
     for (const root of widgets.getAllGroupRoots(12)) widgets.triggerOnLoad(root);
     const items = widgets.getWidgetByUid(Bankmain.ITEMS)!;
@@ -179,14 +203,28 @@ async function main() {
 
     // Details on a missing item says what's needed; a withdraw goes to the real bank slot.
     assert.equal(kids[1].actions[1], "Details");
-    assert.equal(tab.onMenuOptionClicked({ widget: kids[1], option: "Details", target: "", opIndex: 2 } as any), true);
+    assert.equal(click(menuOf(kids[1], "Details")), false, "never the game's");
+    assert.deepEqual(ran, []);
     assert.equal(messages.at(-1), "You need <col=ff0000>1 x Bucket of milk</col>.");
-    const withdraw: any = { widget: kids[4], option: "Withdraw-1", slot: 4, opIndex: 1 };
-    tab.onMenuOptionClicked(withdraw);
-    assert.equal(withdraw.slot, 2, "the whip is in bank slot 2");
+    assert.equal(click(menuOf(kids[4], "Withdraw-1")), false);
+    assert.deepEqual(ran.map(({ option, slot, itemId, opIndex }) => [option, slot, itemId, opIndex]), [["Withdraw-1", 2, WHIP, 1]], "the whip is in bank slot 2");
+    // An older client's calls to its own hooks of these names are ignored.
+    const { warn } = console;
+    console.warn = (...text) => assert.fail(text.join(" "));
+    plugin.onMenuOptionClicked({ option: "View all items" } as any);
+    plugin.onScriptPreFired(ScriptID.BANKMAIN_SEARCH_TOGGLE as any);
+    console.warn = warn;
+    // The bank's scripts ask whether a tag tab is open.
+    vm.intStack[0] = 0;
+    vm.intStackSize = 1;
+    bus.post(new ScriptCallbackEvent(undefined as any, "getSearchingTagTab"));
+    assert.equal(vm.intStack[0], 1);
+    vm.intStackSize = 0;
+    click(menuOf(universe, "View tab", "quest-helper"));
+    assert.ok(tab.questTabActive, "its own tab's button doesn't close it");
 
     // Another tab closes it; the bank is itself again.
-    tab.onMenuOptionClicked({ widget: universe, option: "View all items", target: "" } as any);
+    assert.equal(click(menuOf(universe, "View all items")), true, "and the game does its part");
     assert.equal(tab.questTabActive, false);
     await build();
     const after = ((items.children ?? []) as any[]).filter((c) => c && c.type === 4 && !c.hidden).map((c) => c.text);
@@ -204,6 +242,30 @@ async function main() {
         playerLocation: () => at,
     });
     const tradeable = (id: number) => id !== 9999999;
+    (plugin as any).grandExchange = ge;
+    const itemSearch = (input: string) => {
+        vmClient.varManager.getVarcString = () => input;
+        return [...vm.itemSearchListeners].some((listener: () => boolean) => listener());
+    };
+    assert.equal(itemSearch("shark"), false);
+    assert.equal(itemSearch("quest-helper"), true);
+    assert.deepEqual([vm.itemSearchResults, vm.itemSearchCount, vm.itemSearchIndex], [[MILK, FLOUR], 2, 0]);
+
+    // The quest list: under a quest's "Read journal:", in place of what the game has there.
+    const quest = { questKey: "cook", name: "Cook's Assistant", supported: true, status: "NOT_STARTED" };
+    const getState = plugin.getState;
+    const state = getState();
+    plugin.getState = () => ({ ...state, selected: "", catalog: { quests: [quest] } }) as any;
+    const row = { uid: (399 << 16) | 7, childIndex: 3 };
+    const questMenu = menuOf(row, "Read journal:", "<col=ff9040>Cook's Assistant</col>");
+    assert.deepEqual(questMenu.map((entry) => entry.option), ["Read journal:", "Start Quest Helper", "Cancel"]);
+    let picked: unknown;
+    plugin.selectQuest = (key) => (picked = key);
+    assert.equal(click(questMenu.slice(1)), false);
+    assert.equal(picked, "cook");
+    assert.equal(menuOf({ uid: 12 << 16 }, "Read journal:", "Cook's Assistant").length, 2, "only in the quest list");
+    plugin.getState = getState;
+    delete (plugin as any).selectQuest;
     assert.equal(ge.notAtGE(), false);
     assert.equal(ge.searchResults("shark", tradeable), undefined, "other searches are the game's");
     assert.deepEqual(ge.searchResults("quest-helper", tradeable), [MILK, FLOUR], "the missing tradeable items, in id order");
@@ -218,7 +280,7 @@ async function main() {
     if (layer) {
         layer.hidden = false;
         at = { x: 3164, y: 3489, plane: 0 };
-        ge.init();
+        bus.post(new ScriptPostFired(SEARCHBOX_LOADED));
         const geButton = (layer.children ?? []).find((c: any) => c?.opBase === "quest helper") as any;
         assert.ok(geButton, "the quest helper button at the Grand Exchange");
         assert.equal(geButton.actions[1], "View missing items ");
@@ -231,6 +293,10 @@ async function main() {
     } else {
         console.warn("chatbox message layer not in this cache build; button layout check skipped");
     }
+
+    await manager.setPluginEnabled(QuestHelperPlugin, false);
+    assert.equal(menuOf(row, "Read journal:", "<col=ff9040>Cook's Assistant</col>").length, 2, "nothing while it is off");
+    assert.equal(itemSearch("quest-helper"), false);
 
     // Logging out is removing the guide from the world: the route clears and cannot be replayed.
     bankOpen = false;

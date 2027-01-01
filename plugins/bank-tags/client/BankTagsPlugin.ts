@@ -1,20 +1,20 @@
-import { ConfigChanged } from "@runelite/api/events";
+import type { Client } from "@runelite/api/Client";
+import type {
+    ConfigChanged, GrandExchangeSearched, MenuOptionClicked, PostMenuSort, ScriptCallbackEvent, ScriptPostFired, ScriptPreFired, WidgetClosed, WidgetDrag,
+} from "@runelite/api/events";
+import type { Menu } from "@runelite/api/Menu";
 import { BANK } from "@runelite/api/gameval/InventoryID";
 import { MESLAYERINPUT } from "@runelite/api/gameval/VarClientID";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import type { ConfigOf } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { getVariations } from "@runelite/client/game/ItemVariationMapping";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { WidgetNode } from "../../../widgets/WidgetNode";
 import type { OsrsClient } from "../../OsrsClient";
-import { WidgetInteractionController } from "../../widgets/WidgetInteractionController";
-import type { WidgetActionEvent } from "../../widgets/widgetActionPayload";
-import type { ClientPlugin, ScriptCallbackEvent } from "../ClientPluginManager";
 import { type BankTagsClient, osrsBankTagsClient } from "./bankClient";
 import { Bankmain } from "./bankmain";
 import { BankWidgets } from "./bankWidgets";
@@ -33,15 +33,20 @@ import { LayoutManager, TAG_LAYOUT_PREFIX } from "./tabs/LayoutManager";
 import { TAG_ICON_PREFIX, TAG_TABS_CONFIG, TabManager } from "./tabs/TabManager";
 import { TabInterface, TAG_SEARCH, VAR_TAG_SUFFIX, charValidator } from "./tabs/TabInterface";
 import { addTabSprites, removeTabSprites } from "./tabs/TabSprites";
-import { examineSlot, isBankItemMenu, itemTarget } from "./bankMenus";
+import { addAboveExamine, bankMenuContext, isBankItemMenu } from "./bankMenus";
 
 const EDIT_TAGS_MENU_OPTION = "Edit-tags";
 const MAX_RESULT_COUNT = 250;
+/** client.getMouseCurrentButton() while the left button is held. */
+const LEFT_BUTTON = 1;
 const SEARCH_BANK_INPUT_TEXT =
     "Show items whose names or tags contain the following text:<br>(To show only tagged items, start your search with 'tag:')";
 const searchBankInputTextFound = (n: number) =>
     `Show items whose names or tags contain the following text: (${n} found)<br>` +
     "(To show only tagged items, start your search with 'tag:')";
+
+/** What the plugin itself uses of RuneLite's Client; tests give their own. */
+type RuneLiteClient = Pick<Client, "getMenu" | "getMouseCurrentButton" | "setGeSearchResultCount" | "setGeSearchResultIds" | "setGeSearchResultIndex">;
 
 /** The config accessors Bank Tags reads, plus its two hidden setters. */
 export type BankTagsConfigAccess = {
@@ -62,7 +67,7 @@ export type BankTagsConfigAccess = {
  *
  * RuneLite's patched bank scripts (rs/cs2/runelite/bankScripts.ts) supply the callbacks.
  */
-export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsService {
+export class BankTagsPlugin extends Plugin implements BankTagsService {
     static descriptor: PluginDescriptor = {
         name: "Bank Tags",
         description: "Enable tagging of bank items and searching of bank tags",
@@ -71,6 +76,18 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
     };
 
     static config = BankTagsConfig;
+
+    static subscribe = {
+        onScriptPreFired: {},
+        onScriptPostFired: {},
+        onScriptCallbackEvent: {},
+        onPostMenuSort: {},
+        // After the plugins that stop or change a click, as in RuneLite.
+        onMenuOptionClicked: { priority: -1 },
+        onWidgetDrag: {},
+        onWidgetClosed: {},
+        onGrandExchangeSearched: {},
+    };
 
     private readonly configManager: ConfigManager;
     private readonly chatbox: ChatboxPanelManager;
@@ -98,20 +115,19 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
     private activeBankTag: BankTag | null = null;
     private activeLayout: Layout | null = null;
     private options = 0;
-    private readonly unsubscribe: (() => void)[] = [];
-    private listeningVm?: Cs2Vm;
-    private readonly onScriptPre = (id: number) => this.handleScriptPre(id);
-    private readonly onItemSearch = () => this.onGrandExchangeSearched();
+    private readonly runeLite: RuneLiteClient;
+    private readonly clientThread = inject(ClientThread);
 
     constructor(
         osrsClient?: OsrsClient,
-        deps?: { client?: BankTagsClient; configManager?: ConfigManager; chatboxPanelManager?: ChatboxPanelManager },
+        deps?: { client?: BankTagsClient; configManager?: ConfigManager; chatboxPanelManager?: ChatboxPanelManager; runeLite?: RuneLiteClient },
     ) {
         super();
         this.configManager = deps?.configManager ?? inject(ConfigManager);
         this.chatbox = deps?.chatboxPanelManager ?? inject(ChatboxPanelManager);
         this.rawConfig = this.configManager.getConfig(BankTagsConfig);
         this.client = deps?.client ?? osrsBankTagsClient(osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN));
+        this.runeLite = deps?.runeLite ?? new ClientImpl(osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN));
         this.widgets = new BankWidgets(() => this.client.widgets);
         this.tagManager = new TagManager(this.configManager, (id) => this.client.canonicalize(id));
         this.tabManager = new TabManager(this.configManager);
@@ -137,23 +153,13 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
     protected override async startUp(): Promise<void> {
         this.cleanConfig();
         addTabSprites();
-        this.listenForScripts();
-        const drag = (event: { released: boolean }) => this.guard("drag", () => this.tabInterface.onWidgetDrag(event.released));
-        WidgetInteractionController.dragListeners.add(drag);
-        this.unsubscribe.push(() => WidgetInteractionController.dragListeners.delete(drag));
-        const closed = (groupId: number, _modal: number, unload: boolean) => {
-            if (groupId === 12 && unload) this.tabInterface.onBankClosed();
-        };
-        this.client.widgets?.interfaceClosedListeners?.add(closed);
-        this.unsubscribe.push(() => this.client.widgets?.interfaceClosedListeners?.delete(closed));
-        this.reinitBank();
+        // The plugin hears the bank's scripts only once it has started, so not during this call.
+        this.clientThread.invokeLater(() => {
+            if (this.isStarted()) this.reinitBank();
+        });
     }
 
     protected override async shutDown(): Promise<void> {
-        for (const off of this.unsubscribe.splice(0)) off();
-        this.listeningVm?.scriptPreListeners.delete(this.onScriptPre);
-        this.listeningVm?.itemSearchListeners.delete(this.onItemSearch);
-        this.listeningVm = undefined;
         // The tab interface no longer gets events, so take it down, then build the bank again.
         this.tabInterface.deinit();
         this.reinitBank();
@@ -168,21 +174,6 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
             }
         }
         this.reinitBank();
-    }
-
-    /** The client builds its VM after plugins start, and may build another: follow it. */
-    private listenForScripts(): void {
-        const vm = this.client.vm;
-        if (!vm || vm === this.listeningVm) return;
-        this.listeningVm?.scriptPreListeners.delete(this.onScriptPre);
-        this.listeningVm?.itemSearchListeners.delete(this.onItemSearch);
-        vm.scriptPreListeners.add(this.onScriptPre);
-        vm.itemSearchListeners.add(this.onItemSearch);
-        this.listeningVm = vm;
-    }
-
-    onClientTick(): void {
-        if (this.isStarted()) this.listenForScripts();
     }
 
     /** Calls [clientscript,bankmain_init]. */
@@ -219,24 +210,35 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
 
     // ------------------------------------------------------------------ events
 
-    private handleScriptPre(scriptId: number): void {
-        if (!this.isStarted()) return;
+    onScriptPreFired(event: ScriptPreFired): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a number.
+        if (typeof event === "number") return;
+        const scriptId = event.getScriptId();
         this.guard(`script ${scriptId}`, () => {
             this.tabInterface.onScriptPreFired(scriptId);
             this.layoutManager.onScriptPreFired(scriptId);
         });
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (this.isStarted()) this.guard(`script ${scriptId}`, () => this.tabInterface.onScriptPostFired(scriptId));
+    onScriptPostFired(event: ScriptPostFired): void {
+        const scriptId = event.getScriptId();
+        this.guard(`script ${scriptId}`, () => this.tabInterface.onScriptPostFired(scriptId));
     }
 
-    /** GrandExchangeSearched: a `tag:` search lists the tag's tradeable items. */
-    private onGrandExchangeSearched(): boolean {
-        const vm = this.listeningVm;
-        if (!this.isStarted() || !vm) return false;
+    /** Posted every cycle while dragging, and once more as the button is let go or another is pressed. */
+    onWidgetDrag(_event: WidgetDrag): void {
+        this.guard("drag", () => this.tabInterface.onWidgetDrag(this.runeLite.getMouseCurrentButton() !== LEFT_BUTTON));
+    }
+
+    onWidgetClosed(event: WidgetClosed): void {
+        if (event.getGroupId() === 12 && event.isUnload()) this.tabInterface.onBankClosed();
+    }
+
+    /** A `tag:` search lists the tag's tradeable items. */
+    onGrandExchangeSearched(event: GrandExchangeSearched): void {
         const input = this.client.getVarcStrValue(MESLAYERINPUT);
-        if (!input.startsWith(TAG_SEARCH)) return false;
+        if (!input.startsWith(TAG_SEARCH)) return;
+        event.consume();
 
         const tag = input.substring(TAG_SEARCH.length).trim();
         const ids = new Set<number>();
@@ -246,17 +248,17 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
             }
         }
         const sorted = [...ids].sort((a, b) => a - b).slice(0, MAX_RESULT_COUNT);
-        vm.itemSearchIndex = 0;
-        vm.itemSearchCount = sorted.length;
-        vm.itemSearchResults = sorted;
-        return true;
+        this.runeLite.setGeSearchResultIndex(0);
+        this.runeLite.setGeSearchResultCount(sorted.length);
+        this.runeLite.setGeSearchResultIds(sorted);
     }
 
-    onScriptCallback(event: ScriptCallbackEvent): void {
-        if (this.isStarted()) this.guard(event.eventName, () => this.scriptCallback(event));
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        const vm = this.client.vm;
+        if (vm) this.guard(event.getEventName(), () => this.scriptCallback(event.getEventName(), vm));
     }
 
-    private scriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
+    private scriptCallback(eventName: string, vm: NonNullable<BankTagsClient["vm"]>): void {
         const intStack = vm.intStack;
         const intStackSize = vm.intStackSize;
         const objectStack = vm.stringStack;
@@ -312,31 +314,25 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
         }
     }
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "widget" || !context.menu || context.widgetId >>> 16 !== 12) return entries;
-        const widget = this.client.widgets?.getWidgetByUid?.(context.widgetId);
-        const ctx = {
-            componentId: widget ? this.widgets.id(widget) : context.widgetId,
-            childIndex: context.childIndex,
-            itemId: context.itemId,
-            widget,
-        };
-        let out = entries;
-        if (ctx.componentId === Bankmain.ITEMS && ctx.itemId >= 0) out = this.addEditTags(out, ctx.itemId);
-        return this.tabInterface.addMenuEntries(out, ctx);
+    /** Adds the bank's options once its menu is built: unlike RuneLite's, it can lack the "Examine" they go by. */
+    onPostMenuSort(_event: PostMenuSort): void {
+        this.guard("menu", () => {
+            const menu = this.runeLite.getMenu();
+            const entries = menu.getMenuEntries();
+            const context = bankMenuContext(entries);
+            if (!context) return;
+            const { componentId, itemId } = context;
+            if (componentId === Bankmain.ITEMS && itemId >= 0 && isBankItemMenu(entries)) this.addEditTags(menu, itemId);
+            this.tabInterface.addMenuEntries(menu, context);
+        });
     }
 
     /** "Edit-tags (n)" just above Examine on a bank item. */
-    private addEditTags(entries: SimpleMenuEntry[], itemId: number): SimpleMenuEntry[] {
-        if (!isBankItemMenu(entries)) return entries;
-        const examine = examineSlot(entries);
+    private addEditTags(menu: Menu, itemId: number): void {
         const tags = this.tagManager.getTags(itemId, false);
         for (const tag of this.tagManager.getTags(itemId, true)) tags.add(tag);
         const tagCount = [...tags].filter((tag) => !this.tagManager.isHidden(tag)).length;
-        const text = tagCount > 0 ? `${EDIT_TAGS_MENU_OPTION} (${tagCount})` : EDIT_TAGS_MENU_OPTION;
-        const out = [...entries];
-        out.splice(examine, 0, { option: text, target: itemTarget(entries), onClick: () => this.editTags(itemId) });
-        return out;
+        addAboveExamine(menu, tagCount > 0 ? `${EDIT_TAGS_MENU_OPTION} (${tagCount})` : EDIT_TAGS_MENU_OPTION, () => this.editTags(itemId));
     }
 
     private editTags(itemId: number): void {
@@ -361,9 +357,10 @@ export class BankTagsPlugin extends Plugin implements ClientPlugin, BankTagsServ
             .build();
     }
 
-    handleWidgetAction(event: WidgetActionEvent): boolean {
-        if (!this.isStarted()) return false;
-        return this.guard("menu click", () => this.tabInterface.onMenuOptionClicked(event)) ?? false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        this.guard("menu click", () => this.tabInterface.onMenuOptionClicked(event));
     }
 
     /** Runs a hook; a failure is logged and never reaches the bank's scripts or the client. */
