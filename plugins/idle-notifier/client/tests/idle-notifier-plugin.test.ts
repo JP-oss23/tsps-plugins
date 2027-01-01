@@ -109,9 +109,9 @@ const tick = (ms = 600) => {
     Object.assign(before, { animation: state.animation, interacting: state.interacting });
     bus.post(new GameTick());
 };
-const showGraphic = (graphic: number) => {
+const showGraphic = (graphic: number, actor: Actor = player) => {
     state.graphic = graphic;
-    bus.post(new GraphicChanged(player));
+    bus.post(new GraphicChanged(actor));
 };
 /** Ticks of a second until the plugin says something, up to 30. */
 const secondsUntilNotified = () => {
@@ -194,6 +194,7 @@ assert.equal(fight(() => hit(player, HitsplatID.BLOCK_ME)), 8, "a blocked one to
 assert.equal(fight(() => hit(player, HitsplatID.POISON)), 6, "poison is no combat");
 assert.equal(fight(() => hit(someoneElse, HitsplatID.DAMAGE_ME)), 6, "nor a hit on someone else");
 assert.equal(fight(() => showGraphic(SpotanimID.FAILEDSPELL_IMPACT)), 8, "a spell that splashed on you");
+assert.equal(fight(() => showGraphic(SpotanimID.FAILEDSPELL_IMPACT, someoneElse)), 6, "on someone else");
 assert.equal(fight(() => showGraphic(-1)), 6, "another graphic");
 
 // You face a goblin that comes into view after the news: no second event follows.
@@ -207,6 +208,24 @@ tick();
 state.interacting = null;
 assert.equal(secondsUntilNotified(), 6);
 assert.deepEqual(sent, ["You are now out of combat!"]);
+
+// It goes out of view while you face it, and comes back: a fight again, still without an event.
+sent.length = 0;
+const goblin = npc(11, "Goblin", ["Attack"]);
+state.interacting = goblin;
+tick();
+const inView = (visible: boolean) => {
+    state.interacting = before.interacting = visible ? goblin : null;
+    state.targetOutOfView = !visible;
+};
+inView(false);
+assert.equal(secondsUntilNotified(), 5);
+inView(true);
+sent.length = 0;
+tick();
+state.interacting = null;
+assert.equal(secondsUntilNotified(), 6);
+assert.deepEqual(sent, ["You are now out of combat!"], "after the second fight too");
 
 // Other players' animations and targets are theirs.
 sent.length = 0;
@@ -262,6 +281,20 @@ assert.equal(gatheringBuff(-1), 5, "when it runs out");
     };
     assert.deepEqual(turnOn(GameState.LOGGED_IN), ["You are now idle!"]);
     assert.deepEqual(turnOn(GameState.LOGIN_SCREEN), [], "not before you are in");
+
+    late.length = 0;
+    state.interacting = goblin;
+    const fighting = new IdleNotifierPlugin(client, { notify: (m) => late.push(m) });
+    fighting.now = () => clock;
+    void fighting.start();
+    state.interacting = null;
+    fighting.onInteractingChanged(new InteractingChanged(player, null));
+    for (let i = 0; i < 10; i++) {
+        clock += 600;
+        fighting.onGameTick();
+    }
+    assert.deepEqual(late, ["You are now out of combat!"], "you were already fighting");
+    void fighting.stop();
 
     late.length = 0;
     state.gatheringBuff = 96;
