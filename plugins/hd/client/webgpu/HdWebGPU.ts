@@ -504,10 +504,12 @@ class HdWebGPUExtension implements WebGPUSceneExtension {
                     u.subarray(OFF_AMBIENT, OFF_AMBIENT + 4),
                     u.subarray(OFF_DIRECTIONAL, OFF_DIRECTIONAL + 3),
                     u.subarray(OFF_LIGHT_DIRECTION, OFF_LIGHT_DIRECTION + 3),
-                    u.subarray(OFF_FOG_COLOR, OFF_FOG_COLOR + 3),
+                    u.subarray(OFF_FOG_COLOR, OFF_FOG_COLOR + 4),
                     u.subarray(OFF_FOG, OFF_FOG + 4),
                     u.subarray(OFF_MIST, OFF_MIST + 4),
                     u.subarray(OFF_FOG_BOUNDS, OFF_FOG_BOUNDS + 4),
+                    u.subarray(OFF_GROUND_FOG, OFF_GROUND_FOG + 3),
+                    u.subarray(OFF_SKY, OFF_SKY + HD_SKY_FLOATS),
                 );
                 if (this.clutter.update(renderer, this.areaMask)) this.clutter.draw(encoder, frame);
             } catch (error) {
