@@ -262,6 +262,7 @@ async function main(): Promise<void> {
     prayer.handleWidgetAction({ widget: prayerStone, opIndex: 10 });
     assert.deepEqual(sortCallback(PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 0]);
     assert.deepEqual(sortCallback(QUICK_PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 1, 0]);
+    assert.deepEqual(sortCallback("otherSort", PRAYERS, [0, 1, 2]), [0, 1, 2], "other lists untouched");
     varbits.set(14826, 1);
     assert.deepEqual(sortCallback(PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [0, 1, 2], "each prayer book has its own order");
     await prayer.stop();

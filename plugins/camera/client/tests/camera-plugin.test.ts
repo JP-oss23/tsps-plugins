@@ -161,7 +161,6 @@ async function main(): Promise<void> {
     for (const id of [CAMERA_ZOOM_SMALL_MAX, CAMERA_ZOOM_BIG_MAX]) varcs.set(id, 896);
     varcs.set(CAMERA_ZOOM_SMALL, 600);
     varcs.set(CAMERA_ZOOM_BIG, 700);
-    bus.post(new ScriptPostFired(604));
     bus.post(new ScriptPostFired(605));
     assert.equal(varcs.get(CAMERA_ZOOM_BIG_MAX), 896, "unchanged with the options off");
     set("innerLimit", true);
@@ -170,6 +169,8 @@ async function main(): Promise<void> {
         [CAMERA_ZOOM_SMALL_MIN, CAMERA_ZOOM_SMALL_MAX, CAMERA_ZOOM_BIG_MIN, CAMERA_ZOOM_BIG_MAX].map(id => varcs.get(id)),
         [28, 1400, 28, 1400],
     );
+    bus.post(new ScriptPostFired(604));
+    assert.equal(varcs.get(CAMERA_ZOOM_BIG_MIN), 28, "another script doesn't widen them again");
     assert.deepEqual(ran.at(-1), [42, [600, 700]], "re-zooms so narrowed limits clamp the zoom");
 
     // The wheel's callbacks.
@@ -191,6 +192,8 @@ async function main(): Promise<void> {
     keys.clear();
     set("zoomIncrement", 50);
     wheel = stack(25);
+    callback("chatFilterCheck", wheel);
+    assert.equal(wheel.intStack[1], 25, "another callback is left alone");
     callback(SCROLL_WHEEL_ZOOM_INCREMENT_EVENT, wheel);
     assert.equal(wheel.intStack[1], 50);
 

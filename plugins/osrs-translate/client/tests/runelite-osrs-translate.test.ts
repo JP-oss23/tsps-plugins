@@ -505,6 +505,10 @@ async function main(): Promise<void> {
     for (const type of [2, 3, 101]) {
         assert.equal(build(type, "Accepted trade.").message, "Accepted trade.", "player chat and actionable requests stay English");
     }
+    const filterVm: any = { intStack: [0, chatHistory.addMessage(0, "Nothing interesting happens.")], intStackSize: 2, stringStack: ["Nothing interesting happens.", ""], stringStackSize: 2 };
+    client.cs2Vm = filterVm;
+    bus.post(new ScriptCallbackEvent(null as any, "chatFilterCheck"));
+    assert.equal(filterVm.stringStack[0], "Nothing interesting happens.", "another callback is left alone");
     const tradeUid = chatHistory.addMessage(102, "Accepted trade.", "Trade peer");
     const tradeVm: any = { intStack: [0, tradeUid], intStackSize: 2, stringStack: ["channel", "Trade peer", "Accepted trade.", "[12:00]"], stringStackSize: 4 };
     client.cs2Vm = tradeVm;
