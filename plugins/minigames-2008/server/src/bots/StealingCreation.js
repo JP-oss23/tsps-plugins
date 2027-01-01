@@ -2,7 +2,7 @@
 
 // Stealing Creation: takes the best clay near by, works it at a kiln and brings it to its team's base; some of a team arm themselves and fight.
 
-const { CAMP, PENS, ENTRANCE, PEOPLE, levelFor, GATHER } = require("../sc/Data.js");
+const { CAMP, PENS, PEOPLE, levelFor, GATHER } = require("../sc/Data.js");
 const Rules = require("../sc/Rules.js");
 const Windows = require("../sc/Windows.js");
 const { id } = require("../sc/Game.js");
@@ -143,9 +143,8 @@ const tasks = [
   {
     name: "go to the camp",
     async run(ctx) {
-      const walked = await walk(ctx, ENTRANCE.arrive, { ticks: 3000 });
-      if (!walked.success) throw new Error(`Could not reach the portal at Ferox Enclave: ${walked.message}`);
-      await click(ctx, nearest(me(ctx), locs(ctx, /^Entry portal$/, "Enter", 8)), "Enter", () => inBox(me(ctx), CAMP), 15);
+      const walked = await walk(ctx, CAMP.arrive, { ticks: 3000 });
+      if (!walked.success) throw new Error(`Could not reach the camp under Ferox Enclave: ${walked.message}`);
     },
   },
 ];

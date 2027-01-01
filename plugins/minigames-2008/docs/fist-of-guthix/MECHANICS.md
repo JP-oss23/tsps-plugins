@@ -49,15 +49,15 @@ Every 5 ticks while you wield the stone, by your distance from the middle of the
 | 34 ticks before you can enter one again | D; W11 says that there was a wait |
 | The portal costs 20 charge. It goes to another house, or 1 in 10 times into the open | D |
 | The tele-orb brings you to the middle, once | W11 |
-| A bandage heals 15 hitpoints | D, W11 |
+| A bandage heals 15 hitpoints, and you can't attack for 3 ticks | D, W11; the 3 ticks from J |
 
 ## The result
 
 | | Tokens | Source |
 | --- | --- | --- |
 | Winner | 1, and 1 for each 500 charge, and 1 for each 250 total levels, 25 at most | W11, D |
-| Loser, or a tie | 1, with at least 1,000 charge | W11, D |
-| Who forfeits | 0, and half for the next 3 matches, one less after each | W11, D |
+| Loser, or a tie | 1 | W11, J |
+| Who forfeits | 0, and half for the next match | W11; the half from D |
 
 - Rating: 10 up or down, and 1 more for each 500 between you, 20 at most. Forfeiting costs 20 (D; W11 says only that it goes by the difference).
 - If the other leaves, you win with your charge; at least 500 if you were not hunted yet, or 150 more if you are hunted now (D).

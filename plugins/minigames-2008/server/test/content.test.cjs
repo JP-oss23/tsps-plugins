@@ -13,10 +13,10 @@ const files = (folder) => fs.readdirSync(folder, { withFileTypes: true }).flatMa
 
 test("everything in plugin.json is there and has the name of its game", () => {
   for (const [kind, things] of Object.entries(cache)) for (const [alias, file] of Object.entries(things ?? {})) {
-    assert.match(alias, /^(gop|fog|sc)-/, `${kind} ${alias}`);
+    assert.match(alias, /^(gop|fog|sc|people)-/, `${kind} ${alias}`);
     if (typeof file === "string") assert.ok(fs.existsSync(path.join(ROOT, "cache", file)) || fs.existsSync(path.join(ROOT, file)), file);
   }
-  for (const name of Object.keys(server.resources)) assert.match(name, /^(gop|fog|sc)-/);
+  for (const name of Object.keys(server.resources)) assert.match(name, /^(gop|fog|sc|people)-/);
 });
 
 test("items, NPCs and objects point at models and animations that are packed", () => {

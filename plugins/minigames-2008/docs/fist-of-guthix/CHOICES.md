@@ -4,9 +4,13 @@ What was decided where the sources differ or Old School needs something else.
 
 ## The entrance
 
-In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its dungeon under Ferox Enclave has a cave made like the lobby of Fist of Guthix that nobody could reach. That cave is the lobby here, as the owner of this plugin asked. Two passageways connect it with the corridor of the dungeon.
+In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its [dungeon under Ferox Enclave](https://oldschool.runescape.wiki/w/Ferox_Enclave_Dungeon) has the site of Fist of Guthix, which nobody could reach. That site is the lobby here, as the owner of this plugin asked. It keeps everything that Old School put there. What changed:
 
-The arena and waiting room lie on unused squares of Old School's map, from `1152,5248`.
+- Three loose rocks in front of it are gone, so that you can walk in from the stairs.
+- Its eastern end is the waiting room, behind an energy barrier like those of the houses in the arena. The waiting room of 2008 is not used.
+- The druids, the scoreboard and a bank chest are added.
+
+The arena lies on unused squares of Old School's map, from `1152,5248`.
 
 ## The sources differ
 
@@ -14,7 +18,13 @@ The arena and waiting room lie on unused squares of Old School's map, from `1152
 | --- | --- | --- |
 | A tie | W11: both lose rating and get 1 token | The same |
 | Both gather 5,000 | W11, trivia: both lose 2 rating and get 3 tokens | Counts as any tie |
-| Losing | W11: 1 token "for good effort"; Darkan: only from 1,000 charge | From 1,000, so that standing still pays nothing |
+| Losing | W11 and J: 1 token "for good effort"; Darkan: only from 1,000 charge | 1 |
+| Forfeiting | W11: fewer tokens "from the next game"; Darkan: three games | The next game |
+| The last three seconds | Darkan counts down before the first round only, J before both | Before both |
+| A bandage | J: you can't attack for 3 ticks | The same |
+| Distances for the charge | J: up to 6, 12, 19, 26 and 33 tiles; Darkan: as in MECHANICS | Darkan |
+| Damage in a house | J: 4 every 10 ticks; Darkan: 3 every 8; W11 (30 of ten times as many life points every 5 seconds) | 3 every 8, which is 4.8 seconds |
+| Tokens of the winner, rating | J has formulas of its own | W11 and Darkan, which agree with each other |
 | Players needed | 16 or 8 in the real waiting room | The same; admins can lower it with `::fog players` |
 
 ## Estimates
@@ -30,6 +40,7 @@ No source had these numbers:
 - The staff of light's 50% chance to save runes together with battle robes, as Old School's staff of light is another item.
 - Nettles with the gloves.
 - Ratings in quick chat, and the high scores table. The scoreboard shows your own rating.
+- The stance of someone who holds the stone: animations 8998, 8997 and 9004 exist for it, but the server has no way for a plugin to give a worn item its own stance.
 
 ## Summoning
 

@@ -2,19 +2,20 @@
 
 // Every number of the game. docs/MECHANICS.md says where each one comes from.
 
-/** The mystics' camp of 2008 lies 1920 tiles west and 2048 north of where it was, on free squares of Old School's map. */
-const camp = (x, y, z = 0) => ({ x: x - 1920, y: y + 2048, z });
-const CAMP_SQUARES = [["48_56", 3072, 3584], ["49_56", 3136, 3584]];
-const CAMP = { ...box(3113, 3156, 3608, 3647), arrive: camp(3135, 3631), portal: camp(3133, 3635) };
-function box(x0, x1, y0, y1) { const low = camp(x0, y0), high = camp(x1, y1); return { minX: low.x, minY: low.y, maxX: high.x, maxY: high.y, plane: 0 }; }
-/** Each team waits behind a fence; its stiles are [object, x, y]. */
+const spot = (x, y) => ({ x, y, z: 0 });
+const box = (minX, maxX, minY, maxY) => ({ minX, maxX, minY, maxY, plane: 0 });
+/** The mystics' camp: the southern cave of the dungeon under Ferox Enclave, where Old School has its ruins. */
+const CAMP = { ...box(3142, 3198, 9988, 10021), arrive: spot(3166, 10008), bank: spot(3171, 10009) };
+/** The blue and the red team wait where two of the ruins stood; the gate is a stile, and the gap in the ruined wall. */
 const PENS = [
-  { ...box(3124, 3131, 3617, 3630), enter: (y) => ({ ...camp(3129, y) }), stiles: ["l39508", "l39509"], out: camp(3133, 3624) },
-  { ...box(3139, 3146, 3617, 3630), enter: (y) => ({ ...camp(3141, y) }), stiles: ["l39510"], out: camp(3136, 3624) },
+  { ...box(3145, 3149, 10011, 10015), stile: spot(3149, 10013), enter: spot(3148, 10013), out: spot(3151, 10013), stiles: ["l39508"] },
+  { ...box(3158, 3161, 10006, 10009), stile: spot(3161, 10007), enter: spot(3160, 10007), out: spot(3163, 10007), stiles: ["l39510"] },
 ];
-/** The way in, on the grass of Ferox Enclave. */
-const ENTRANCE = { portal: { x: 3143, y: 3630, z: 0 }, arrive: { x: 3143, y: 3628, z: 0 }, mystic: { x: 3141, y: 3629, z: 0 } };
-const PEOPLE = [["head-mystic", camp(3134, 3628)], ["rewards-mystic", camp(3136, 3626)], ["mystic-3", camp(3135, 3618)]];
+/** The third ruin is the mystics' hut again, with its door in the gap of the wall: two tiles, this one and the one north of it. */
+const HUT = { ...box(3186, 3191, 9999, 10005), door: spot(3185, 10001) };
+/** The rocks between the torches, that kept everyone out. */
+const ROCKS = [[14450, 3168, 10024]];
+const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3170, 10007)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3184, 10003)]];
 
 /** The square that holds one of each plot, copied to a free square too. */
 const TEMPLATE = { x: 18 * 64, y: 90 * 64, chunkX: 18 * 8, chunkY: 90 * 8 };
@@ -81,4 +82,4 @@ const SKILLS = {
   combat: ["ATTACK", "STRENGTH", "DEFENCE", "HITPOINTS", "RANGED", "MAGIC", "PRAYER"],
 };
 
-module.exports = { camp, CAMP_SQUARES, CAMP, PENS, ENTRANCE, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS };
+module.exports = { CAMP, PENS, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS, HUT, ROCKS };

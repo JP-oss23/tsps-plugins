@@ -22,7 +22,7 @@ A world says which bots may log in with the setting `Bots:allowedActivities`. Th
 
 ## Use them
 
-Go to the guild, the waiting room or a pen. The game asks once: *Yes, add bots* or *No, players only*. The bots leave when no player is there.
+Go to the guild, the waiting room or a pen. The bots come in by the same ways as you. The game asks once: *Yes, add bots* or *No, players only*. The bots leave when no player is there.
 
 - The setting `MinigamesOf2008:bots` turns the question off.
 - Administrators can change the numbers, or run a plan, in `::bots`. Changes stay: the plugin only saves plans that the server doesn't have yet.

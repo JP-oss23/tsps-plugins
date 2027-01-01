@@ -41,7 +41,7 @@ function rewards(player) {
 }
 const mystic = (player, who) => talk(player, who, [npc(["The holy ones will walk in bodies of clay again.", "May the holy ones guide you.", "The portal is unstable, but it holds. For now."][random(3)])]);
 function outside(player) {
-  talk(player, "mystic-1", [npc("This portal leads to our camp. From there we take the sacred clay that the gods left behind. Will you help us?"), choose(["What is Stealing Creation?", [me("What is Stealing Creation?"), ...rules]], ["Maybe later."])]);
+  talk(player, "mystic-1", [npc("Our camp lies behind these rocks. From there we take the sacred clay that the gods left behind. Will you help us?"), choose(["What is Stealing Creation?", [me("What is Stealing Creation?"), ...rules]], ["Maybe later."])]);
 }
 /** The mystic in each base heals you, shows what clay is left and lets you quit. */
 function manager(player, who) {

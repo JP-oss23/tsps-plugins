@@ -43,5 +43,8 @@ The changes that the wiki and the news list up to 20 November 2012.
 
 | | OpenRS2 cache |
 | --- | --- |
-| The camp, the island, items, people, clay familiars | [737](https://archive.openrs2.org/caches/runescape/737), build 521, 23 November 2008: twelve days after the release |
+| The pens and hut of the camp, the island, items, clay familiars | [737](https://archive.openrs2.org/caches/runescape/737), build 521, 23 November 2008: twelve days after the release |
+| How the pens and hut stood | [775](https://archive.openrs2.org/caches/runescape/775), build 640, 2011: map square 46, 151 |
+| The ground of the camp, its tent and crates | Old School's own, under Ferox Enclave |
+| The mystics | Most are Old School's own models in their colours, see [LOOKS](../LOOKS.md) |
 | Sacred clay shields | [1216](https://archive.openrs2.org/caches/runescape/1216), build 663, 31 August 2011 |

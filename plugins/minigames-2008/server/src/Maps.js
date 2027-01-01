@@ -1,14 +1,20 @@
 "use strict";
 
-// Puts the places of 2008 on map squares that Old School's map doesn't use, in the two files of a square (floor and objects).
+// Puts the places of 2008 on map squares that Old School's map doesn't use, and changes things on a square that it does use,
+// in the two files of a square (floor and objects).
 //
 // floor row:  [x, y, plane, height, overlay, shape, turn, flags, underlay]
 // object row: [object, x, y, plane, shape, turn]; an object of this plugin has its name
 
+/** What the games changed on Old School's own squares: a second change goes on from the first. */
+const changed = new Map();
+
 /** One set for each game: `game` is its Game.js, which knows the names of its things. */
 module.exports = ({ id, as }) => {
-  const SIDE = 64, PLANES = 4, BLOCKED = 1, GROUND = 49;
+  const SIDE = 64, PLANES = 4, BLOCKED = 1, RAISED = 2, ROOF = 4, GROUND = 49;
   const regionOf = (x, y) => (x >> 6) << 8 | y >> 6;
+
+  const numbered = (rows) => rows.map(([object, x, y, plane, shape, turn]) => [typeof object === "number" ? object : as("object", object.split(":")[1]), plane << 12 | x << 6 | y, shape << 2 | turn]);
 
   function writeFloor(tiles) {
     const bytes = [], wide = (value) => bytes.push(value >> 8, value & 255);
@@ -46,12 +52,39 @@ module.exports = ({ id, as }) => {
     return Uint8Array.from(bytes);
   }
 
+  /** The tiles of a square in the order that they are written: plane, x, y. */
+  function readFloor(bytes) {
+    let at = 0;
+    const wide = () => { const value = (bytes[at] & 255) << 8 | bytes[at + 1] & 255; at += 2; return value; };
+    return Array.from({ length: PLANES * SIDE * SIDE }, () => {
+      const tile = { height: null, overlay: 0, shape: 0, turn: 0, flags: 0, underlay: 0 };
+      for (let value = wide(); value !== 0; value = wide()) {
+        if (value === 1) { tile.height = bytes[at++] & 255; break; }
+        if (value <= GROUND) { tile.overlay = wide(); tile.shape = value - 2 >> 2; tile.turn = value - 2 & 3; }
+        else if (value <= 81) tile.flags = value - GROUND;
+        else tile.underlay = value - 81;
+      }
+      return tile;
+    });
+  }
+  /** The objects of a square: [object, place, kind]. */
+  function readObjects(bytes) {
+    const rows = [];
+    let at = 0;
+    const smart = () => (bytes[at] & 255) < 128 ? bytes[at++] & 255 : ((bytes[at++] & 255) << 8 | bytes[at++] & 255) - 32768;
+    const long = () => { let total = 0, part = smart(); for (; part === 32767; part = smart()) total += part; return total + part; };
+    for (let object = -1, step = long(); step !== 0; step = long()) {
+      object += step;
+      for (let place = 0, next = smart(); next !== 0; next = smart()) { place += next - 1; rows.push([object, place, bytes[at++] & 255]); }
+    }
+    return rows;
+  }
+
   /** The two files of a new square. What the rows don't name is empty and can't be walked on. */
   function square({ floor, objects }) {
     const tiles = Array.from({ length: PLANES * SIDE * SIDE }, (_tile, index) => ({ height: index < SIDE * SIDE ? 1 : 0, overlay: 0, shape: 0, turn: 0, flags: index < SIDE * SIDE ? BLOCKED : 0, underlay: 0 }));
     for (const [x, y, plane, height, overlay, shape, turn, flags, underlay] of floor) tiles[plane * SIDE * SIDE + x * SIDE + y] = { height: height ?? (plane ? null : 1), overlay, shape, turn, flags, underlay };
-    const rows = objects.map(([object, x, y, plane, shape, turn]) => [typeof object === "number" ? object : as("object", object.split(":")[1]), plane << 12 | x << 6 | y, shape << 2 | turn]);
-    return [writeFloor(tiles), writeObjects(rows)];
+    return [writeFloor(tiles), writeObjects(numbered(objects))];
   }
 
   /** Lays a square whose south-west corner is the tile (x, y). */
@@ -72,6 +105,23 @@ module.exports = ({ id, as }) => {
   }
 
   /**
+   * Changes Old School's own square whose south-west corner is the tile (x, y), and leaves the rest of it as it is.
+   * `gone(object row)` picks what goes, `added` are object rows, `roofs` are [x, y] of tiles that now have a roof over them.
+   * Planes are as players see them: where a square has a raised floor, its file keeps the ground one plane higher.
+   */
+  function change(api, x, y, { gone, added, roofs = [] }) {
+    const region = regionOf(x, y), { terrainData, objectData } = changed.get(region) ?? api.core.CacheMaps.getRegion(region) ?? {};
+    if (!terrainData || !objectData) throw new Error(`The map square ${region} isn't in the game's cache`);
+    const tiles = readFloor(terrainData), raised = (east, north) => tiles[SIDE * SIDE + east * SIDE + north].flags & RAISED ? 1 : 0;
+    for (const [east, north] of roofs) tiles[east * SIDE + north].flags |= ROOF;
+    const kept = readObjects(objectData).filter(([object, place, kind]) => { const east = place >> 6 & 63, north = place & 63; return !gone([object, east, north, (place >> 12) - raised(east, north), kind >> 2, kind & 3]); });
+    const files = { terrainData: writeFloor(tiles), objectData: writeObjects([...kept, ...numbered(added.map(([object, east, north, plane, ...kind]) => [object, east, north, plane + raised(east, north), ...kind]))]) };
+    if (!api.replaceMapRegionData(region, files.terrainData, files.objectData)) return false;
+    changed.set(region, files);
+    return true;
+  }
+
+  /**
    * Lets instances copy their chunks from a square laid here. The server reads a template once, from the game's own cache only,
    * and keeps what it read: it is handed this square for that one reading.
    */
@@ -86,5 +136,5 @@ module.exports = ({ id, as }) => {
   /** A client only knows a laid square once it has been near it; an island copied from one is black without this. */
   const send = (api, player, x, y) => api.core.MapRegionReplacementManager.sendReplacementToPlayer(player, regionOf(x, y));
 
-  return { lay, offer, send, square, regionOf, id, SIDE };
+  return { lay, change, offer, send, square, regionOf, readFloor, readObjects, writeFloor, writeObjects, id, SIDE };
 };

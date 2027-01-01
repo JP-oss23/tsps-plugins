@@ -20,7 +20,7 @@ const houseAt = ({ x, y }) => HOUSES.find((house) => Math.max(Math.abs(x - house
 const stoneFor = (score) => Math.min(4, Math.floor(score / CHARGE.stage));
 const victor = (a, b) => a > b ? 0 : b > a ? 1 : -1;
 function tokens({ won, own, totalLevel, marks }) {
-  const plain = won ? Math.min(TOKENS.most, TOKENS.won + Math.floor(own / TOKENS.charge) + Math.floor(totalLevel / TOKENS.levels)) : own >= TOKENS.effort ? TOKENS.lost : 0;
+  const plain = won ? Math.min(TOKENS.most, TOKENS.won + Math.floor(own / TOKENS.charge) + Math.floor(totalLevel / TOKENS.levels)) : TOKENS.lost;
   return marks > 0 ? Math.floor(plain / 2) : plain;
 }
 const rating = (won, own, other) => (won ? 1 : -1) * Math.min(RATING.most, RATING.change + Math.floor(Math.abs(own - other) / RATING.margin));

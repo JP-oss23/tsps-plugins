@@ -4,8 +4,9 @@ What was decided where the sources differ or Old School needs something else.
 
 ## Places
 
-- In 2008 the camp was in the Wilderness, and from 1 February 2011 in the Gamers' Grotto. Here a portal at Ferox Enclave leads to it, as Old School has no grotto and Ferox is its place for minigames.
-- The camp lies on unused squares of Old School's map (`1152,5632`), and the plots that the island is made of on another (`1152,5760`).
+- In 2008 the camp was in the Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its [dungeon under Ferox Enclave](https://oldschool.runescape.wiki/w/Ferox_Enclave_Dungeon) has the camp in ruins: two broken pens, a broken hut, the tent and the crates. That is the camp here, mended, as the owner of this plugin asked.
+- Each pen and the hut were built again on the brown floor where their ruins stood, with the pieces of the original camp and as they stood in the Gamers' Grotto of 2011. Everything else stays as Old School has it, except one loose rock that closed the way in.
+- The plots that the island is made of lie on an unused square of Old School's map (`1152,5760`).
 
 ## The sources differ
 

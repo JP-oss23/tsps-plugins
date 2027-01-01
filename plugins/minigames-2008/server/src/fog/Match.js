@@ -5,16 +5,16 @@
 const { id, api, core } = require("./Game.js");
 const Kit = require("./Kit.js");
 const { any, random, tile, at, distance, name, animate, graphic, give, count, strip, worn, wear, every, later, setLevel, level, real } = Kit;
-const { ROUND, CHARGE, HOUSE, HOUSES, DISPENSERS, SUPPLIES, STONES, ORB_TICKS, RESPAWN, LOBBY, ARENA } = require("./Data.js");
+const { ROUND, CHARGE, HOUSE, HOUSES, DISPENSERS, SUPPLIES, STONES, ORB_TICKS, PORTAL_TICKS, RESPAWN, LOBBY, ARENA } = require("./Data.js");
 const Rules = require("./Rules.js");
 const Windows = require("./Windows.js");
 
 const MATCH_ITEMS = [...STONES, ...SUPPLIES.map(([item]) => item)];
 const DRAINED = ["ATTACK", "STRENGTH", "DEFENCE", "RANGED", "MAGIC"];
 const SHOW = {
-  charge: "graphics/g1583", hurt: "graphics/g1584", winner: "graphics/g1585", portal: "graphics/g1586", portalEnd: "graphics/g1589",
-  orb: "graphics/g1591", orbEnd: "graphics/g1592",
-  takeStone: 832, teleport: "animations/a9012", appear: "animations/a9013", orbOut: "animations/a9012", orbIn: "animations/a9013", pose: "animations/a8988",
+  charge: "graphics/g1584", hurt: "graphics/g1583", winner: "graphics/g1586", loser: "graphics/g1585", portal: "graphics/g1591", portalEnd: "graphics/g1592",
+  orb: "graphics/g1589", orbEnd: "graphics/g1590",
+  takeStone: 832, teleport: "animations/a9016", appear: "animations/a9018", orbOut: "animations/a9012", orbIn: "animations/a9013", pose: "animations/a8996",
 };
 /** Each fighter, and how the match ended for them. */
 const fighters = new Map();
@@ -51,7 +51,7 @@ class Match {
     this.clock++;
     for (const side of this.sides) if (!side.gone && !side.moving && side.player.getHitpoints() > 0 && !Rules.inArena(at(side.player))) { this.forfeit(side, { stay: true }); return false; }
     if (this.phase === "countdown" || this.phase === "break") {
-      if (--this.ticks > 0) { if (this.phase === "countdown" && this.ticks <= 3) for (const { player } of this.sides) player.forceChat(String(this.ticks)); }
+      if (--this.ticks > 0) { if (this.ticks <= 3) for (const { player } of this.sides) player.forceChat(String(this.ticks)); }
       else this.begin();
     } else this.play();
     if (this.phase !== "over") this.draw();
@@ -150,7 +150,7 @@ class Match {
     side.score -= HOUSE.cost;
     const next = Math.random() < HOUSE.chance ? any(HOUSES.filter((one) => one !== house)) : null;
     const to = next ? any([[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => ({ x: next.x + x, y: next.y + y }))) : openGround();
-    this.jump(side, to, ORB_TICKS, [SHOW.teleport, SHOW.portal, SHOW.appear, SHOW.portalEnd], () => {
+    this.jump(side, to, PORTAL_TICKS, [SHOW.teleport, SHOW.portal, SHOW.appear, SHOW.portalEnd], () => {
       if (next) { side.house = next; side.inside = 0; return message(player, "The portal carries you to another house."); }
       side.house = null;
       side.left = this.clock;
@@ -244,7 +244,7 @@ class Match {
         if (side.gone) continue;
         this.leave(side);
         show(side);
-        if (side === winner) celebrate(side.player);
+        reveal(side.player, side === winner);
       }
     });
   }
@@ -300,7 +300,12 @@ function cleanUp(player) {
   Kit.showAttack(player, false);
   player.getPacketSender().clearHintArrow();
 }
-const celebrate = (player) => later(2, () => { if (player.isRegistered?.() !== false) { animate(player, SHOW.pose); graphic(player, SHOW.winner); } });
+/** How it went, for everyone in the lobby to see. */
+const reveal = (player, won) => later(2, () => {
+  if (player.isRegistered?.() === false) return;
+  if (won) animate(player, SHOW.pose);
+  graphic(player, won ? SHOW.winner : SHOW.loser);
+});
 const supply = (player) => { for (const [item, amount] of SUPPLIES) give(player, item, amount); };
 /** Bandages take one place each; the runes and the orb one place for all. */
 const SUPPLY_SLOTS = SUPPLIES.reduce((sum, [item, amount]) => sum + (item === "bandages" ? amount : 1), 0);

@@ -64,8 +64,8 @@ function run() {
     for (const player of waiting) Windows.drawWait(player, countdown > 0 ? `Pairing in ${Kit.time(countdown)} (${waiting.size} waiting)` : `Waiting for players: ${waiting.size}/${settings.some}`, rating(player));
   });
 }
-/** Someone who came in this tick still stands in the cave for the server. */
-const fresh = (player) => inside(at(player), { ...LOBBY, maxY: LOBBY.maxY + 4 }) && Kit.distance(at(player), LOBBY.return) <= 3;
+/** Someone who came in this tick still stands in the lobby for the server. */
+const fresh = (player) => inside(at(player), LOBBY) && Kit.distance(at(player), LOBBY.return) <= 3;
 
 /** Everyone who waits is paired at random; with an odd number the last one waits on. */
 function pair() {

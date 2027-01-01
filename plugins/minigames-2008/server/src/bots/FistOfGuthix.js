@@ -8,7 +8,6 @@ const { apart, nearest, inBox, hash, me, wait, until, pack, worn, locs, npcs, wa
 
 const ARENA_BOX = { minX: ARENA.x, minY: ARENA.y, maxX: ARENA.x + ARENA.width, maxY: ARENA.y + ARENA.height, plane: 0 };
 const MIDDLE = { x: ARENA.x + ARENA.centre, y: ARENA.y + ARENA.centre, z: 0 };
-const BACK = { ...LOBBY, maxY: LOBBY.maxY };
 /** It heals below this part of its hitpoints, and leaves by tele-orb below the second. */
 const HEAL = 0.6, FLEE = 0.25;
 /** How near a hunter may come before it moves, and how far from the middle it runs. */
@@ -78,14 +77,14 @@ const tasks = [
     } },
   { name: "talk", when: (ctx) => ctx.sdk.client.read.getDialog(), run: (ctx) => answer(ctx, [/how|what|tell|yes/i]) },
   {
-    name: "enter the waiting room", when: (ctx) => inBox(me(ctx), BACK),
+    name: "enter the waiting room", when: (ctx) => inBox(me(ctx), LOBBY),
     async run(ctx) {
       const { state, sdk } = ctx;
       // Fiara lets nobody through who hasn't spoken to her.
       if (!state.met) { state.met = true; return talk(ctx, npcs(ctx, /^Fiara$/)[0], "Talk-to", [/how|what|tell|yes/i]); }
-      const way = locs(ctx, /^Passageway$/, "Go-through").find(({ x, y }) => x === LOBBY.passage.x && Math.abs(y - LOBBY.passage.y) <= 1);
+      const way = nearest(me(ctx), locs(ctx, /^Energy barrier$/, "Pass").filter(({ x }) => x === LOBBY.barriers[0].x));
       if (!way) return walk(ctx, LOBBY.return, { ticks: 40 });
-      if (await click(ctx, way, "Go-through", () => inBox(me(ctx), WAITING) || sdk.client.read.getDialog(), 25) && inBox(me(ctx), WAITING)) return;
+      if (await click(ctx, way, "Pass", () => inBox(me(ctx), WAITING) || sdk.client.read.getDialog(), 25) && inBox(me(ctx), WAITING)) return;
       state.refused = (state.refused ?? 0) + 1;
       if (state.refused >= 5) throw new Error("Fist of Guthix doesn't let it in: no food, potions or runes, and 8 free places in the pack");
       state.met = false;
@@ -93,11 +92,10 @@ const tasks = [
     },
   },
   {
-    name: "go to the cave",
+    name: "go to the lobby",
     async run(ctx) {
-      const walked = await walk(ctx, LOBBY.out, { ticks: 3000 });
-      if (!walked.success) throw new Error(`Could not reach the cave under Ferox Enclave: ${walked.message}`);
-      await click(ctx, nearest(me(ctx), locs(ctx, /^Passageway$/, "Go-through", 6)), "Go-through", () => inBox(me(ctx), BACK), 15);
+      const walked = await walk(ctx, LOBBY.arrive, { ticks: 3000 });
+      if (!walked.success) throw new Error(`Could not reach the lobby under Ferox Enclave: ${walked.message}`);
     },
   },
 ];

@@ -43,14 +43,14 @@ function leave(player) {
   return true;
 }
 /** Over a stile, in or out. */
-function climb(player, team, y) {
+function climb(player, team) {
   const inPen = penOf(player) === team;
   if (inPen) leave(player);
   else {
     const refusal = join(player, team);
     if (refusal) return refusal;
   }
-  const to = inPen || penOf(player) !== team ? { ...PENS[team].out, y } : { ...PENS[team].enter(0), y };
+  const to = inPen || penOf(player) !== team ? PENS[team].out : PENS[team].enter;
   player.getMovementQueue().reset();
   Kit.animate(player, 839);
   player.moveTo(tile(to));

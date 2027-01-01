@@ -1,6 +1,6 @@
 "use strict";
 
-// The people of the cave: Fiara explains the game, Reggie trades and the druids talk.
+// The people of the lobby: Fiara explains the game, Reggie trades and the druids talk.
 
 const { id, api } = require("./Game.js");
 const { npc, me, choose, run, start: open } = require("./Talk.js");
@@ -16,7 +16,7 @@ function fiara(player) {
   const again = () => choose(
     ["How do I play?", [
       me("How do I play?"),
-      npc(`Go through the passageway to the waiting room. A minute after ${settings.some} people are waiting, or straight away once there are ${settings.least}, everyone is paired against an opponent.`),
+      npc(`Go through the barrier to the waiting room. A minute after ${settings.some} people are waiting, or straight away once there are ${settings.least}, everyone is paired against an opponent.`),
       npc("Each match has two rounds. In one you are the hunted: take a stone from a dispenser and wield it to gather charge. The nearer the centre, the faster it charges, and the more it hurts."),
       npc(`In the other you are the hunter and must kill your opponent before they gather ${CHARGE.most} charges or ten minutes pass. Whoever gathers more charge wins; a tie is a loss for both of you.`),
       npc(`The hunted may hide in the houses, but they hurt to stay in, and you must wait before entering another. The portal inside costs ${HOUSE.cost} charges and may not take you where you hoped.`)]],

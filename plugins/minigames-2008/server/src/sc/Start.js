@@ -6,8 +6,9 @@ const { at, tile, inside, take, give, count, level, random, distance, isAdmin, n
 const Maps = require("./Maps.js");
 const Talk = require("./Talk.js");
 const Data = require("./Data.js");
-const { CAMP, CAMP_SQUARES, PENS, ENTRANCE, PEOPLE, TEMPLATE, GATHER, FRAGMENTS, TABLES, WIELD, POTIONS, PICKPOCKET, FOOD, ELEMENTAL, CATALYTIC, camp, levelFor } = Data;
+const { CAMP, PENS, PEOPLE, TEMPLATE, GATHER, FRAGMENTS, TABLES, WIELD, POTIONS, PICKPOCKET, FOOD, ELEMENTAL, CATALYTIC, levelFor } = Data;
 const Rules = require("./Rules.js");
+const Camp = require("./Camp.js");
 const Island = require("./Island.js");
 const Familiars = require("./Familiars.js");
 const Lobby = require("./Lobby.js");
@@ -142,7 +143,7 @@ function drinks(api) {
 }
 
 function start(api) {
-  for (const [square, x, y] of CAMP_SQUARES) { const place = camp(x, y); Maps.lay(api, place.x, place.y, require("./camp.json")[square]); }
+  Camp.lay(api, Maps);
   Maps.lay(api, TEMPLATE.x, TEMPLATE.y, require("./template.json"));
   Maps.offer(api, TEMPLATE.x, TEMPLATE.y, require("./template.json"));
   Windows.start((player, row, kind, amount) => { const member = memberOf(player); if (member) member.game.make(member, row, kind, amount); });
@@ -153,20 +154,15 @@ function start(api) {
   api.persistAttribute("sc_inside", false);
 
   const spawn = (one, place) => ({ id: one, position: place, type: 10, face: 0 });
-  api.registerDefinitionSource("object_spawns", { name: "stealing-creation-portal", load: () => [spawn(object("entry-portal"), ENTRANCE.portal), spawn(BANK_CHEST, camp(3138, 3632))] });
-  api.registerDefinitionSource("npc_spawns", { name: "stealing-creation-mystics", load: () => [["mystic-1", ENTRANCE.mystic], ...PEOPLE].map(([who, place]) => ({ id: id(who), x: place.x, y: place.y, level: place.z, wanderRadius: 1 })) });
+  api.registerDefinitionSource("object_spawns", { name: "stealing-creation-bank", load: () => [spawn(BANK_CHEST, CAMP.bank)] });
+  api.registerDefinitionSource("npc_spawns", { name: "stealing-creation-mystics", load: () => PEOPLE.map(([who, place]) => ({ id: id(who), x: place.x, y: place.y, level: place.z, wanderRadius: 1 })) });
 
   const works = clicks(), stiles = new Map(PENS.flatMap((pen, team) => pen.stiles.map((alias) => [object(alias), team])));
   api.onObjectInteraction((event) => {
     const { player, objectId } = event, where = event.location ?? event.object?.getLocation?.();
     if (event.handled || !where) return;
     const place = { x: where.x ?? where.getX(), y: where.y ?? where.getY(), z: where.z ?? 0 }, handle = (work) => { event.handled = true; work(); };
-    if (objectId === object("entry-portal")) return handle(() => {
-      const out = inside(at(player), CAMP);
-      Kit.graphic(player, 110, "HIGH");
-      player.moveTo(tile(out ? ENTRANCE.arrive : CAMP.arrive));
-    });
-    if (stiles.has(objectId)) return handle(() => { const refusal = Lobby.climb(player, stiles.get(objectId), place.y); if (refusal) say(player, refusal); });
+    if (stiles.has(objectId)) return handle(() => { const refusal = Lobby.climb(player, stiles.get(objectId)); if (refusal) say(player, refusal); });
     if (objectId === object("l39830")) return handle(() => depositBox(event));
     const work = works.get(objectId), member = memberOf(player);
     if (!work) return;

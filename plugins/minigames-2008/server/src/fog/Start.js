@@ -4,8 +4,9 @@ const { id, as, api: server, core } = require("./Game.js");
 const Kit = require("./Kit.js");
 const { at, tile, inside, strip, take, isAdmin } = Kit;
 const Maps = require("./Maps.js");
+const Dungeon = require("../Dungeon.js");
 const Talk = require("./Talk.js");
-const { old, SQUARES, LOBBY, WAITING, PEOPLE, BANDAGE, ELEMENTAL, CATALYTIC, BANK_CHEST, ROUND } = require("./Data.js");
+const { old, SQUARES, LOBBY, WAITING, ROCKS, PARTING, PEOPLE, BANDAGE, ELEMENTAL, CATALYTIC, BANK_CHEST, ROUND } = require("./Data.js");
 const Rules = require("./Rules.js");
 const Match = require("./Match.js");
 const Lobby = require("./Lobby.js");
@@ -28,6 +29,7 @@ function bandage(player) {
   nextBandage.set(player, now + BANDAGE.delay);
   take(player, "bandages");
   player.heal(BANDAGE.heal);
+  player.getCombat().delayAttack?.(BANDAGE.delay);
   Kit.animate(player, 829);
   message(player, "You use the bandages to heal yourself.");
 }
@@ -46,15 +48,16 @@ function start(api) {
     const [x, y] = square.split("_").map(Number), place = old(x * 64, y * 64);
     Maps.lay(api, place.x, place.y, maps[square]);
   }
+  Dungeon.mend(api, Maps, { rocks: ROCKS, added: PARTING.map(([rock, x, y, turn]) => [rock, x, y, 0, 10, turn]) });
   Windows.start();
   Rewards.start();
   Lobby.start();
   for (const attribute of [Lobby.RATING, Lobby.MARKS, Lobby.PLAYED, Lobby.WON]) api.persistAttribute(attribute, 0);
   api.persistAttribute(Lobby.MET, false);
 
-  const passage = object("passageway"), board = object("scoreboard");
+  const barrier = object("l30141"), board = object("scoreboard");
   const spawn = (one, place, type = 10) => ({ id: one, position: { x: place.x, y: place.y, z: place.z ?? 0 }, type, face: place.face ?? 0 });
-  api.registerDefinitionSource("object_spawns", { name: "fist-of-guthix-cave", load: () => [spawn(passage, LOBBY.way), spawn(passage, LOBBY.back), spawn(passage, LOBBY.passage), spawn(board, LOBBY.score), spawn(BANK_CHEST, LOBBY.bank)] });
+  api.registerDefinitionSource("object_spawns", { name: "fist-of-guthix-lobby", load: () => [...LOBBY.barriers.map((place) => spawn(barrier, place, 0)), spawn(board, LOBBY.score), spawn(BANK_CHEST, LOBBY.bank)] });
   api.registerDefinitionSource("npc_spawns", { name: "fist-of-guthix-people", load: () => PEOPLE.map(([who, x, y, wanderRadius]) => ({ id: id(who), x, y, level: 0, wanderRadius })) });
 
   const same = (place, one) => place && place.x === one.x && place.y === one.y;
@@ -63,11 +66,8 @@ function start(api) {
     if (event.handled) return;
     const handle = (work) => { event.handled = true; work(); };
     const spot = place && { x: place.x ?? place.getX(), y: place.y ?? place.getY(), z: place.z ?? 0 };
-    if (objectId === passage && same(spot, LOBBY.way)) return handle(() => player.moveTo(tile(LOBBY.inside)));
-    if (objectId === passage && same(spot, LOBBY.back)) return handle(() => player.moveTo(tile(LOBBY.out)));
-    if (objectId === passage && same(spot, LOBBY.passage)) return handle(() => enterWaiting(player));
-    if (objectId === object("l30224")) return handle(() => { if (!Lobby.leave(player)) { strip(player, Match.MATCH_ITEMS); player.moveTo(tile(LOBBY.return)); } });
-    if (objectId === board || objectId === object("l30205")) return handle(() => Lobby.scoreboard(player));
+    if (objectId === barrier && LOBBY.barriers.some((one) => same(spot, one))) return handle(() => { if (!inside(at(player), WAITING)) enterWaiting(player); else if (!Lobby.leave(player)) { strip(player, Match.MATCH_ITEMS); player.moveTo(tile(LOBBY.return)); } });
+    if (objectId === board) return handle(() => Lobby.scoreboard(player));
     if (objectId === object("l30144") || objectId === object("l30145")) return handle(() => useTunnel(player));
     const side = sideOf(player);
     if (objectId === object("l30143")) return handle(() => side?.match.takeStone(side));

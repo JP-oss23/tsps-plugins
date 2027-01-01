@@ -23,9 +23,9 @@ Admins: `::gop in` (to the guild), `::gop players 1` (players needed in each tea
 
 One against one, in a cave where a stone of power gathers charge near the Fist of Guthix. First one of you is hunted, then the other. Who gathers the most charge wins tokens for armour, gloves and gauntlets.
 
-1. **Get in.** Go to the dungeon under **Ferox Enclave**. A passageway in its corridor leads to the druids' cave (`::tele 3163 10023`).
+1. **Get in.** Go to the dungeon under **Ferox Enclave**. From the stairs the druids' cave is to the east (`::tele 3175 10026`).
 2. **Ask Fiara** what this is. She lets you in after that. You bring no food, potions, runes or essence into the arena.
-3. **Take the passageway** to the waiting room. Players are paired at random.
+3. **Pass the energy barrier** to the waiting room. Players are paired at random.
 4. **Hunted:** take a stone from a dispenser and wield it. You gather charge, and more of it the closer you are to the middle. It drains your levels and hitpoints, and you can't fight while you hold it. The small houses hide you, but hurt you.
 5. **Hunter:** kill the other before they gather much.
 6. **Swap.** After two rounds the highest charge wins.
@@ -39,7 +39,7 @@ Admins: `::fog in` (to the cave), `::fog players 2` (players needed), `::fog sta
 
 Two teams land on an island with nothing but a cape. Everything you use there, from your pickaxe to your armour, you make of sacred clay.
 
-1. **Get in.** Take the portal on the grass of **Ferox Enclave** to the mystics' camp (`::tele 3143 3628`).
+1. **Get in.** The mystics' camp is in the dungeon under **Ferox Enclave** too, south of the stairs (`::tele 3166 10008`).
 2. **Bring nothing.** Put everything in the bank chest or the deposit box first.
 3. **Join a team.** Climb over a stile into a pen: the western one is blue, the eastern one red. The game starts two minutes after both teams have five players, and lasts twenty minutes.
 4. **Gather** sacred clay of class 1 to 5 from rocks, trees, pools, swarms and fragments. A higher class needs a higher level and is worth more. A tool makes it faster.
@@ -65,7 +65,7 @@ Run `yarn plugin:test minigames-2008` from the Hub checkout with `TSPS_ROOT` poi
 
 ## How it was made
 
-Every rule and number has its source, and estimates are marked as such.
+Every rule and number has its source, and estimates are marked as such. How the people were made to look like Old School is in [docs/LOOKS.md](docs/LOOKS.md).
 
 | | Rules | Choices | Sources |
 | --- | --- | --- | --- |
