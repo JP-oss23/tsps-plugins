@@ -26,7 +26,7 @@ const LOBBY = {
 };
 /** The rocks that kept everyone out: [object, x, y]. */
 const ROCKS = [[14454, 3168, 10026], [14452, 3169, 10026], [31570, 3171, 10027]];
-const PEOPLE = [["fiara", 3193, 10027, 0], ["banker", 3183, 10025, 3], ["reggie", 3179, 10029, 0], ["getorix", 3176, 10025, 2], ["pontimer", 3180, 10025, 2], ["alran", 3184, 10024, 2]];
+const PEOPLE = [["fiara", 3193, 10028, 0], ["banker", 3183, 10025, 3], ["reggie", 3179, 10029, 0], ["getorix", 3176, 10025, 2], ["pontimer", 3180, 10025, 2], ["alran", 3184, 10024, 2]];
 
 const ROUND = { ticks: 1000, break: 5, countdown: 5 };
 const CHARGE = {
