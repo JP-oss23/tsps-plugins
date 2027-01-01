@@ -1,3 +1,4 @@
+import type { ScriptPostFired } from "@runelite/api/events";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import type { OsrsClient } from "../../OsrsClient";
@@ -20,10 +21,12 @@ export class FairyRingPlugin extends Plugin implements ClientPlugin {
         configKey: "fairyringplugin",
     };
 
+    static subscribe = { onScriptPostFired: {} };
+
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId !== DIAL_SCRIPT || !this.isStarted()) return;
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() !== DIAL_SCRIPT) return;
         const manager = this.client.widgetManager;
         const vars = this.client.varManager;
         const button: any = manager?.getWidgetByUid(CONFIRM_UID);

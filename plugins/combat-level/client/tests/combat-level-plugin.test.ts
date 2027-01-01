@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { inject } from "@runelite/client/plugins/PluginInjector";
-import { StatChanged } from "@runelite/api/events";
+import { ScriptPostFired, StatChanged } from "@runelite/api/events";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { Cs2Vm } from "../rs/cs2/Cs2Vm";
 import { Script } from "../rs/cs2/Script";
 import { Opcodes } from "../rs/cs2/Opcodes";
@@ -10,6 +11,14 @@ import { SkillId } from "../rs/skill/skills";
 import { CombatLevelConfig } from "../game/plugins/combatlevel/CombatLevelConfig";
 import { CombatLevelPlugin } from "../game/plugins/combatlevel/CombatLevelPlugin";
 import { positionCombatTooltip } from "../game/plugins/combatlevel/CombatLevelOverlay";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
+
+/** A bus with the plugin on it, as the plugin manager registers it. */
+const busOf = (plugin: CombatLevelPlugin) => {
+    const bus = new EventBus();
+    bus.register(plugin);
+    return bus;
+};
 
 test("combat panel follows real skill changes and restores text when disabled", async () => {
     const configManager = inject(ConfigManager);
@@ -29,12 +38,12 @@ test("combat panel follows real skill changes and restores text when disabled", 
     const levels = [SkillId.Attack, SkillId.Defence, SkillId.Strength, SkillId.Hitpoints, SkillId.Ranged, SkillId.Prayer, SkillId.Magic];
     for (const skill of levels) plugin.onStatChanged(new StatChanged(skill, 0, 60, 80));
     levelWidget.text = "Combat Lvl: 76";
-    plugin.onScriptFinished(7593);
+    busOf(plugin).post(new ScriptPostFired(7593));
     assert.equal(levelWidget.text, "Combat Lvl: 76.5", "the Combat Options label uses real levels, not the boosted 80s");
     assert.equal(wildernessWidget.text, "71-81", "native Wilderness range remains unchanged");
     assert.equal(wildernessLevelWidget.text, "Level: 5", "Combat Level does not append a duplicate to the level row");
     levelWidget.text = "Combat Lvl: 76";
-    plugin.onScriptFinished(7593);
+    busOf(plugin).post(new ScriptPostFired(7593));
     assert.equal(wildernessWidget.text, "71-81", "script refresh leaves native range untouched");
     assert.equal(wildernessLevelWidget.text, "Level: 5", "the level row remains owned by the native HUD");
 
@@ -68,7 +77,7 @@ test("disabled precision leaves native decimal text alone and restores the exact
     configManager.setConfigValue(CombatLevelConfig, "showPreciseCombatLevel", true);
     plugin.onConfigChanged({ getGroup: () => "combatlevel" } as any);
     widget.text = "Combat Lvl: 76.82";
-    plugin.onScriptFinished(7593);
+    busOf(plugin).post(new ScriptPostFired(7593));
     assert.equal(widget.text, "Combat Lvl: 76.825", "a cache script rewrite is replaced while precise display is enabled");
     configManager.setConfigValue(CombatLevelConfig, "showPreciseCombatLevel", false);
     plugin.onConfigChanged({ getGroup: () => "combatlevel" } as any);
@@ -96,7 +105,7 @@ test("combat setup script refresh captures native text even when equal to plugin
     plugin.onStatChanged(new StatChanged(SkillId.Defence, 0, 62, 62));
     assert.equal(widget.text, "Combat Lvl: 77", "stat update writes calculated level");
     widget.text = "Combat Lvl: 77";
-    plugin.onScriptFinished(7593);
+    busOf(plugin).post(new ScriptPostFired(7593));
     configManager.setConfigValue(CombatLevelConfig, "showPreciseCombatLevel", false);
     plugin.onConfigChanged({ getGroup: () => "combatlevel" } as any);
     assert.equal(widget.text, "Combat Lvl: 77", "the matching native script output replaces an older snapshot");
@@ -144,7 +153,7 @@ test("nested combat scripts do not replace native text before setup 7593 complet
         scripts.set(id, child);
     }
     const beforeNestedCallbacks = invalidations;
-    vm.scriptPostListeners.add((id) => plugin.onScriptFinished(id));
+    bindScriptEvents(vm, () => client, busOf(plugin));
     vm.run(root);
     assert.equal(widget.text, "Combat Lvl: 77", "7593 refreshes after its nested scripts and native write");
     assert.ok(invalidations > beforeNestedCallbacks, "only the authoritative outer setup refresh redraws Combat Options");

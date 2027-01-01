@@ -156,12 +156,12 @@
             "id": "combat-level",
             "name": "Combat Level",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Shows your precise combat level and next combat-level thresholds.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -178,12 +178,12 @@
             "id": "custom-xp-drops",
             "name": "Customizable XP drops",
             "author": "l2-",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Allows one to use fully customizable xp drops independent of the in-game ones",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -251,12 +251,12 @@
             "id": "fairy-ring",
             "name": "Fairy Rings",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Show the location of the fairy ring teleport",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -497,12 +497,12 @@
             "id": "key-remapping",
             "name": "Key Remapping",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Allows use of WASD keys for camera movement with 'Press Enter to Chat', and remapping number keys to F-keys. Replaces WASD Camera in All Settings while on",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -674,12 +674,12 @@
             "id": "pest-control",
             "name": "Pest Control",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Shows the world's Pest Control experience rewards.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -780,12 +780,12 @@
             "id": "run-energy",
             "name": "Run Energy",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Show various information related to run energy",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -1055,13 +1055,13 @@
             "id": "wasd-camera",
             "name": "WASD Camera",
             "author": "TSPS",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "description": "Turn with WASD and press Enter to chat. Enable before login, then select WASD Camera in All Settings on supported worlds.",
             "category": "Interfaces",
             "server": true,
             "client": {
                 "mode": "standalone",
-                "version": "1.1.0"
+                "version": "1.2.0"
             }
         },
         {

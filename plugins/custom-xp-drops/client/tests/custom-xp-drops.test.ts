@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
-import { GameStateChanged, StatChanged } from "@runelite/api/events";
+import { GameStateChanged, ScriptPostFired, ScriptPreFired, StatChanged } from "@runelite/api/events";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { GameState } from "@runelite/api/GameState";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { inject } from "@runelite/client/plugins/PluginInjector";
@@ -209,13 +210,22 @@ async function main(): Promise<void> {
     assert.deepEqual(plugin.state.inFlight[0].target, { type: "npc", serverId: 55, npcTypeId: 14779 });
 
     // Vanilla drops: hidden as script 996 sizes them; the tracker only with the custom one on.
-    plugin.onScriptPreFired(996, { intStack: [(122 << 16) | 9, 0, 0, 0], intStackSize: 4 } as any);
+    const bus = new EventBus();
+    bus.register(plugin);
+    client.getIntStack = () => [(122 << 16) | 9, 0, 0, 0];
+    client.getIntStackSize = () => 4;
+    bus.post(new ScriptPreFired(996, {} as any));
+    assert.notEqual(widgets.get((122 << 16) | 9).isHidden, true, "run on its own, its arguments are not on the stack");
+    bus.post(new ScriptPreFired(996));
     assert.equal(widgets.get((122 << 16) | 9).isHidden, true);
-    plugin.onScriptFinished(997);
+    bus.post(new ScriptPostFired(997));
     assert.equal(widgets.get((122 << 16) | 4).isHidden, false, "the custom tracker is off");
     config.setConfigValue(CustomXpDropsConfig, "useXpTracker", true);
     plugin.onConfigChanged({ getGroup: () => "CustomizableXPDrops", getKey: () => "useXpTracker" } as any);
     assert.equal(widgets.get((122 << 16) | 4).isHidden, true);
+    widgets.get((122 << 16) | 4).isHidden = false;
+    bus.post(new ScriptPostFired(997));
+    assert.equal(widgets.get((122 << 16) | 4).isHidden, true, "its script showed it again");
 
     // Drawn in a box (text, then its icons to the left), and over the player when attached.
     const calls: string[] = [];

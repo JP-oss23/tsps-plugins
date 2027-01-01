@@ -1,4 +1,4 @@
-import type { ConfigChanged, PluginChanged } from "@runelite/api/events";
+import type { ConfigChanged, PluginChanged, ScriptPostFired } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
@@ -24,6 +24,8 @@ export class KeyRemappingPlugin extends Plugin implements ClientPlugin {
     };
 
     static config = KeyRemappingConfig;
+
+    static subscribe = { onScriptPostFired: {} };
 
     private readonly plugins = inject(PluginManager);
     readonly remapping: KeyRemapping;
@@ -57,7 +59,7 @@ export class KeyRemappingPlugin extends Plugin implements ClientPlugin {
         if (event.getGroup() === KeyRemappingConfig.group) this.remapping.releaseHeld();
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (this.isStarted() && scriptId === CHAT_LINE_REDRAW_SCRIPT) this.remapping.chatLineRedrawn();
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === CHAT_LINE_REDRAW_SCRIPT) this.remapping.chatLineRedrawn();
     }
 }
