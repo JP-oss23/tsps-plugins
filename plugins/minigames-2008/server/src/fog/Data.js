@@ -17,9 +17,9 @@ const DISPENSERS = [arena(10, 49), arena(18, 25), arena(22, 73), arena(45, 12), 
 const WAITING = { minX: old(1605, 0).x, maxX: old(1656, 0).x, minY: old(0, 5583).y, maxY: old(0, 5621).y, plane: 0, arrive: old(1652, 5600) };
 const LOBBY = {
   minX: 3146, maxX: 3199, minY: 9988, maxY: 10021, plane: 0, arrive: { x: 3170, y: 10011, z: 0 },
-  /** The way in: a passageway on each side of the rock between the dungeon's corridor and the cave. */
-  way: { x: 3163, y: 10022, z: 0, face: 2 }, out: { x: 3163, y: 10023, z: 0 },
-  back: { x: 3161, y: 10021, z: 0, face: 0 }, inside: { x: 3161, y: 10020, z: 0 },
+  /** The way in: a passageway on each side of the rock between the dungeon's corridor and the cave. They stand back to back, as their backs are open. */
+  way: { x: 3162, y: 10022, z: 0, face: 2 }, out: { x: 3163, y: 10023, z: 0 },
+  back: { x: 3162, y: 10021, z: 0, face: 0 }, inside: { x: 3162, y: 10020, z: 0 },
   /** The passageway to the waiting room, the scoreboard and a bank chest. */
   passage: { x: 3177, y: 10014, z: 0, face: 0 }, return: { x: 3177, y: 10013, z: 0 }, score: { x: 3163, y: 10016, z: 0, face: 0 }, bank: { x: 3172, y: 10013, z: 0, face: 0 },
 };

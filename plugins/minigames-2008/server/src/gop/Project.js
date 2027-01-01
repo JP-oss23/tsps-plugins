@@ -126,6 +126,8 @@ class Project {
     const { player } = member, { altar } = this;
     member.travelling = true;
     member.hold = null;
+    // The server sends bots away from a guild without a real player: the ones of this game go along with the first who leaves it.
+    if (this.altar === 0 && !player.isPlayerBot()) for (const bot of this.players) if (bot.player.isPlayerBot() && !bot.arrived && !bot.travelling) this.travel(bot);
     player.getMovementQueue().reset();
     animate(player, `animations/${ANIMATION.leave}`);
     graphic(player, `graphics/${GRAPHIC.leave}`);
