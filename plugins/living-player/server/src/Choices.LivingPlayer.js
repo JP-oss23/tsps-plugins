@@ -60,7 +60,7 @@ function adapters({ gathering = [], quests = {}, monsters = [] } = {}) {
 /**
  * Every quest, played from Quest Helper's steps (Helper): what the client's Quest Helper panel lists as
  * supported, eligible, not complete and for this world (`catalog`: read.getQuestHelper().catalog.quests; `keyFor(entryKey, catalog)`:
- * Helper.keyFor). Every quest the bridge supports is a choice, not only Questing's own (owner, 2026-12-20). Registered before the fixed
+ * Helper.keyFor). Every quest the guide supports is a choice, not only Questing's own (owner, 2026-12-20). Registered before the fixed
  * adapters, so Quest Helper plays the quests Questing also walks through; Questing's walkthrough is the fallback when Quest Helper has no
  * step (LivingPlayer.plugin.js) and when its list has not loaded.
  */

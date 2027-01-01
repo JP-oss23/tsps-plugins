@@ -257,6 +257,15 @@ export class QuestHelperSceneOverlay implements WidgetOverlay {
             if (s.highlightStyleGroundItems !== "NONE") push(tile(item.x, item.y), fill);
             icon(item.x + 0.5, geom.tileHeight(item.x + 0.5, item.y + 0.5, plane), item.y + 0.5);
         }
+        for (const zone of step.highlightZones ?? []) {
+            if (plane < zone.minPlane || plane > zone.maxPlane) continue;
+            const corners: Point[] = [];
+            for (const [x,y] of [[zone.minX,zone.minY],[zone.maxX+1,zone.minY],[zone.maxX+1,zone.maxY+1],[zone.minX,zone.maxY+1]]) {
+                const p = geom.worldToScreen(x,geom.tileHeight(x,y,plane),y);
+                if (p) corners.push([p[0],p[1]]);
+            }
+            if (corners.length === 4) push(corners,fill);
+        }
         for (const point of targetTiles(step, snapshot)) icon(point.x + 0.5, geom.tileHeight(point.x + 0.5, point.y + 0.5, plane), point.y + 0.5);
         return frame;
     }
@@ -307,7 +316,7 @@ export function itemSlots(manager: WidgetManager | undefined, group: number): It
 export function highlightedItems(step: HelperStep, snapshot: ReadonlyClientSnapshot | undefined, questBankTabOpen = false): { inventory: Set<number>; bank: Set<number> } {
     const inventory = new Set(step.inventoryHighlights ?? []);
     // renderInventory(teleports, distanceLimit): teleports show only 100+ tiles from the step's
-    // defined point (the bridge exports it first; marked tiles are not it), and not at all when
+    // defined point (the evaluator exports it first; marked tiles are not it), and not at all when
     // the step hides its requirements.
     const point = step.targets.find((t) => !t.marked && t.x !== undefined && t.y !== undefined);
     const player = snapshot?.localPlayer;

@@ -30,6 +30,8 @@ for(const enabled of [false,true]){
  if(!enabled){s.select('ready');assert.equal(s.getState().selected,'ready','manual selection remains available');}
 }
 const switched=new QuestHelperSession(()=>{},()=> 'world-switch');switched.update('same-character');
+switched.acceptCatalog({protocol:1,session:'world-switch',sourceCommit:'abc',quests,diagnostics:[]});
+assert.equal(switched.getState().selected,'','bundled guides are available before the world answers');
 switched.acceptCatalog({protocol:1,session:'world-switch',sourceCommit:'abc',quests:[{...tutorial,eligibility:ready},...quests],diagnostics:[]});
 assert.equal(switched.getState().selected,'learning_the_ropes');
 switched.update(null);switched.update('same-character');

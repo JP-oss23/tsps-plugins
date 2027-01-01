@@ -1,4 +1,4 @@
-/** Read-only bridge DTOs. Sparse varps omit zero; varbits must be explicitly supplied. */
+/** Read-only guide messages. Sparse varps omit zero; varbits must be explicitly supplied. */
 export type WorldTile = {
     x: number;
     y: number;
@@ -33,6 +33,7 @@ export type HelperWidget = {
     originalHeight?: number;
     animationId?: number;
     modelId?: number;
+    rotationY?: number;
     name?: string;
     spriteId?: number;
     type?: number;
@@ -138,7 +139,7 @@ export type HelperTarget = {
 export type RequirementCheck = "pass" | "fail" | "partial" | "boost" | "neutral";
 /**
  * The only origin a Quest Helper link may point at. Upstream builds these from item wiki terms, so
- * any other value is a bug or a tampered bridge: it renders as plain text rather than a live link.
+ * any other value is a bug or a tampered response: it renders as plain text rather than a live link.
  */
 export const WIKI_ORIGIN = "https://oldschool.runescape.wiki/";
 
@@ -213,6 +214,11 @@ export type HelperStep = {
     choiceRules?: ChoiceRule[];
     /** DetailedQuestStep.mapPoint: the started step's defined point, where its world map marker goes. */
     mapPoint?: WorldTile;
+    /** Authored paths include (0,0,0) breaks between disconnected runs. */
+    linePoints?: WorldTile[];
+    worldLinePoints?: WorldTile[];
+    hideMinimapLines?: boolean;
+    highlightZones?: {minX:number; maxX:number; minY:number; maxY:number; minPlane:number; maxPlane:number}[];
     /** QuestStep.renderBank: enclosing ConditionalSteps' item ids (always) and the started step's (only while the Quest Helper bank tab is closed). */
     bankHighlights?: { always: number[]; outsideQuestTab: number[] };
     /** The started steps' makeWidgetOverlayHint widgets, applied to the live widgets each frame. */
@@ -409,7 +415,10 @@ const overlay = (v: unknown): boolean => {
         return typeof v.dataUrl === "string" && v.dataUrl.length <= 350000 && /^data:image\/png;base64,[A-Za-z0-9+/]*={0,2}$/.test(v.dataUrl) && finite(v.x) && finite(v.y) && finite(v.width) && finite(v.height) && v.width > 0 && v.height > 0;
     return optional(v, "points", v => list(v, p => obj(p) && finite(p.x) && finite(p.y), 512));
 };
-const step = (v: unknown): boolean => obj(v) && str(v.id) && list(v.text, str) && list(v.targets, target) && list(v.requirements, requirement) && list(v.dialogueChoices, v => obj(v) && str(v.text) && optional(v, "index", int)) && list(v.widgets, v => obj(v) && int(v.id) && optional(v, "bounds", bounds) && optional(v, "label", str)) && list(v.overlays, overlay) && optional(v, "recommended", requirements) && optional(v, "teleports", requirements) && optional(v, "inventoryHighlights", x => list(x, int, 512)) && optional(v, "choiceRules", x => list(x, choiceRule, 64)) && optional(v, "geItems", x => list(x, int, 512)) && optional(v, "hideWorldArrow", x => typeof x === "boolean") && optional(v, "hideRequirements", x => typeof x === "boolean") && optional(v, "mapPoint", point) && optional(v, "bankHighlights", x => obj(x) && list(x.always, int, 4096) && list(x.outsideQuestTab, int, 4096)) && optional(v, "widgetHighlights", x => list(x, widgetHighlightRule, 256));
+const step = (v: unknown): boolean => obj(v) && str(v.id) && list(v.text, str) && list(v.targets, target) && list(v.requirements, requirement) && list(v.dialogueChoices, v => obj(v) && str(v.text) && optional(v, "index", int)) && list(v.widgets, v => obj(v) && int(v.id) && optional(v, "bounds", bounds) && optional(v, "label", str)) && list(v.overlays, overlay) && optional(v, "recommended", requirements) && optional(v, "teleports", requirements) && optional(v, "inventoryHighlights", x => list(x, int, 512)) && optional(v, "choiceRules", x => list(x, choiceRule, 64)) && optional(v, "geItems", x => list(x, int, 512)) && optional(v, "hideWorldArrow", x => typeof x === "boolean") && optional(v, "hideRequirements", x => typeof x === "boolean") && optional(v, "mapPoint", point) &&
+    optional(v, "linePoints", x => list(x, point)) && optional(v, "worldLinePoints", x => list(x, point)) &&
+    optional(v, "hideMinimapLines", x => typeof x === "boolean") &&
+    optional(v, "highlightZones", x => list(x, z => obj(z) && ["minX","maxX","minY","maxY","minPlane","maxPlane"].every(k => int(z[k])), 128)) && optional(v, "bankHighlights", x => obj(x) && list(x.always, int, 4096) && list(x.outsideQuestTab, int, 4096)) && optional(v, "widgetHighlights", x => list(x, widgetHighlightRule, 256));
 const point = (v: unknown): boolean => obj(v) && int(v.x) && int(v.y) && int(v.plane);
 const pluginMessage = (v: unknown): boolean =>
     obj(v) && v.namespace === "shortestpath" && (v.name === "path" || v.name === "clear") && obj(v.data) && optional(v.data, "start", point) && optional(v.data, "target", point);
