@@ -2,11 +2,14 @@ import { strict as assert } from "node:assert";
 import { TRADEMAIN } from "@runelite/api/gameval/InterfaceID";
 import { INSIDE_WILDERNESS } from "@runelite/api/gameval/VarbitID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { PlayerIndicatorsConfig } from "../game/plugins/playerindicators/PlayerIndicatorsConfig";
 import { PlayerIndicatorsPlugin, decorateTarget } from "../game/plugins/playerindicators/PlayerIndicatorsPlugin";
 import { MenuTargetType } from "../rs/MenuEntry";
-import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
+import { setMenuEventHooks } from "../ui/menu/menuEvents";
 
 const OWN = 0x00b8d4, FRIEND = 0x00c853, FRIENDS_CHAT = 0xaa00ff, TEAM = 0x136ef7, CLAN = 0x240fab, OTHERS = 0xff0000;
 
@@ -28,6 +31,7 @@ const varbits = new Map<number, number>();
 
 const playerEcs = {
     getIndexForServerId: (sid: number) => [...rows].find(([, r]) => r.sid === sid)?.[0],
+    getServerIdForIndex: (i: number) => rows.get(i)?.sid,
     getAllActiveIndices: () => rows.keys(),
     getName: (i: number) => rows.get(i)?.name,
     findIndexByName: (name: string) => [...rows].find(([, r]) => r.name.toLowerCase() === name.toLowerCase())?.[0],
@@ -67,7 +71,11 @@ async function main(): Promise<void> {
     const config = inject(ConfigManager);
     const set = (key: string, value: unknown) => config.setConfigValue(PlayerIndicatorsConfig, key as any, value);
     const plugin = new PlayerIndicatorsPlugin(client);
+    const bus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, bus) };
+    setMenuEventHooks(client.runeLite.menus);
     await plugin.start();
+    bus.register(plugin);
 
     // RuneLite's defaults: friends, friends chat, team and clan on; own player and others off.
     const colors = () => [...rows.keys()].map((i) => plugin.colorFor(i));
@@ -127,22 +135,25 @@ async function main(): Promise<void> {
     set("playerNamePosition", "ABOVE_HEAD");
 
     // Menu entries take the player's colour, with or without a selected item or spell.
-    const world = { surface: "world", menu: true } as const;
-    const menu: SimpleMenuEntry[] = [
-        { option: "Trade with", target: "<col=ffffff>Pal<col=00ff00>  (level-3)", targetType: MenuTargetType.PLAYER, playerServerId: 101 },
-        { option: "Use", target: "<col=ff9040>Coins</col><col=ffffff> -> <col=ffffff>Pal<col=00ff00>  (level-3)", targetType: MenuTargetType.PLAYER, playerServerId: 101 },
-        { option: "Cast", target: "<col=00ff00>Wind Strike</col><col=ffffff> -> <col=ffffff>Pal<col=00ff00>  (level-3)", targetType: MenuTargetType.PLAYER, playerServerId: 101 },
-        { option: "Trade with", target: "<col=ffffff>Nobody<col=00ff00>  (level-3)", targetType: MenuTargetType.PLAYER, playerServerId: 999 },
-        { option: "Walk here", target: "" },
-    ];
-    let out = plugin.transformMenuEntries(menu, world);
-    assert.equal(out[0].target, "<col=00c853>Pal<col=00ff00>  (level-3)");
-    assert.equal(out[1].target, "<col=ff9040>Coins</col><col=ffffff> -> <col=00c853>Pal<col=00ff00>  (level-3)");
-    assert.equal(out[2].target, "<col=00ff00>Wind Strike</col><col=ffffff> -> <col=00c853>Pal<col=00ff00>  (level-3)");
-    assert.equal(out[3], menu[3], "unknown players are left alone");
+    const row = (option: string, opcode: number, targetName: string, playerServerId: number) =>
+        ({ option, opcode, targetName, playerServerId, targetId: -1, targetType: MenuTargetType.PLAYER, targetLevel: 3 });
+    set("highlightOthers", "DISABLED");
+    const targets = () => worldEntriesToSimple([
+        { option: "Walk here", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+        row("Trade with", 46, "Nobody", 999),
+        row("Trade with", 46, "Stranger", 105),
+        row("Cast", 15, "Wind Strike -> Pal", 101),
+        row("Use", 14, "Coins -> Pal", 101),
+        row("Trade with", 46, "Pal", 101),
+    ]).map((e) => e.target ?? "");
+    const level = "<col=ffff00>  (level-3)";
+    const plain = [`<col=ffffff>Pal${level}`, `<col=ff9040>Coins</col><col=ffffff> -> <col=ffffff>Pal${level}`,
+        `<col=ff00>Wind Strike</col><col=ffffff> -> <col=ffffff>Pal${level}`, `<col=ffffff>Stranger${level}`, `<col=ffffff>Nobody${level}`, ""];
+    const colored = plain.map((target) => target.replace("<col=ffffff>Pal", "<col=00c853>Pal"));
+    assert.deepEqual(targets(), colored, "players without a colour, and unknown ones, are left alone");
     assert.equal(decorateTarget("Pal", 0xff0000), "<col=ff0000>Pal");
     set("colorPlayerMenu", false);
-    assert.equal(plugin.transformMenuEntries(menu, world), menu);
+    assert.deepEqual(targets(), plain);
     set("colorPlayerMenu", true);
 
     // The trade screen's title.
@@ -157,10 +168,11 @@ async function main(): Promise<void> {
     client.gameState = 10;
     assert.deepEqual(plugin.overlays.map((o) => o.signature()), ["", ""]);
     client.gameState = 30;
+    bus.unregister(plugin);
     await plugin.stop();
     assert.deepEqual(plugin.widgetOverlays(), []);
     assert.deepEqual(plugin.overlays.map((o) => o.signature()), ["", ""]);
-    assert.equal(plugin.transformMenuEntries(menu, world), menu);
+    assert.deepEqual(targets(), plain);
     assert.equal(title("Trading With: Pal"), undefined);
 }
 

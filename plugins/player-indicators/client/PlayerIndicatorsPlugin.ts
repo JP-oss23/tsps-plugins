@@ -4,10 +4,8 @@ import { INSIDE_WILDERNESS, PVP_AREA_CLIENT } from "@runelite/api/gameval/Varbit
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import { MenuTargetType } from "../../../rs/MenuEntry";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import type { OsrsClient } from "../../OsrsClient";
 import type { WidgetDisplayText, WidgetOverlay, WidgetTextEvent } from "../ClientPluginManager";
 import { prependColorTag, stripTags } from "../npcindicators/npcMatching";
@@ -42,15 +40,18 @@ export class PlayerIndicatorsPlugin extends Plugin {
     };
 
     static config = PlayerIndicatorsConfig;
+    static subscribe = { onPostMenuSort: {} };
 
     readonly config = inject(ConfigManager).getConfig(PlayerIndicatorsConfig);
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
     /** The scene overlay, then the minimap overlay. */
     readonly overlays: readonly WidgetOverlay[];
 
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.overlays = [new PlayerIndicatorsOverlay(this, false), new PlayerIndicatorsOverlay(this, true)];
     }
 
@@ -139,19 +140,16 @@ export class PlayerIndicatorsPlugin extends Plugin {
         return index === undefined ? undefined : this.colorFor(index, social);
     }
 
-    /** RuneLite's onClientTick menu pass: player entries take the player's colour. */
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "world" || this.config.colorPlayerMenu() !== true) return entries;
-        let out: SimpleMenuEntry[] | undefined;
+    /** Player entries take the player's colour. RuneLite does this each client tick, to the menu as sorted. */
+    onPostMenuSort(): void {
+        if (this.config.colorPlayerMenu() !== true) return;
         let social: Social | undefined;
-        entries.forEach((entry, i) => {
-            if (entry.targetType !== MenuTargetType.PLAYER || typeof entry.playerServerId !== "number") return;
-            const color = this.colorForServerId(entry.playerServerId, (social ??= this.social()));
-            if (color === undefined) return;
-            out ??= entries.slice();
-            out[i] = { ...entry, target: decorateTarget(String(entry.target ?? ""), color) };
-        });
-        return out ?? entries;
+        for (const entry of this.runeLite.getMenu().getMenuEntries()) {
+            const player = entry.getPlayer();
+            if (!player) continue;
+            const color = this.colorForServerId(player.getId(), (social ??= this.social()));
+            if (color !== undefined) entry.setTarget(decorateTarget(entry.getTarget(), color));
+        }
     }
 
     /** RuneLite recolours the name in the trade screen's title for a highlighted player. */

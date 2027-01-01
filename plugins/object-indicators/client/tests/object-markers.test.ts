@@ -1,8 +1,10 @@
 import { strict as assert } from "node:assert";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { packTemplateChunk } from "../common/instance/InstanceTypes";
 import { ClientState } from "../game/ClientState";
+import { ModelHighlightManager } from "../game/highlights/ModelHighlightManager";
 import { ObjectIndicatorsConfig } from "../game/plugins/objectindicators/ObjectIndicatorsConfig";
 import { MARK, ObjectIndicatorsPlugin, UNMARK } from "../game/plugins/objectindicators/ObjectIndicatorsPlugin";
 import {
@@ -22,7 +24,10 @@ import { locModelParts } from "../render/render/interact/highlight2";
 import { getInteractHighlightDrawTargets } from "../render/render/interact/highlight";
 import { MenuTargetType } from "../rs/MenuEntry";
 import { LocModelType } from "../rs/config/loctype/LocModelType";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, setMenuEventHooks } from "../ui/menu/menuEvents";
 
 // --- Points JSON (RuneLite's ObjectPoint), "null" names dropped -----------------------------------
 const lumbridge = regionIdOf(3208, 3220);
@@ -80,12 +85,14 @@ assert.deepEqual(locModelParts(LocModelType.NORMAL, 2, () => undefined), [{ mode
     const host: any = {
         interactHighlightDrawTargets: [],
         osrsClient: {
+            modelHighlightManager: new ModelHighlightManager(),
             clientPlugins: {
                 locOutlines: () => [{ loc: { id: 1, tileX: 2, tileY: 3, plane: 0, shape: 10, rotation: 0 }, color: 0xffff00, alpha: 1, width: 2 }],
                 npcOutlines: () => [],
                 interactHighlightConfig: () => undefined,
             },
         },
+        getPreferredMapForWorldTile: () => undefined,
         buildLocModelHighlightTriangles: (t: any) => (t.locModelType === 10 ? [[0, 0, 0], [1, 0, 0], [0, 1, 0]] : undefined),
     };
     const targets = getInteractHighlightDrawTargets(host);
@@ -130,56 +137,67 @@ async function main(): Promise<void> {
     ClientState.baseY = 3200 - 48;
     ClientState.inInstance = false;
     const plugin = new ObjectIndicatorsPlugin(client);
+    // The client's own menu events, and its click on a row.
+    const bus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, bus) };
+    setMenuEventHooks(client.runeLite.menus);
+    const click = (row: SimpleMenuEntry) => clickMenuEntry(row, () => row.onClick?.());
     await plugin.start();
-    const examine = (loc: SceneLoc, name: string): SimpleMenuEntry[] => [
-        { option: "Bank", target: `<col=00ffff>${name}`, targetType: MenuTargetType.LOC, targetId: loc.id, mapX: loc.tileX - ClientState.baseX, mapY: loc.tileY - ClientState.baseY },
-        { option: "Examine", target: `<col=00ffff>${name}`, targetType: MenuTargetType.LOC, targetId: loc.id, mapX: loc.tileX - ClientState.baseX, mapY: loc.tileY - ClientState.baseY },
-        { option: "Cancel", target: "" },
-    ];
-    const world = { surface: "world", menu: true } as const;
+    bus.register(plugin);
+    const examine = (loc: SceneLoc, targetName: string): SimpleMenuEntry[] => {
+        const at = { targetId: loc.id, targetType: MenuTargetType.LOC, targetName, mapX: loc.tileX - ClientState.baseX, mapY: loc.tileY - ClientState.baseY };
+        return worldEntriesToSimple([
+            { option: "Cancel", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+            { ...at, option: "Examine", opcode: 1002 },
+            { option: "Walk here", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+            { ...at, option: "Bank", opcode: 3 },
+        ]);
+    };
+    const sub = (menu: SimpleMenuEntry[], option: string) => menu.find((e) => e.option === option)!.subEntries!;
+    const press = (menu: SimpleMenuEntry[], option: string) => click(menu.find((e) => e.option === option)!);
 
     ClientState.setKeybindState(81, false);
-    assert.equal(plugin.transformMenuEntries(examine(booth, "Bank booth"), world).length, 3, "Shift only");
+    assert.equal(examine(booth, "Bank booth").length, 4, "Shift only");
     ClientState.setKeybindState(81, true);
-    let menu = plugin.transformMenuEntries(examine(booth, "Bank booth"), world);
-    assert.deepEqual(menu.map((e) => e.option), ["Bank", MARK, "Examine", "Cancel"]);
-    menu[1].onClick!();
+    let menu = examine(booth, "Bank booth");
+    assert.deepEqual(menu.map((e) => e.option), ["Bank", "Walk here", MARK, "Examine", "Cancel"]);
+    press(menu, MARK);
     const saved = JSON.parse(config.getConfiguration("objectindicators", `region_${lumbridge}`)!);
     assert.deepEqual([saved[0].id, saved[0].name, saved[0].regionX, saved[0].regionY, saved[0].z], [BOOTH, "Bank booth", 3208 & 63, 3220 & 63, 2]);
     assert.equal(plugin.objects.length, 1);
 
-    menu = plugin.transformMenuEntries(examine(booth, "Bank booth"), world);
-    assert.deepEqual(menu.map((e) => e.option), ["Bank", UNMARK, "Mark border color", "Mark fill color", "Mark style", "Examine", "Cancel"]);
-    assert.deepEqual(menu[3].subEntries!.map((e) => e.option).slice(-2), ["Pick color", "Reset"]);
-    assert.deepEqual(menu[4].subEntries!.map((e) => e.option), ["Hull", "Outline", "Clickbox", "Tile", "Reset"]);
+    menu = examine(booth, "Bank booth");
+    assert.deepEqual(menu.map((e) => e.option), ["Bank", "Walk here", UNMARK, "Mark border color", "Mark fill color", "Mark style", "Examine", "Cancel"]);
+    assert.deepEqual(sub(menu, "Mark fill color").map((e) => e.option).slice(-2), ["Pick color", "Reset"]);
+    assert.deepEqual(sub(menu, "Mark style").map((e) => e.option), ["Hull", "Outline", "Clickbox", "Tile", "Reset"]);
 
     // Colour suggestions come from loaded regions, including saved marks not currently visible.
     const farRegion = regionIdOf(6400, 6400);
     const neighborRegion = regionIdOf(ClientState.baseX, ClientState.baseY);
     plugin.points.set(farRegion, [{ ...point, regionId: farRegion, borderColor: 0xff123456, fillColor: 0x15123456 }]);
     plugin.points.set(neighborRegion, [{ ...point, regionId: neighborRegion, borderColor: 0xff112233, fillColor: 0x15112233 }]);
-    const colorOptions = (index: number) => plugin.transformMenuEntries(examine(booth, "Bank booth"), world)[index].subEntries!.map((e) => e.option);
-    assert.ok(!colorOptions(2).includes("<col=123456>Set color"), "distant saved border colours are excluded");
-    assert.ok(!colorOptions(3).includes("<col=123456>Set color"), "distant saved fill colours are excluded");
-    assert.ok(colorOptions(2).includes("<col=112233>Set color"), "all points in a loaded region can supply colours");
-    assert.ok(colorOptions(3).includes("<col=112233>Set color"));
+    const colorOptions = (option: string) => sub(examine(booth, "Bank booth"), option).map((e) => e.option);
+    assert.ok(!colorOptions("Mark border color").includes("<col=123456>Set color"), "distant saved border colours are excluded");
+    assert.ok(!colorOptions("Mark fill color").includes("<col=123456>Set color"), "distant saved fill colours are excluded");
+    assert.ok(colorOptions("Mark border color").includes("<col=112233>Set color"), "all points in a loaded region can supply colours");
+    assert.ok(colorOptions("Mark fill color").includes("<col=112233>Set color"));
 
     // Inside an instance, the copied template regions supply the colours, not its local coordinates.
     ClientState.inInstance = true;
     ClientState.instanceTemplateChunks = [0, 1, 2, 3].map(() => Array.from({ length: 13 }, () => new Array(13).fill(-1)));
     ClientState.instanceTemplateChunks[0][0][0] = packTemplateChunk(0, 800, 800, 0);
-    assert.ok(colorOptions(2).includes("<col=123456>Set color"), "a loaded template region is included");
-    assert.ok(!colorOptions(2).includes("<col=112233>Set color"), "ordinary scene regions are excluded inside instances");
+    assert.ok(colorOptions("Mark border color").includes("<col=123456>Set color"), "a loaded template region is included");
+    assert.ok(!colorOptions("Mark border color").includes("<col=112233>Set color"), "ordinary scene regions are excluded inside instances");
     ClientState.inInstance = false;
     ClientState.instanceTemplateChunks = null;
     plugin.points.delete(farRegion);
     plugin.points.delete(neighborRegion);
 
-    menu[2].subEntries![0].onClick!();
+    click(sub(menu, "Mark border color")[0]);
     assert.equal(plugin.objects[0].point.borderColor, 0xffffff00, "the colour in use is offered first");
-    menu[2].subEntries![1].onClick!();
+    click(sub(menu, "Mark border color")[1]);
     assert.equal(plugin.objects[0].point.borderColor, 0xffff0000);
-    menu[4].subEntries![2].onClick!();
+    click(sub(menu, "Mark style")[2]);
     assert.equal(plugin.objects[0].point.clickbox, true);
 
     // Overlay: the point's own style (clickbox) replaces the global hull; tile on top when toggled.
@@ -190,8 +208,8 @@ async function main(): Promise<void> {
         return count;
     };
     assert.equal(drawnShapeCount(), 1, "clickbox only");
-    menu = plugin.transformMenuEntries(examine(booth, "Bank booth"), world);
-    menu[4].subEntries![4].onClick!();
+    menu = examine(booth, "Bank booth");
+    click(sub(menu, "Mark style")[4]);
     config.setConfigValue(ObjectIndicatorsConfig, "highlightTile", true);
     assert.equal(drawnShapeCount(), 2, "global: hull and tile");
     const originalStringify = JSON.stringify;
@@ -218,8 +236,7 @@ async function main(): Promise<void> {
         addEventListener: (name: string, handler: () => void) => pickerEvents.set(name, handler) };
     try {
         (globalThis as any).document = { querySelectorAll: () => [], createElement: () => picker, body: { appendChild() {} } };
-        const borderMenu = plugin.transformMenuEntries(examine(booth, "Bank booth"), world)[2];
-        borderMenu.subEntries!.find((entry) => entry.option === "Pick color")!.onClick!();
+        press(sub(examine(booth, "Bank booth"), "Mark border color"), "Pick color");
         picker.value = "#abcdef";
         pickerEvents.get("change")!();
         assert.equal(plugin.objects[0].point.borderColor, 0x00abcdef, "the colour picker preserves zero alpha too");
@@ -234,7 +251,7 @@ async function main(): Promise<void> {
     config.setConfigValue(ObjectIndicatorsConfig, "highlightTile", false);
 
     // A door: the mark follows its id; opened (another id), it's gone until it closes again.
-    plugin.transformMenuEntries(examine(door, "Door"), world)[1].onClick!();
+    press(examine(door, "Door"), MARK);
     assert.equal(plugin.objects.length, 2);
     put({ ...door, id: OPEN_DOOR });
     plugin.onGameTick();
@@ -244,7 +261,7 @@ async function main(): Promise<void> {
     assert.equal(plugin.objects.length, 2);
 
     // A multiloc draws only while its form keeps the marked name.
-    plugin.transformMenuEntries(examine(gate, "Gate"), world)[1].onClick!();
+    press(examine(gate, "Gate"), MARK);
     const gateMark = () => plugin.objects.find((o) => o.loc.id === GATE)!;
     assert.ok(plugin.shouldDraw(gateMark()));
     gateForm = GATE_OPEN;
@@ -252,16 +269,18 @@ async function main(): Promise<void> {
     gateForm = GATE;
 
     // Unmark removes it and the saved point; another plane isn't drawn.
-    menu = plugin.transformMenuEntries(examine(booth, "Bank booth"), world);
-    menu[1].onClick!();
+    menu = examine(booth, "Bank booth");
+    press(menu, UNMARK);
     assert.ok(!plugin.objects.some((o) => o.loc.id === BOOTH));
     client.playerEcs.getLevel = () => 0;
     assert.equal(plugin.widgetOverlay.signature(), "");
     client.playerEcs.getLevel = () => 2;
-    ClientState.setKeybindState(81, false);
 
     // Saved marks come back after a restart.
+    bus.unregister(plugin);
     await plugin.stop();
+    assert.equal(examine(booth, "Bank booth").length, 4, "nothing once stopped");
+    ClientState.setKeybindState(81, false);
     await plugin.start();
     assert.equal(plugin.objects.length, 2, "door and gate");
     client.gameState = 10;
