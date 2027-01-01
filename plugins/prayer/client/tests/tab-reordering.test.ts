@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 
+import { ScriptCallbackEvent, ScriptPostFired } from "@runelite/api/events";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientScriptLoader } from "../game/cs2/ClientScriptLoader";
 import { PrayerPlugin } from "../game/plugins/prayer/PrayerPlugin";
@@ -156,15 +159,19 @@ const widget = (uid: number): FakeWidget => {
     return w;
 };
 
+const bus = new EventBus();
+
 /** Runs a sort callback as the patched script would: [enum, count] and the array. */
-function sortCallback(plugin: SpellbookPlugin | PrayerPlugin, eventName: string, enumId: number, shown: number[]): number[] {
+function sortCallback(eventName: string, enumId: number, shown: number[]): number[] {
     const array = createTypedArrayFromCode(105, shown.length, shown.length);
     shown.forEach((index, i) => array.setAt(i, index));
     const fakeVm: any = {
+        ...client.cs2Vm,
         intStack: Int32Array.from([enumId, shown.length]), intStackSize: 2,
         stringStack: [array], stringStackSize: 1,
     };
-    plugin.onScriptCallback({ eventName, vm: fakeVm });
+    client.cs2Vm = fakeVm;
+    bus.post(new ScriptCallbackEvent(null as any, eventName));
     return Array.from({ length: fakeVm.intStack[1] }, (_, i) => array.getInt(i));
 }
 
@@ -182,17 +189,21 @@ async function main(): Promise<void> {
     const config = inject(ConfigManager);
     const spellbook = new SpellbookPlugin(client);
     await spellbook.start();
+    assert.deepEqual(invoked, [], "no redraw yet: the plugin doesn't hear the sort callback while it starts");
+    bus.register(spellbook);
+    inject(ClientThread).runInvokes();
+    assert.deepEqual(invoked, [[218 << 16, "onInvTransmit"]], "the spellbook redraws in the player's order");
     spellbook.onPostClientTick();
     assert.equal(magicStone.actions?.[9], "Enable spell reordering", "the Magic tab's stone op");
 
-    assert.deepEqual(sortCallback(spellbook, SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [1, 2, 3, 0], "nothing saved: the cache's order");
-    assert.deepEqual(sortCallback(spellbook, PRAYER_SORT_EVENT, SPELLBOOK, [3, 2]), [3, 2], "other lists untouched");
+    assert.deepEqual(sortCallback(SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [1, 2, 3, 0], "nothing saved: the cache's order");
+    assert.deepEqual(sortCallback(PRAYER_SORT_EVENT, SPELLBOOK, [3, 2]), [3, 2], "other lists untouched");
 
     // Enable reordering from the stone: spells become draggable and get Hide.
     assert.equal(spellbook.handleWidgetAction({ widget: magicStone, opIndex: 10 }), true);
     assert.deepEqual(messages, ["Spell book reordering is now enabled."]);
     assert.deepEqual(invoked.at(-1), [218 << 16, "onInvTransmit"], "the spellbook redraws");
-    sortCallback(spellbook, SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]);
+    sortCallback(SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]);
     assert.equal(widgets.get(spellUid(2))!.actions?.[5], "Hide");
     assert.ok(flags.get(spellUid(2))! & FLAG_DRAG_ON, "a drop target");
 
@@ -203,11 +214,11 @@ async function main(): Promise<void> {
     assert.equal(config.getConfiguration("spellbook", `spell_hidden_book_${SPELLBOOK}_101`), "true");
     assert.equal(widgets.get(spellUid(1))!.transparency, 100, "faded while reordering");
     assert.equal(widgets.get(spellUid(1))!.actions?.[5], "Unhide");
-    assert.deepEqual(sortCallback(spellbook, SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [0, 1, 2, 3], "hidden spells still shown");
+    assert.deepEqual(sortCallback(SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [0, 1, 2, 3], "hidden spells still shown");
 
     // Lock again: the hidden spell is left out and hidden, nothing is draggable.
     spellbook.handleWidgetAction({ widget: magicStone, opIndex: 10 });
-    assert.deepEqual(sortCallback(spellbook, SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [0, 2, 3]);
+    assert.deepEqual(sortCallback(SPELLBOOK_SORT_EVENT, SPELLBOOK, [1, 2, 3, 0]), [0, 2, 3]);
     assert.equal(widgets.get(spellUid(1))!.hidden, true);
     assert.equal(widgets.get(spellUid(2))!.actions?.[5], null);
     assert.equal(flags.get(spellUid(2))! & FLAG_DRAG_ON, 0);
@@ -215,6 +226,7 @@ async function main(): Promise<void> {
 
     spellbook.resetConfiguration();
     assert.deepEqual(config.getConfigurationKeys("spellbook.spell_"), [], "reset forgets order and hidden spells");
+    bus.unregister(spellbook);
     await spellbook.stop();
     assert.equal(magicStone.actions?.[9], null, "the stone op goes with the plugin");
 
@@ -230,20 +242,28 @@ async function main(): Promise<void> {
     widget(541 << 16);
     const prayer = new PrayerPlugin(client);
     await prayer.start();
-    sortCallback(prayer, PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]);
+    await prayer.stop();
+    invoked.length = 0;
+    inject(ClientThread).runInvokes();
+    assert.deepEqual(invoked, [], "stopped again before the redraw");
+    await prayer.start();
+    bus.register(prayer);
+    sortCallback(PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]);
     prayer.handleWidgetAction({ widget: prayerStone, opIndex: 10 });
     assert.deepEqual(invoked.at(-1), [541 << 16, "onVarTransmit"]);
-    prayer.onScriptFinished(547);
+    bus.post(new ScriptPostFired(546));
+    assert.notEqual(widgets.get(prayerUid(0))!.actions?.[3], "Hide");
+    bus.post(new ScriptPostFired(547));
     assert.equal(widgets.get(prayerUid(0))!.actions?.[3], "Hide", "op 4");
     prayer.onWidgetDragComplete({ source: widgets.get(prayerUid(0)), target: widgets.get(prayerUid(2)) });
     assert.equal(config.getConfiguration("prayer", "prayer_order_book_0"), "2,1,0");
     prayer.handleWidgetAction({ widget: widgets.get(prayerUid(1)), opIndex: 4 });
     assert.equal(config.getConfiguration("prayer", "prayer_hidden_book_0_1"), "true");
     prayer.handleWidgetAction({ widget: prayerStone, opIndex: 10 });
-    assert.deepEqual(sortCallback(prayer, PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 0]);
-    assert.deepEqual(sortCallback(prayer, QUICK_PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 1, 0]);
+    assert.deepEqual(sortCallback(PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 0]);
+    assert.deepEqual(sortCallback(QUICK_PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [2, 1, 0]);
     varbits.set(14826, 1);
-    assert.deepEqual(sortCallback(prayer, PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [0, 1, 2], "each prayer book has its own order");
+    assert.deepEqual(sortCallback(PRAYER_SORT_EVENT, PRAYERS, [0, 1, 2]), [0, 1, 2], "each prayer book has its own order");
     await prayer.stop();
 }
 

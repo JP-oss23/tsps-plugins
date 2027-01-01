@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { ChatMessage, GameStateChanged } from "@runelite/api/events";
+import { ChatMessage, GameStateChanged, ScriptCallbackEvent } from "@runelite/api/events";
 import { GameState } from "@runelite/api/GameState";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { EventBus } from "@runelite/client/eventbus/EventBus";
@@ -28,12 +28,22 @@ const friends = new Set(["Buddy"]);
 const fcMembers = new Set(["Fc guy"]);
 const clanMembers = new Set(["Clanmate"]);
 const history = new ChatHistoryStore();
+let stacks: any;
 const plugin = new ChatFilterPlugin({
+    getIntStack: () => stacks.intStack,
+    getIntStackSize: () => stacks.intStackSize,
+    getObjectStack: () => stacks.stringStack,
+    getObjectStackSize: () => stacks.stringStackSize,
     getLocalPlayerName: () => "Me",
     isFriended: (name) => friends.has(name),
     isFriendsChatMember: (name) => fcMembers.has(name),
     isClanChatMember: (name) => clanMembers.has(name),
 }, history);
+const bus = new EventBus();
+const callback = (name: string, vm: any) => {
+    stacks = vm;
+    bus.post(new ScriptCallbackEvent(null as any, name));
+};
 let refreshes = 0;
 plugin.refreshChat = () => refreshes++;
 const config = inject(ConfigManager);
@@ -46,15 +56,19 @@ const set = (key: string, value: unknown) => {
 function check(type: number, text: string, from = ""): string | null {
     const id = history.addMessage(type, text, from);
     const vm: any = { intStack: [1, type, id], intStackSize: 3, stringStack: [text], stringStackSize: 1 };
-    plugin.onScriptCallback({ eventName: "chatFilterCheck", vm });
+    callback("chatFilterCheck", vm);
     return vm.intStack[0] === 0 ? null : vm.stringStack[0];
 }
 
 const PUBLIC = 2, PRIVATE = 3, GAME = 0, CLAN = 41, TRADE = 101;
 void plugin.start();
+bus.register(plugin);
 assert.equal(refreshes, 1, "startUp rebuilds the chatbox");
 set("filteredWords", "goblin, rat");
 assert.equal(check(PUBLIC, "A Goblin and a rat!", "Stranger"), "A ****** and a ***!", "words, any case");
+const building: any = { intStack: [1, PUBLIC, history.addMessage(PUBLIC, "goblin", "Stranger")], intStackSize: 3, stringStack: ["goblin"], stringStackSize: 1 };
+callback("chatMessageBuilding", building);
+assert.equal(building.stringStack[0], "goblin", "another callback is left alone");
 assert.equal(check(PUBLIC, "nothing here", "Stranger"), "nothing here", "untouched lines keep their text");
 assert.equal(check(PUBLIC, "goblin", "Me"), "goblin", "your own lines aren't filtered");
 assert.equal(check(PUBLIC, "goblin", "<img=1>Buddy"), "goblin", "friends aren't, unless asked");
@@ -103,29 +117,25 @@ const dup = (n: number) => Array.from({ length: n }, () => {
 const ids = dup(3);
 const build = (id: number) => {
     const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: ["Nothing interesting happens."], stringStackSize: 1 };
-    plugin.onScriptCallback({ eventName: "chatFilterCheck", vm });
+    callback("chatFilterCheck", vm);
     return vm.intStack[0] === 0 ? null : vm.stringStack[0];
 };
 assert.deepEqual(ids.map(build), [null, null, "Nothing interesting happens. (3)"]);
 // An API event must not overwrite the real history entry's duplicate identity.
-const bus = new EventBus();
-bus.register(plugin);
-try {
+{
     const id = history.addMessage(GAME, "undefined");
     bus.post(new ChatMessage(GAME, "", "undefined", null));
     const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: ["undefined"], stringStackSize: 1 };
-    plugin.onScriptCallback({ eventName: "chatFilterCheck", vm });
+    callback("chatFilterCheck", vm);
     assert.equal(vm.intStack[0], 1, "a real line remains visible after both chat producers run");
     assert.equal(vm.stringStack[0], "undefined");
-} finally {
-    bus.unregister(plugin);
 }
 set("collapsePlayerChat", true);
 set("maxRepeatedPublicChats", 2);
 const spamIds = [1, 2, 3].map(() => history.addMessage(PUBLIC, "buy gf", "Stranger"));
 const buildPublic = (id: number) => {
     const vm: any = { intStack: [1, PUBLIC, id], intStackSize: 3, stringStack: ["buy gf"], stringStackSize: 1 };
-    plugin.onScriptCallback({ eventName: "chatFilterCheck", vm });
+    callback("chatFilterCheck", vm);
     return vm.intStack[0] === 0 ? null : vm.stringStack[0];
 };
 assert.deepEqual(spamIds.map(buildPublic), [null, null, null], "repeated more than the repeat filter: blocked");

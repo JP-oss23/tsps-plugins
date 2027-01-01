@@ -1,14 +1,17 @@
+import type { Client } from "@runelite/api/Client";
+import type { ScriptCallbackEvent } from "@runelite/api/events";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { isCs2ArrayObject } from "../../../rs/cs2/Cs2ArrayObject";
 import { FLAG_DRAG_ON, DRAG_DEPTH_SHIFT, getTransmitActionBit } from "../../../widgets/WidgetFlags";
 import { markWidgetInteractionDirty } from "../../../widgets/WidgetInteraction";
 import type { WidgetEventType, WidgetNode } from "../../../widgets/WidgetNode";
 import type { WidgetActionEvent } from "../../widgets/widgetActionPayload";
 import type { OsrsClient } from "../../OsrsClient";
-import type { ClientPlugin, ScriptCallbackEvent, WidgetDragEvent, WidgetOverlay } from "../ClientPluginManager";
+import type { ClientPlugin, WidgetDragEvent, WidgetOverlay } from "../ClientPluginManager";
 import type { BookEntry } from "./tabReorder";
 
 /** RuneLite's WidgetConfig.DRAG: drag within the parent (drag depth 1). */
@@ -20,6 +23,8 @@ const TINT: [number, number, number, number] = [1, 0, 0, (255 - 220) / 255];
 
 export type BookWidget = BookEntry & { uid: number };
 
+type Stacks = Pick<Client, "getIntStack" | "getIntStackSize" | "getObjectStack" | "getObjectStackSize">;
+
 /** The list a sort callback hands over (rs/cs2/sortCallbacks.ts). */
 export type SortedList = { enumId: number; shown: number[] };
 
@@ -29,8 +34,12 @@ export type SortedList = { enumId: number; shown: number[] };
  * cache's list sort followed by the player's order.
  */
 export abstract class BookReorderPlugin extends Plugin implements ClientPlugin {
+    static subscribe: Record<string, object> = { onScriptCallbackEvent: {} };
+
     protected readonly configManager = inject(ConfigManager);
+    private readonly clientThread = inject(ClientThread);
     protected readonly client: OsrsClient;
+    private readonly runeLite: ClientImpl;
     protected reordering = false;
     private readonly books = new Map<number, BookWidget[]>();
 
@@ -63,11 +72,15 @@ export abstract class BookReorderPlugin extends Plugin implements ClientPlugin {
     constructor(client?: OsrsClient) {
         super();
         this.client = client ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.client);
     }
 
     protected override async startUp(): Promise<void> {
         this.reordering = false;
-        this.redraw();
+        // The plugin hears the sort callback only once it has started, so not during this call.
+        this.clientThread.invokeLater(() => {
+            if (this.isStarted()) this.redraw();
+        });
     }
 
     protected override async shutDown(): Promise<void> {
@@ -106,13 +119,11 @@ export abstract class BookReorderPlugin extends Plugin implements ClientPlugin {
         return true;
     }
 
-    onScriptCallback(event: ScriptCallbackEvent): void {
-        if (!this.isStarted()) return;
-        const { vm } = event;
-        const list = readSortedList(vm);
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        const list = readSortedList(this.runeLite);
         if (!list) return;
-        const next = this.sortList(event.eventName, list);
-        if (next) writeSortedList(vm, next);
+        const next = this.sortList(event.getEventName(), list);
+        if (next) writeSortedList(this.runeLite, next);
     }
 
     /** The list to draw instead, or undefined to leave it. */
@@ -231,19 +242,22 @@ export abstract class BookReorderPlugin extends Plugin implements ClientPlugin {
 }
 
 /** The enum, length and array a sort callback pushed. */
-export function readSortedList(vm: Cs2Vm): SortedList | undefined {
-    if (vm.intStackSize < 2 || vm.stringStackSize < 1) return undefined;
-    const array = vm.stringStack[vm.stringStackSize - 1];
+export function readSortedList(client: Stacks): SortedList | undefined {
+    const size = client.getIntStackSize();
+    if (size < 2 || client.getObjectStackSize() < 1) return undefined;
+    const array = client.getObjectStack()[client.getObjectStackSize() - 1];
     if (!isCs2ArrayObject(array)) return undefined;
-    const count = Math.min(vm.intStack[vm.intStackSize - 1], array.length);
+    const ints = client.getIntStack();
+    const count = Math.min(ints[size - 1], array.length);
     const shown: number[] = [];
     for (let i = 0; i < count; i++) shown.push(array.getInt(i));
-    return { enumId: vm.intStack[vm.intStackSize - 2], shown };
+    return { enumId: ints[size - 2], shown };
 }
 
 /** Puts the list to draw back in the array and its length on the stack. */
-export function writeSortedList(vm: Cs2Vm, list: readonly number[]): void {
-    const array = vm.stringStack[vm.stringStackSize - 1];
+export function writeSortedList(client: Stacks, list: readonly number[]): void {
+    const array = client.getObjectStack()[client.getObjectStackSize() - 1];
+    if (!isCs2ArrayObject(array)) return;
     list.forEach((index, i) => array.setAt(i, index));
-    vm.intStack[vm.intStackSize - 1] = list.length;
+    client.getIntStack()[client.getIntStackSize() - 1] = list.length;
 }

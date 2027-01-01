@@ -87,12 +87,12 @@
             "id": "camera",
             "name": "Camera",
             "author": "TSPS",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "description": "Expand zoom and pitch limits, adjust camera speed and smooth camera movement",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.1.0"
+                "version": "1.2.0"
             }
         },
         {
@@ -108,12 +108,12 @@
             "id": "chat-filter",
             "name": "Chat Filter",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Censor user configurable words or patterns from chat",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -449,12 +449,12 @@
             "id": "isometric-camera",
             "name": "Isometric Camera",
             "author": "grassygrassy",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "View the game from a fixed diagonal angle and rotate in quarter turns.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -662,12 +662,12 @@
             "id": "osrs-translate",
             "name": "OSRS Translate PT-BR",
             "author": "Walter Rezende",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Translates dialogue, chat, menus and interfaces to Brazilian Portuguese or Spanish, using dictionaries downloaded from the author's GitHub repository",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -710,12 +710,12 @@
             "id": "prayer",
             "name": "Prayer",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Reorder and hide prayers",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -852,12 +852,12 @@
             "id": "spellbook",
             "name": "Spellbook",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Reorder and hide spells",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -970,12 +970,12 @@
             "id": "timestamp",
             "name": "Chat Timestamps",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Add timestamps to chat messages",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {

@@ -1,3 +1,5 @@
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { ScriptCallbackEvent } from "@runelite/api/events";
 import assert from "node:assert/strict";
 
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -51,14 +53,20 @@ async function main(): Promise<void> {
     const idlePad = { buttons: Array.from({ length: 17 }, () => ({ pressed: true, value: 1 })), axes: [0, 0, 1, 0] };
     assert.equal(plugin.handleGamepad({ gamepad: idlePad as any, camera, input: {} as any, deltaTime: 16 }), false);
     assert.equal(plugin.roofCameraTile({ x: 1, y: 2 }, { x: 3, y: 4 }), undefined, "roof hiding uses the game's own tile");
+    const bus = new EventBus();
+    const callback = (name: string, vm: any) => {
+        (client as any).cs2Vm = vm;
+        bus.post(new ScriptCallbackEvent(null as any, name));
+    };
     const offWheel = { intStack: [0, 0], intStackSize: 2 } as any;
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: offWheel });
+    callback(SCROLL_WHEEL_ZOOM_EVENT, offWheel);
     assert.equal(offWheel.intStack[1], 0, "the wheel isn't touched");
     assert.equal(camera.projectionType, ProjectionType.PERSPECTIVE);
     assert.equal(camera.getViewPitchOverride(), undefined);
     assert.deepEqual(camera.getViewportFovScale(), untouchedFov);
 
     await plugin.start();
+    bus.register(plugin);
 
     // --- Driving: orthographic, the fixed angle, no free rotation ------------------------------
     assert.equal(follow(), true);
@@ -242,8 +250,9 @@ async function main(): Promise<void> {
     assert.equal(plugin.handleCameraMouse(), true, "no free-camera mouse look");
     assert.equal(plugin.handleCameraKeys({ camera, input: { isKeyDownEvent: () => true } as any, deltaTime: 16 }), true);
     const wheel = { intStack: [0, 0], intStackSize: 2 } as any;
-    plugin.onScriptCallback({ eventName: "scroll_wheel_zoom", vm: wheel });
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: wheel });
+    callback("scroll_wheel_zoom", wheel);
+    assert.equal(wheel.intStack[1], 0, "another callback is left alone");
+    callback(SCROLL_WHEEL_ZOOM_EVENT, wheel);
     assert.equal(wheel.intStack[1], 1, "the wheel's zoom is skipped");
     frame();
     assert.deepEqual(camera.getViewportFovScale(), classic, "locked across frames");
@@ -254,7 +263,7 @@ async function main(): Promise<void> {
     assert.deepEqual(camera.getViewportFovScale(), playerFov, "the player's zoom is back");
     assert.equal(plugin.handleCameraMouse(), false);
     const after = { intStack: [0, 0], intStackSize: 2 } as any;
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: after });
+    callback(SCROLL_WHEEL_ZOOM_EVENT, after);
     assert.equal(after.intStack[1], 0, "the wheel zooms again");
 
     // A shot whose script zooms in the same tick it starts (a signpost) keeps the script's zoom;
