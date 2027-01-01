@@ -219,7 +219,14 @@ const inView = (visible: boolean) => {
     state.targetOutOfView = !visible;
 };
 inView(false);
-assert.equal(secondsUntilNotified(), 5);
+assert.equal(secondsUntilNotified(), 6);
+inView(true);
+sent.length = 0;
+state.lastPressed = clock + 600;
+tick();
+state.lastPressed = -1e9;
+inView(false);
+assert.equal(secondsUntilNotified(), 6, "also when you clicked just before");
 inView(true);
 sent.length = 0;
 tick();

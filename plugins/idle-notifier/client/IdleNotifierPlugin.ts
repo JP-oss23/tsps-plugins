@@ -206,8 +206,8 @@ export class IdleNotifierPlugin extends Plugin {
         const local = this.client.getLocalPlayer();
         const arrived = this.awaitingTarget ? local?.getInteracting() : undefined;
         if (local && arrived) this.onTargetChanged(local, arrived);
-        // It went out of view while you still face it: its return posts no event either.
-        else if (local?.isInteracting() && !local.getInteracting()) this.awaitingTarget = true;
+        // It went out of view while you still face it, which posts no event, and neither does its return.
+        else if (!this.awaitingTarget && local?.isInteracting() && !local.getInteracting()) this.onTargetChanged(local, null);
         const waitDuration = Number(this.config.getIdleNotificationDelay()) || 0;
         this.lastCombatCountdown = Math.max(this.lastCombatCountdown - 1, 0);
 
