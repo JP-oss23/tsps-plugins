@@ -33,6 +33,10 @@ The arena lies on unused squares of Old School's map, from `1152,5248`.
 | Tokens of the winner, rating | J has formulas of its own | W11 and Darkan, which agree with each other |
 | Players needed | 16 or 8 in the real waiting room | The same; admins can lower it with `::fog players` |
 
+## What people say
+
+The words are those of the original game (V). Two things differ: Fiara's tour of the cave is told where you stand, without the camera that flew over the arena, and recharging goes by using the worn thing on Reggie.
+
 ## Estimates
 
 No source had these numbers:

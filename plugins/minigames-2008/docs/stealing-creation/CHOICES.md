@@ -8,6 +8,7 @@ What was decided where the sources differ or Old School needs something else.
 - Each pen and the hut were built again where their ruins stood, with the pieces of the original camp and as they stood in the Gamers' Grotto of 2011.
 - The platform with crates is the portal again that brings players back, with its stairs, skulls and torches. The tent is the hut of the reward shop again: the wiki puts it "east from the portal".
 - A bank deposit box stands near the portal, as in 2008.
+- Besides the head mystic and the rewards mystic, five mystics walk the camp, as in the original. The one with **Teleport** sends you to the place where you would respawn.
 - The ground is that of 2008: brown dirt with grey paths between the portal, the pens and the huts. The cave is smaller and has two levels, so the paths follow its stairs.
 - The boulders and stalagmites go, and most of the rubble. The cave keeps its shape and walls.
 - The plots that the island is made of lie on an unused square of Old School's map (`1152,5760`).
@@ -23,6 +24,15 @@ What was decided where the sources differ or Old School needs something else.
 | Taking from the base | | Only with a score above 0, so that nobody can empty it on arrival (D) |
 | Magic potion | Since 7 December 2010 5 levels; Old School's gives 4 | 4, as every potion here works like Old School's of the same name |
 | Leaving and losing the connection | | Both count as leaving |
+
+## What people say
+
+The words are those of the original game (V). Changed, because the camp or this plugin differs:
+
+- Lines on where things are: the window of the game is in the upper left corner, and the reward shop is the hut east of the portal.
+- Raw clay that you hand in counts 30 to 150 for each class, as in our scoring (W11, D); the original line says 15 to 75.
+- The lines about the pens for clans are left out, as those pens are.
+- An altar gives back Prayer, and Summoning only if that skill is there.
 
 ## Estimates
 
@@ -69,6 +79,7 @@ Where the server had no hook, the plugin does it itself:
 
 - It registers its map squares with the server, as squares in unused places are not picked up.
 - It offers its square with the plots to the server while an island copies it, as private areas read only the cache. It also sends the square to each player before they go in.
+- It keeps random events away from who waits or plays. What such an event sends after somebody is no follower at the stile.
 - It gives worn items their type and weapon window as the server's own objects; the plugin cache leaves them as names, and someone who wears such an item could not log in.
 
 ## Licence

@@ -6,7 +6,7 @@ const { CAMP, PENS, PEOPLE, levelFor, GATHER } = require("../sc/Data.js");
 const Rules = require("../sc/Rules.js");
 const Windows = require("../sc/Windows.js");
 const { id } = require("../sc/Game.js");
-const { apart, nearest, inBox, hash, me, wait, until, pack, room, worn, locs, shows, walk, tap, use, click, answer, pageOf, again } = require("./Play.js");
+const { apart, nearest, inBox, hash, me, wait, until, pack, room, worn, locs, shows, walk, mill, tap, use, click, answer, pageOf, again } = require("./Play.js");
 
 /** Of so many bots one fights. */
 const FIGHTERS = 4;
@@ -14,8 +14,12 @@ const LOAD = 18, CHUNK = 8;
 const TOOLS = Object.values(GATHER).map(({ tool }) => tool), TOOL = /^(Pickaxe|Hatchet|Harpoon|Butterfly[ -]net) \(class (\d)\)$/;
 const CLAY = /^Sacred clay \(class (\d)\)$/, SOURCE = /^(Rock|Tree|Pool|Swarm|Fragments) \(class (\d)\)$/;
 const SKILL_OF = { Rock: GATHER.rocks, Tree: GATHER.trees, Pool: GATHER.pools, Swarm: GATHER.swarms };
-/** What a fighter makes of its first load and wears, and what a gatherer makes, in turn. */
-const KIT = ["scimitar", "platebody", "platelegs", "helm"];
+/** What a fighter makes of its first load and wears (the weapon first), and what a gatherer makes, in turn. */
+const KITS = { melee: ["scimitar", "platebody", "platelegs", "helm"], ranged: ["bow", "arrows", "body", "chaps", "coif"] };
+const ARMS = { melee: /^Scimitar/, ranged: /^Bow/ };
+const GEAR = /^(Scimitar|Helm|Platebody|Platelegs|Bow|Arrows|Leather body|Chaps|Coif) \(class (\d)\)$/;
+/** The level that a thing asks for, and how much more a source of the clay that it likes is worth to a bot. */
+const ASKS = { Scimitar: "ATTACK", Helm: "DEFENCE", Platebody: "DEFENCE", Platelegs: "DEFENCE" }, LIKING = 1.8;
 const WARES = ["food", "barrier", "scimitar", "platebody", "platelegs", "helm"];
 const TEAMS = ["blue", "red"];
 
@@ -39,7 +43,7 @@ function source(ctx, amount, wanted) {
     const [, name, digit] = SOURCE.exec(loc.name), kind = Number(digit), from = SKILL_OF[name], own = level(ctx, from?.skill ?? "HUNTER");
     if (own < levelFor(kind) || shunned.has(`${loc.x}_${loc.y}`)) continue;
     const delay = Rules.gatherDelay(kind, own, from ? toolOf(ctx, from.tool) : 0);
-    choices.push({ loc, kind, delay, worth: kind * amount / (delay * amount + apart(loc, here) / 2 + 10) * (1 + hash(`${number}_${loc.x}_${loc.y}`) % 150 / 100) });
+    choices.push({ loc, kind, delay, worth: kind * amount / (delay * amount + apart(loc, here) / 2 + 10) * (1 + hash(`${number}_${loc.x}_${loc.y}`) % 150 / 100) * (name === ctx.params.likes ? LIKING : 1) });
   }
   const right = choices.filter(({ kind }) => kind === wanted);
   return (right.length ? right : choices).sort((a, b) => b.worth - a.worth)[0] ?? null;
@@ -79,14 +83,14 @@ async function playOn(ctx) {
     return wait(ctx, 1 + state.number % 9);
   }
   if (here.hitpoints < here.maxHitpoints * 0.5 && use(ctx, /^Food \(class \d\)$/, "Eat")) return wait(ctx, 2);
-  const fighter = state.number % FIGHTERS === FIGHTERS - 1;
+  const { role, kit } = ctx.params, fighter = role === "any" ? state.number % FIGHTERS === FIGHTERS - 1 : role === "fighter", armed = Boolean(worn(ctx, ARMS[kit]));
   // A fighter dresses before it looks for a fight.
-  const gear = fighter ? pack(ctx, /^(Scimitar|Helm|Platebody|Platelegs) \(class \d\)$/).find((item) => {
-    const [, name, kind] = /^(\w+) .*(\d)/.exec(item.name);
-    return !worn(ctx, new RegExp(`^${name}\\b`)) && level(ctx, name === "Scimitar" ? "ATTACK" : "DEFENCE") >= levelFor(Number(kind));
+  const gear = fighter ? pack(ctx, GEAR).find((item) => {
+    const [, name, kind] = GEAR.exec(item.name);
+    return !worn(ctx, new RegExp(`^${name}\\b`)) && level(ctx, ASKS[name] ?? "RANGED") >= levelFor(Number(kind));
   }) : null;
   if (gear) return sdk.client.actions.equipItem(gear.name);
-  if (fighter && worn(ctx, /^Scimitar/)) {
+  if (fighter && armed) {
     const foe = nearest(here, rivals(ctx));
     if (foe) { if (here.targetIndex !== foe.index) tap(ctx, (write) => write.interactPlayer(foe.index, "Attack")); return wait(ctx, 3); }
   }
@@ -98,13 +102,15 @@ async function playOn(ctx) {
     return wait(ctx);
   }
   if (atHome(ctx)) return door(ctx);
-  const climbing = next > 0 && mine.filter((kind) => kind >= next).length >= TOOLS.length, unarmed = fighter && !worn(ctx, /^Scimitar/) && next !== 1;
-  if (climbing || mine.length >= LOAD || room(ctx) === 0 && best) {
-    const wares = climbing ? TOOLS : unarmed ? KIT : WARES.map((_ware, turn) => WARES[(state.made + state.number + turn) % WARES.length]);
+  const unarmed = fighter && !armed && next !== 1, climbing = !unarmed && next > 0 && mine.filter((kind) => kind >= next).length >= TOOLS.length;
+  // A fighter goes for its arms as soon as it has the clay for them.
+  const load = unarmed ? KITS[kit].length : LOAD;
+  if (climbing || mine.length >= load || room(ctx) === 0 && best) {
+    const wares = climbing ? TOOLS : unarmed ? KITS[kit] : WARES.map((_ware, turn) => WARES[(state.made + state.number + turn) % WARES.length]);
     if (await make(ctx, wares, climbing || unarmed ? 1 : 2)) state.made++;
     return wait(ctx);
   }
-  const amount = next > 0 && !unarmed ? TOOLS.length : LOAD, from = source(ctx, amount, next);
+  const amount = next > 0 && !unarmed ? TOOLS.length : load, from = source(ctx, amount, next);
   if (!from) return wait(ctx, 2);
   const { loc, delay } = from, before = mine.length, place = `${loc.x}_${loc.y}`;
   if (!tap(ctx, (write) => write.interactLoc(loc.x, loc.y, loc.id, "Collect"))) return wait(ctx);
@@ -124,7 +130,7 @@ const tasks = [
   { name: "play", when: inGame, run: playOn },
   {
     name: "wait in the pen", when: (ctx) => PENS.some((pen) => inBox(me(ctx), pen)),
-    run: (ctx) => { delete ctx.state.game; return wait(ctx); },
+    run: (ctx) => { delete ctx.state.game; return mill(ctx, PENS.find((pen) => inBox(me(ctx), pen)), 3); },
   },
   {
     name: "join a team", when: (ctx) => inBox(me(ctx), CAMP),
@@ -152,9 +158,13 @@ const tasks = [
 module.exports = {
   id: "stealing_creation",
   name: "Stealing Creation",
-  description: "Plays Stealing Creation: joins a team, gathers the best clay near by, works it at a kiln and brings it to the base; one in four arms itself and fights. It needs an empty pack and nothing worn.",
+  description: "Plays Stealing Creation: joins a team, gathers the best clay near by, works it at a kiln and brings it to the base; some arm themselves with sword or bow and fight. It needs an empty pack and nothing worn.",
   activity: "stealing-creation",
-  params: { team: { type: "choice", label: "Team", choices: ["any", ...TEAMS], default: "any" }, again },
+  params: {
+    team: { type: "choice", label: "Team", choices: ["any", ...TEAMS], default: "any" },
+    role: { type: "choice", label: "Role", choices: ["any", "gatherer", "fighter"], default: "any" },
+    likes: { type: "choice", label: "Goes first for", choices: ["any", ...Object.keys(SKILL_OF)], default: "any" },
+    kit: { type: "choice", label: "Arms itself with", choices: Object.keys(KITS), default: "melee" }, again },
   onStart({ sdk, state }) { state.number = hash(sdk.client.read.getPlayer().name); },
   tasks,
 };

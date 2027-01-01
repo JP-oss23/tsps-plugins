@@ -8,6 +8,7 @@ The letters are used in the other two files.
 | **W11** | RuneScape Wiki, *Stealing Creation* as it was in 2011, with its pages of that time on the rewards, the strategies, the kiln, barriers, clay beings, food, fog and the equipment | Rules, rewards, prices |
 | **WI** | RuneScape Wiki, old pages of single rewards: [volatile tool 4366066](https://runescape.wiki/w/?oldid=4366066), [proto-tool 4408795](https://runescape.wiki/w/?oldid=4408795), [bow 4364900](https://runescape.wiki/w/?oldid=4364900), [platebody 4364917](https://runescape.wiki/w/?oldid=4364917), [helm 4421797](https://runescape.wiki/w/?oldid=4421797), and *Sacred clay shield* of 2012 | Numbers of the rewards |
 | **W** | [RuneScape Wiki today](https://runescape.wiki/w/Stealing_Creation) | The list of changes, with dates |
+| **V** | [Void](https://github.com/GregHib/void) (BSD-3-Clause), the dialogue files of its Stealing Creation | What everybody says, word for word as in the original game |
 | **J** | Jagex's news: [the rewards system will change](https://secure.runescape.com/m=news/stealing-creation-rewards-system-to-change) and [reward changes](https://secure.runescape.com/m=news/stealing-creation-reward-changes) | How rewards worked from December 2008 |
 | **T** | Tip.It guides, at `https://www.tip.it/runescape/pages/view/<name>.htm` | Checking scores and rules |
 | **Z** | [Zybez news of 2008](https://zybezrunescape.blogspot.com/2008) | What was new at the release |
@@ -28,7 +29,7 @@ The changes that the wiki and the news list up to 20 November 2012.
 | 8 Jul 2009 | Better examine texts | The later texts where found |
 | 18 Aug 2009 | The hammer works for more things | Yes: with an ordinary hammer, see CHOICES |
 | 17 Sep 2009 | Rewards don't wear out too fast | Yes |
-| 9 Nov 2009 | Giving to others goes by *Accept aid* | You give to a team-mate by using the thing on them |
+| 9 Nov 2009 | Giving to others goes by *Accept aid* | **Give-to** on a team-mate opens a window: click what to give, one, five or all. Using a thing on them works too |
 | 29 Mar 2010 | Repairing a barrier takes the right number of pieces | Yes |
 | 12 Oct 2010 | Teams are kept equal | Yes: you can't join the stronger team |
 | 7 Dec 2010 | Magic potions give 5 levels | 4 levels: potions work like Old School's of the same name |

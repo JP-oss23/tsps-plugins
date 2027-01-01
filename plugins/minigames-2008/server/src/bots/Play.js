@@ -22,6 +22,15 @@ const npcs = ({ sdk }, name, radius = SCENE) => sdk.client.read.getNearbyNpcs({ 
 const shows = ({ sdk }, group) => sdk.client.read.getInterfaces().some((one) => one.groupId === group);
 const walk = ({ sdk }, place, { near = 1, ticks = 60, ...more } = {}) => sdk.client.actions.walkTo(place.x, place.y, near, { z: place.z, run: true, timeoutTicks: ticks, ...more });
 
+/** Waits as people do: finds a place of its own at once, and strolls a little now and then. `room` is where it stays. */
+async function mill(ctx, room, reach = 4) {
+  const { state } = ctx, here = me(ctx), key = `${room.minX}_${room.minY}`;
+  if (state.milled === key && Math.random() > 0.04) return wait(ctx);
+  state.milled = key;
+  const within = (from, least, most) => { const low = Math.max(least, from - reach), high = Math.min(most, from + reach); return low + Math.floor(Math.random() * (high - low + 1)); };
+  return walk(ctx, { x: within(here.x, room.minX, room.maxX), y: within(here.y, room.minY, room.maxY), z: here.z }, { near: 0, ticks: 8, run: false });
+}
+
 /** Sends clicks on something that may be gone by now (an orb that was scored, a player who left), which the SDK throws on; whether they were sent. */
 function tap({ sdk }, clicks) {
   try { clicks(sdk.client.write); return true; } catch { return false; }
@@ -65,4 +74,4 @@ const pageOf = (group) => ({
 });
 const again = { type: "boolean", label: "Play again after a game", default: true };
 
-module.exports = { SCENE, apart, nearest, inBox, hash, me, wait, until, pack, held, room, worn, locs, npcs, shows, walk, tap, use, click, answer, talk, pageOf, again };
+module.exports = { SCENE, apart, nearest, inBox, hash, me, wait, until, pack, held, room, worn, locs, npcs, shows, walk, mill, tap, use, click, answer, talk, pageOf, again };

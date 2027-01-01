@@ -81,7 +81,27 @@ test("every plan runs a script of this plugin, with parameters that it has, unde
   assert.deepEqual([...scripts.values()].map(({ activity }) => activity), GAMES);
   for (const plan of Plans.ALL) for (const { script, params } of plan.rows) {
     assert.ok(scripts.has(script), `${plan.id}: ${script}`);
-    for (const [name, value] of Object.entries(params)) assert.ok(scripts.get(script).params[name].choices.includes(value));
+    for (const [name, value] of Object.entries(params)) {
+      const { choices, type } = scripts.get(script).params[name];
+      assert.ok(choices ? choices.includes(value) : typeof value === type, `${plan.id}: ${name} ${value}`);
+    }
+  }
+});
+
+test("a bot wears this plugin's own items by their names, once", () => {
+  const { api } = server(), attributes = new Map();
+  let worn = 0;
+  api.core = { Item: class { constructor(itemId, amount) { Object.assign(this, { itemId, amount }); } }, ItemDefinition: { forId: (itemId) => ({ getEquipmentType: () => ({ getSlot: () => itemId }) }) } };
+  Bots.register(api);
+  const player = { getAttribute: (key) => attributes.get(key), setAttribute: (key, value) => attributes.set(key, value), getEquipment: () => ({ setItem: () => { worn++; }, refreshItems() {} }) };
+  const setups = Plans.GAMES.flatMap(({ rows }) => rows).map(({ setup }) => setup).filter(Array.isArray);
+  assert.ok(setups.some(([{ attributes: given }]) => given[Plans.WEARS].length));
+  for (const [{ attributes: given }] of setups) {
+    attributes.set(Plans.WEARS, given[Plans.WEARS]);
+    worn = 0;
+    api.emitCustomEvent("quest:setup-equipment", { player });
+    assert.equal(worn, given[Plans.WEARS].length);
+    assert.equal(attributes.get(Plans.WEARS), null);
   }
 });
 

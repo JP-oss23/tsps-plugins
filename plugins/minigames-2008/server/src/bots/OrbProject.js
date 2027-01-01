@@ -6,7 +6,7 @@ const { ALTARS, TOWER, TILES, GUILD, WAND } = require("../gop/Data.js");
 const Windows = require("../gop/Windows.js");
 const { apart, nearest, hash, me, wait, until, pack, worn, locs, npcs, walk, tap, use, talk, answer, pageOf, again } = require("./Play.js");
 
-/** One in so many turns a bot keeps the other team's orbs away, and the ticks of a turn. By turns, as a small team could be all guards. */
+/** One in so many turns (`guards`) a bot keeps the other team's orbs away, and the ticks of a turn. By turns, as a small team could be all guards. */
 const GUARDS = 5, TURN = 25;
 /** Ticks that one click on an orb is given before the next. */
 const PULL = 6;
@@ -36,7 +36,7 @@ function stand(orb, altar, far, turn = 0) {
   return { x: Math.round(orb.x - (orb.x - altar.x) * step / gone) + (turn ? dx : 0), y: Math.round(orb.y - (orb.y - altar.y) * step / gone) + (turn ? dy : 0) };
 }
 /** Whether it is this bot's turn to keep the other team's orbs away. */
-const guarding = ({ sdk, state }) => hash(`${Math.floor(sdk.client.read.tick() / TURN)} ${state.number}`) % GUARDS === 0;
+const guarding = ({ sdk, state, params }) => hash(`${Math.floor(sdk.client.read.tick() / TURN)} ${state.number}`) % params.guards === 0;
 /** Keeps whether an orb gets anywhere: after a while in which it came no nearer to the altar, it is pulled from another side, and other orbs go first. */
 function follow({ sdk, state }, orb, altar) {
   const now = sdk.client.read.tick(), orbs = state.orbs ??= new Map(), gone = apart(orb, altar);
@@ -120,7 +120,7 @@ module.exports = {
   name: "Great Orb Project",
   description: "Plays The Great Orb Project: joins a team in the Runecrafters' Guild, follows the portals from altar to altar and pulls its team's orbs in; now and then it repels the other team's. Needs 50 Runecraft and Rune Mysteries.",
   activity: "great-orb-project",
-  params: { team: { type: "choice", label: "Team", choices: ["any", "yellow", "green"], default: "any" }, again },
+  params: { team: { type: "choice", label: "Team", choices: ["any", "yellow", "green"], default: "any" }, guards: { type: "number", label: "Keeps the others' orbs away one turn in", default: GUARDS, min: 1, max: 20 }, again },
   onStart({ sdk, state }) { state.number = hash(sdk.client.read.getPlayer().name); },
   tasks,
   stand,

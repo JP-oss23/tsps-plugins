@@ -12,6 +12,7 @@ The letters are used in the other two files.
 | **Z** | [Zybez news of 2008](https://zybezrunescape.blogspot.com/2008) | What was new at the release |
 | **N** | Jagex's own news *Fist of Guthix*, *The Wilderness and Free Trade Return!* and *Fist of Guthix - Centralised Toggles*, copied on the RuneScape Wiki (`Update:`) | Release, place, waiting room |
 | **S9** | [2009scape](https://gitlab.com/2009scape/2009scape) (AGPL-3.0, read at commit `76081c3`): only the gloves, no game | Checking how long gloves last: 100 herbs, and 1,000 for the others |
+| **V** | [Void](https://github.com/GregHib/void) (BSD-3-Clause), the dialogue files of its Fist of Guthix | What everybody says, word for word as in the original game |
 | **J** | `FistOfGuthix.java`, a private server's version that the owner of this plugin supplied. Its author and licence are not known | Checking D; which effect belongs to what |
 | **C** | [OpenRS2 archive](https://archive.openrs2.org/) | Models, animations, graphics and the maps |
 
