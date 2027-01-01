@@ -12,7 +12,7 @@ const ROW = { altar: 20, tokens: 40, summary: 41 };
 const WINNER = { yellow: "<col=ffff00>Y", green: "<col=0dc10d>G", "": "<col=ffffff>-" };
 
 function start() {
-  const hud = board(HUD, 188, 92, { centred: false, x: 6, y: 6 });
+  const hud = board(HUD, 188, 92, { centred: false, x: 6, y: 22 });
   well(hud, 0, 0, 188, 92);
   hud.text("The Great Orb Project", 4, 4, 180, 14, { component: AT.title, fontId: FONT.bold });
   hud.text("", 4, 20, 90, 14, { component: AT.yellow, textColor: COLOUR.yellow });

@@ -12,7 +12,7 @@ const GAMES = 50, GAME_HEIGHT = 18;
 const LINES = 10;
 
 function start() {
-  const hud = board(HUD, 190, 88, { centred: false, x: 6, y: 6 });
+  const hud = board(HUD, 190, 88, { centred: false, x: 6, y: 22 });
   well(hud, 0, 0, 190, 88);
   hud.text("", 4, 4, 182, 14, { component: AT.role, fontId: FONT.bold });
   hud.text("", 4, 22, 182, 14, { component: AT.own, textColor: COLOUR.white });
@@ -21,7 +21,7 @@ function start() {
   hud.text("", 4, 68, 182, 14, { component: AT.note, textColor: COLOUR.red });
   register(api(), hud, { overlay: true });
 
-  const wait = board(WAIT, 190, 58, { centred: false, x: 6, y: 6 });
+  const wait = board(WAIT, 190, 58, { centred: false, x: 6, y: 22 });
   well(wait, 0, 0, 190, 58);
   wait.text("Fist of Guthix", 4, 4, 182, 14, { component: AT.title, fontId: FONT.bold });
   wait.text("", 4, 22, 182, 14, { component: AT.text, textColor: COLOUR.white });

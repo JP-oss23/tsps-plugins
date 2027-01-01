@@ -20,13 +20,13 @@ const takers = new WeakMap();
 const PACK = 28, ROW = 7;
 
 function start(onMake, onGive) {
-  const hud = board(HUD, 190, 74, { centred: false, x: 6, y: 6 });
+  const hud = board(HUD, 190, 74, { centred: false, x: 6, y: 22 });
   well(hud, 0, 0, 190, 74);
   hud.text("", 4, 3, 182, 14, { component: AT.title, fontId: FONT.bold });
   for (let line = 0; line < 3; line++) hud.text("", 4, 20 + line * 17, 182, 14, { component: AT.line + line, textColor: COLOUR.white });
   register(api(), hud, { overlay: true });
 
-  const teams = board(TEAMS, 210, 74, { centred: false, x: 6, y: 6 });
+  const teams = board(TEAMS, 210, 74, { centred: false, x: 6, y: 22 });
   well(teams, 0, 0, 210, 74);
   teams.text("", 4, 3, 202, 14, { component: AT.title, fontId: FONT.bold });
   for (let line = 0; line < 3; line++) teams.text("", 4, 20 + line * 17, 202, 14, { component: AT.line + line, textColor: COLOUR.white });
