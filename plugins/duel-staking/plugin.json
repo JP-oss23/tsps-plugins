@@ -1,0 +1,13 @@
+{
+  "id": "duel-staking",
+  "name": "Duel Staking",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Offer items in legacy duels. Requires DuelArena with staking support.",
+  "category": "Minigames",
+  "server": {
+    "name": "DuelStaking",
+    "category": "Minigames",
+    "source": "server/plugins/interface/DuelStaking.entry.js"
+  }
+}
