@@ -2,10 +2,10 @@
 
 const { id, as, api } = require("./Game.js");
 const { FONT, COLOUR, board, button, well, window, register, open, isOpen, write, forget, showHud, hideHud, ops, uid } = require("./Board.js");
-const { time, count } = require("./Kit.js");
+const { time, count, name } = require("./Kit.js");
 const { KILN } = require("./Data.js");
 
-const HUD = id("hud"), TEAMS = id("teams"), OVEN = id("kiln"), RESULT = id("result");
+const HUD = id("hud"), TEAMS = id("teams"), OVEN = id("kiln"), RESULT = id("result"), GIVING = id("give");
 // A higher number is drawn over a lower one: the texts of the buttons lie over their images, which count from 1000.
 const AT = { title: 10, line: 11, page: 20, text: 22, kind: 3000, layer: 60, item: 100, clay: 90 };
 const LINES = 15, COLUMNS = 8, CELL = { w: 58, h: 42 };
@@ -15,7 +15,11 @@ const SHORT = { "butterfly-net": "Net", "robe-bottom": "Skirt", "elemental-rune"
 const caption = (name) => SHORT[name] ?? title(name.replace("-potion", ""));
 const chosen = new WeakMap();
 
-function start(onMake) {
+/** Who someone is giving things to. */
+const takers = new WeakMap();
+const PACK = 28, ROW = 7;
+
+function start(onMake, onGive) {
   const hud = board(HUD, 190, 74, { centred: false, x: 6, y: 6 });
   well(hud, 0, 0, 190, 74);
   hud.text("", 4, 3, 182, 14, { component: AT.title, fontId: FONT.bold });
@@ -62,6 +66,33 @@ function start(onMake) {
   result.text("", 16, 45, 456, 20, { component: AT.page, fontId: FONT.bold });
   for (let line = 0; line < LINES; line++) result.text("", 16, 67 + line * 17, 456, 16, { component: AT.text + line, fontId: FONT.normal, textColor: COLOUR.white });
   register(api(), result, { title: "Stealing Creation" });
+
+  const giving = window(GIVING, 400, 260);
+  well(giving, 10, 66, 380, 178);
+  giving.text("", 10, 42, 380, 20, { component: AT.title, fontId: FONT.bold });
+  for (let slot = 0; slot < PACK; slot++) giving.image(null, 24 + slot % ROW * 52, 74 + Math.floor(slot / ROW) * 42, 36, 32, { component: AT.item + slot, itemId: -1, itemQuantity: 0, itemQuantityMode: 2, borderType: 1, spriteShadow: 0x333333, ...ops(["Give", "Give-5", "Give-All"]) });
+  register(api(), giving, { title: "Give items" });
+  api().onInterfaceActionButton(Array.from({ length: PACK }, (_none, slot) => uid(GIVING, AT.item + slot)), (event) => {
+    const { player } = event, taker = takers.get(player);
+    if (!isOpen(player, GIVING) || !taker) return;
+    event.handled = true;
+    const held = player.getInventory().getItems()[(event.buttonId & 0xffff) - AT.item];
+    if (held?.getId() > 0) onGive(player, taker, held.getId(), [1, 5][(event.opId ?? event.action) - 1] ?? Infinity);
+    fillGive(player);
+  });
+}
+
+function fillGive(player) {
+  const items = player.getInventory().getItems();
+  for (let slot = 0; slot < PACK; slot++) { const held = items[slot]; held?.getId() > 0 ? player.getPacketSender().sendItemOnInterfaces(uid(GIVING, AT.item + slot), held.getId(), held.getAmount()) : player.getPacketSender().clearItemOnInterface(uid(GIVING, AT.item + slot)); }
+}
+/** What you carry, to hand to someone of your team: the window of a trade that goes one way. */
+function openGive(player, taker) {
+  takers.set(player, taker);
+  forget(player, GIVING);
+  open(player, GIVING);
+  write(player, GIVING, AT.title, `Giving to ${name(taker)}`);
+  fillGive(player);
 }
 
 const clayLeft = (player) => { const kind = chosen.get(player) ?? 1; write(player, OVEN, AT.clay, `Sacred clay of class ${kind}: ${count(player, `clay-${kind}`)}`); };
@@ -109,4 +140,4 @@ const kiln = {
   make: (kind, name) => uid(OVEN, AT.item + (kind - 1) * 40 + KILN.findIndex((row) => row.name === name)),
 };
 
-module.exports = { kiln, TITLE: uid(HUD, AT.title), RESULT, start, openKiln, drawGame, drawTeams, page, hide: hideHud, kilnOpen: (player) => isOpen(player, OVEN), title, LINES };
+module.exports = { kiln, TITLE: uid(HUD, AT.title), RESULT, start, openKiln, openGive, GIVING, drawGame, drawTeams, page, hide: hideHud, kilnOpen: (player) => isOpen(player, OVEN), title, LINES };

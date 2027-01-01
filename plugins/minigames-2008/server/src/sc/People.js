@@ -4,31 +4,52 @@
 
 const { id, api, core } = require("./Game.js");
 const Talk = require("./Talk.js");
-const { npc, me, choose, run, start } = Talk;
-const { random } = require("./Kit.js");
+const { npc, choose, run, start } = Talk;
+const { random, name, animate, later, here } = require("./Kit.js");
 const Lobby = require("./Lobby.js");
 const Rewards = require("./Rewards.js");
 const Windows = require("./Windows.js");
 const { memberOf } = require("./Island.js");
 
+const TRAINED = "sc_trained";
 const talk = (player, who, steps) => start(api(), player, id(who), steps);
-const rules = [
-  npc("Two teams, blue and red, enter a land made of sacred clay. You take nothing with you; everything you need can be made there."),
-  npc("Gather sacred clay from fragments, trees, rocks, pools and swarms. There are five classes of it. Better clay needs a higher level, and goes faster with a tool."),
-  npc("Bring the clay to a creation kiln and make it into whatever you like: tools, weapons, armour, food, potions, runes, barriers or a clay familiar."),
-  npc("Put clay and items on the deposit table in your base. Gathering, processing, depositing and hurting the other team all add to your score."),
-  npc("The game lasts twenty minutes, or ends a minute after the last clay is gone. The team with the highest score wins, and its members get a tenth more."),
-  npc("If you fall, you lose what you carry, and return at your base or at the nearest barrier of your team. Leave early and you betray us: then you must wait five minutes."),
-];
-function head(player) {
-  talk(player, "head-mystic", [npc("Welcome to our camp. We have opened a portal to the realm where the gods found their sacred clay, and we need your help to take it."), choose(
-    ["How does it work?", [me("How does it work?"), ...rules]],
-    ["Who are you?", [me("Who are you?"), npc("We are mystics. We serve the holy ones, the spirits that wander this land since the wars of the gods. With sacred clay we hope to give them bodies again.")]],
-    ["How can I join a team?", [me("How can I join a team?"), npc("Climb the stile into the pen of the blue or the red team. You can't bring any items: put them in the bank deposit box first. Each team needs at least five people.")]],
-    ["Goodbye."])]);
-}
+const Lines = require("./Lines.js")(Talk, {
+  name, carries: Lobby.carries, rewards: (player) => run(() => Rewards.open(player)),
+  train: (player) => run(() => player.setAttribute(TRAINED, true)),
+  assign: (player) => run(() => { const refusal = Lobby.assign(player); if (refusal) say(player, refusal); }),
+});
+const say = (player, text) => talk(player, "head-mystic", [Talk.note(text)]);
+
+const head = (player) => talk(player, "head-mystic", [npc(`Welcome, my ${player.getAppearance().isMale() ? "son" : "daughter"}. Praise the Holy Ones for bringing you here.`), ...Lines["head-mystic"].mainMenu(player)]);
 function join(player) {
-  talk(player, "head-mystic", [npc("Climb a stile into one of the pens: the western one is for the blue team, the eastern one for the red team.")]);
+  talk(player, "head-mystic", [npc("You should wait in one of the starting enclosures to the west and I will guide you through when it is safe.")]);
+}
+/** Nobody goes through the portal from this side. */
+function portal(player) {
+  talk(player, "head-mystic", [npc("No. The other end of the portal is shifting. You would be horribly injured if you entered."),
+    npc("You should instead wait in the starting enclosure to the west and I will guide you through when it is safe."),
+    player.getAttribute(TRAINED) !== true && npc("If you'd like to be trained so you can understand what is happening here, come and speak to me.")]);
+}
+/** What the other mystics of the camp say first. */
+const GREETING = { "mystic-1": [npc("Greetings, adventurer.")], "mystic-3": [npc("Hail, Holy Ones!")], "mystic-2": [npc("What ya want?", "bored")], "mystic-5": [npc("Soon they'll be finished.", "shifty")] };
+const mystic = (player, who) => talk(player, who, [...GREETING[who], ...Lines[who].mainMenu(player)]);
+/** "Teleport" of the mystic who loves the revenants: a blow, and you wake up where you would after dying. You lose nothing. */
+const struck = new WeakSet();
+function teleport(player, npc) {
+  if (struck.has(player) || memberOf(player) || Lobby.penOf(player) >= 0) return;
+  struck.add(player);
+  const { Animation, GameConstants } = core(), request = { player, spell: true, location: null };
+  player.getMovementQueue().reset().setBlockMovement(true);
+  npc?.performAnimation(new Animation(401));
+  animate(player, 836);
+  later(4, () => {
+    struck.delete(player);
+    player.getMovementQueue().setBlockMovement(false);
+    if (!here(player)) return;
+    api().emitCustomEvent("respawn-point:location", request);
+    animate(player, -1);
+    player.moveTo(request.location ?? GameConstants.DEFAULT_LOCATION.clone());
+  });
 }
 /** A menu shows five things at most, so a longer list goes on behind "More...". */
 function recharging(player, list, from = 0) {
@@ -37,17 +58,10 @@ function recharging(player, list, from = 0) {
     many && ["More...", [run(() => talk(player, "rewards-mystic", recharging(player, list, from + 3)))]], ["Never mind."])];
 }
 function rewards(player) {
-  const list = Rewards.worn(player);
-  talk(player, "rewards-mystic", [npc("Have you brought us sacred clay? Then I can share some of it with you."), choose(
-    ["What can I get?", [run(() => Rewards.open(player))]],
-    list.length > 0 && ["Can you recharge something for me?", [npc(`Of course. That costs ${Rewards.RECHARGE} points for each item, and 200 for a shield.`), ...recharging(player, list)]],
-    ["How many points do I have?", [npc(`You have ${Lobby.points(player)} reward ${Lobby.points(player) === 1 ? "point" : "points"}.`)]],
-    ["What do these things do?", [npc("The tools let you learn twice as fast as you work, until their charge runs out. You choose what a proto-tool becomes. A volatile tool chooses for itself, but teaches you a little more."), npc("The armour and weapons do the same while you fight, and can take the form of a warrior's, a ranger's or a mage's equipment. A shield only protects you.")]],
-    ["Goodbye."])]);
-}
-const mystic = (player, who) => talk(player, who, [npc(["The holy ones will walk in bodies of clay again.", "May the holy ones guide you.", "The portal is unstable, but it holds. For now."][random(3)])]);
-function outside(player) {
-  talk(player, "mystic-1", [npc("Our camp lies in this cave. From there we take the sacred clay that the gods left behind. Will you help us?"), choose(["What is Stealing Creation?", [me("What is Stealing Creation?"), ...rules]], ["Maybe later."])]);
+  const list = Rewards.worn(player), steps = Lines["rewards-mystic"].menu(player), menu = steps.pop();
+  // Since 6 September 2011 worn things could be recharged.
+  if (list.length) menu.options.splice(2, 0, ...choose(["Can you recharge something for me?", [npc(`Of course. That costs ${Rewards.RECHARGE} points for each item, and 200 for a shield.`), ...recharging(player, list)]]).options);
+  talk(player, "rewards-mystic", [...steps, menu]);
 }
 /** The mystic in each base heals you, shows what clay is left and lets you quit. */
 function manager(player, who) {
@@ -67,4 +81,4 @@ function clay(player) {
   Windows.page(player, "Sacred clay that is left", rows.length ? rows.slice(0, Windows.LINES) : ["All of the clay has been gathered."]);
 }
 
-module.exports = { head, join, rewards, mystic, outside, manager, clay };
+module.exports = { head, join, portal, teleport, rewards, mystic, manager, clay, TRAINED };

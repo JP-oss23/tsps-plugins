@@ -33,75 +33,75 @@ function viefRules(player) {
     npc("Sometimes, too much energy comes out, and it forms into yellow energy orbs that hang in the air. These attract another form of energy from the surrounding space, which manifests as green orbs."),
     npc("The yellow orbs need to be put back into the altar. The green orbs should be kept away. You can move the orbs around by attracting and repelling them using special wands. I'll give you a third wand to create barriers."),
     npc("Barriers will stop green orbs from getting to the altar."),
-    npc("Yellow orbs are good, green ones are bad. Got that?"), viefMenu()];
+    npc("Yellow orbs are good, green ones are bad. Got that?", "quiz"), viefMenu()];
 }
 const viefMenu = () => choose(
-  ["Green good, yellow bad. Got it.", [npc("Weren't you paying attention? Yellow orbs are good, green ones are bad! Move the yellow ones next to the altar and keep the green ones away.")]],
-  ["Yellow good, green bad. Got it.", [npc("That's right! I can tell that you belong in the Runecrafting Guild."), npc("Acantha's apprentices have it the wrong way round. They'll be trying to get the green orbs to the altars and keep the yellow ones away. You mustn't let them!")]],
+  ["Green good, yellow bad. Got it.", [npc("Weren't you paying attention? Yellow orbs are good, green ones are bad! Move the yellow ones next to the altar and keep the green ones away.", "angry")]],
+  ["Yellow good, green bad. Got it.", [npc("That's right! I can tell that you belong in the Runecrafting Guild.", "happy"), npc("Acantha's apprentices have it the wrong way round. They'll be trying to get the green orbs to the altars and keep the yellow ones away. You mustn't let them!")]],
   ["What's in it for me, anyway?", [npc("A sensible question. Of course, I know you're busy and I wouldn't expect you to work for nothing. If you succeed in getting more yellow orbs into the altar than the green team gets green orbs, you win the altar."), npc("You will be rewarded with rune essence for the capture. Win the most altars and I'll give you tokens.")]],
-  ["How can you be sure you're right?", [npc("I...but...isn't it obvious?"), npc("You just need to take Wizard Hallam's discoveries about the elemental rune energy signature and then extrapolate to include all rune types. Then, if you apply a Lefebvre transformation to them... I assume you know the Lefebvre equations?"), me("Well, I-"), npc("Of course you do, I shouldn't have asked. Anyway, if you do that, you'll easily see the signature of an external manifestation of Runecrafting energy. Then you need to apply Wizard Beenay's theory of light..."), note("Wizard Vief continues at length and you don't understand any of it.")]],
+  ["How can you be sure you're right?", [npc("I...but...isn't it obvious?", "shock"), npc("You just need to take Wizard Hallam's discoveries about the elemental rune energy signature and then extrapolate to include all rune types. Then, if you apply a Lefebvre transformation to them... I assume you know the Lefebvre equations?"), me("Well, I-", "confused"), npc("Of course you do, I shouldn't have asked. Anyway, if you do that, you'll easily see the signature of an external manifestation of Runecrafting energy. Then you need to apply Wizard Beenay's theory of light..."), note("Wizard Vief continues at length and you don't understand any of it.")]],
 );
 function viefJoin(player) {
   if (teamOf(player)) return player.getPacketSender().sendMessage("You are already in a team.");
-  if (!explained(player)) return talk(player, "vief", [npc("You can't expect to join the team without knowing what you're doing. Haven't I explained this to you before?"), me("No. What am I supposed to do?"), ...viefRules(player)]);
+  if (!explained(player)) return talk(player, "vief", [npc("You can't expect to join the team without knowing what you're doing. Haven't I explained this to you before?", "angry"), me("No. What am I supposed to do?"), ...viefRules(player)]);
   talk(player, "vief", [npc("Are you sure you want to join?"), choose(["Yes.", [run(() => viefAccept(player))]], VIEF_NO)]);
 }
 const viefAccept = (player) => tryJoin(player, "yellow", {
   leader: "vief", busy: [npc("I have enough helpers for the moment. I suppose you could speak to Wizard Acantha to see if she needs help.")],
   junk: "All that junk you're carrying will interfere with the magic. I'll need to give you a hat, put something in your hand, and two things in your inventory.",
-  welcome: [npc("Excellent! You are now part of my team.")],
+  welcome: [npc("Excellent! You are now part of my team.", "happy")],
 });
 function vief(player) {
   const team = teamOf(player);
-  if (team === "green") return talk(player, "vief", [npc("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter."), choose(quit(player), ["Never mind."])]);
-  if (team === "yellow") return talk(player, "vief", [npc("The portal will open any moment. Are you ready?"), choose(["I'm ready!", [npc("Excellent. I knew I could count on you.")]], ["No. What am I supposed to do?", viefRules(player)], quit(player))]);
-  talk(player, "vief", [npc("Ah! You'll help me, won't you?"), choose(["Yes, I'll help.", [run(() => viefJoin(player))]], VIEF_NO, ["Help with what?", [
-    npc("You must join The GREAT Orb Project! It's a wonderful name, isn't it? All my idea."), npc("Oh, I'm sorry. Haven't I told you what to do yet?"),
+  if (team === "green") return talk(player, "vief", [npc("So, you've decided to help 'Wizard' Acantha? I had thought a runecrafter of your calibre would be smart enough to see through her errors. No matter.", "quiz"), choose(quit(player), ["Never mind."])]);
+  if (team === "yellow") return talk(player, "vief", [npc("The portal will open any moment. Are you ready?", "quiz"), choose(["I'm ready!", [npc("Excellent. I knew I could count on you.", "happy")]], ["No. What am I supposed to do?", viefRules(player)], quit(player))]);
+  talk(player, "vief", [npc("Ah! You'll help me, won't you?", "happy"), choose(["Yes, I'll help.", [run(() => viefJoin(player))]], VIEF_NO, ["Help with what?", [
+    npc("You must join The GREAT Orb Project! It's a wonderful name, isn't it? All my idea.", "happy"), npc("Oh, I'm sorry. Haven't I told you what to do yet?"),
     choose(["Yes, you told me what to do.", [npc("Excellent.")]],
       ["Wizard Elriss told me what to do.", [npc("Well, that's something, but I should make sure you have the details right. Remember, you need to get the yellow orbs into the altar. Got that? The yellow ones. Keep the green ones away."), learn(player), viefMenu()]],
-      ["Wizard Acantha told me what to do.", [npc("You listened to her? You idiot!")]],
+      ["Wizard Acantha told me what to do.", [npc("You listened to her? You idiot!", "angry")]],
       ["No. What am I supposed to do?", viefRules(player)])]])]);
 }
 
 // ------------------------------------------------------------------ Wizard Acantha, for the green orbs
 
-const ACANTHA_NO = ["No.", [npc("Humph. The youth today have no sense of adventure.")]];
+const ACANTHA_NO = ["No.", [npc("Humph. The youth today have no sense of adventure.", "angry")]];
 function acanthaRules(player) {
   return [learn(player),
-    npc("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production."),
+    npc("When we began formally studying the rune altars, we saw a spike in the energy fields surrounding altars when there is an increase in rune production.", "happy"),
     npc("When an essence is used on the altar, energy is transferred and bound into the essence, creating a rune."),
     npc("As with all transfers of energy, some is lost in the process. This lost energy, manifested as green orbs, needs to be returned to the altar to keep them well maintained."),
-    npc("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms."),
+    npc("When the green energy escapes during the transfer, yellow energy particles in the air gather around the pure green energy. They form into opposing orbs and must be kept away as they are impure energy forms.", "sad"),
     npc("I need you to put the green orbs back in the altar. I will give you two wands to move the orbs around and a third wand to create barriers to prevent those pesky yellow orbs from getting in."),
     npc("To further this cause, we've set up a project to repair the altars. I wanted to just call it The Orb Project, but the buffoon wanted it to sound grander, so now it's The Great Orb Project. As if it needed an adjective."), acanthaMenu()];
 }
 const acanthaMenu = () => choose(
-  ["Okay, okay. Green orbs into the altar, yellow orbs away.", [npc("Well, at least you aren't as thick as that Wizard Vief. Make sure to stop his apprentices putting yellow orbs into altars. Use your wands intelligently and you'll come out victorious.")]],
-  ["Right, yellow orbs into altar, green orbs away.", [npc("Read my lips, whippersnapper! NO YELLOW ORBS IN THE ALTAR."), me("Eek!"), me("Okay, okay. Green orbs into the altar, yellow orbs away.")]],
+  ["Okay, okay. Green orbs into the altar, yellow orbs away.", [npc("Well, at least you aren't as thick as that Wizard Vief. Make sure to stop his apprentices putting yellow orbs into altars. Use your wands intelligently and you'll come out victorious.", "happy")]],
+  ["Right, yellow orbs into altar, green orbs away.", [npc("Read my lips, whippersnapper! NO YELLOW ORBS IN THE ALTAR.", "angry"), me("Eek!", "scared"), me("Okay, okay. Green orbs into the altar, yellow orbs away.", "bored")]],
   ["So, what do I get for all this hard work?", [npc("Aaaah, a true mercenary. Although we cannot agree scientifically, Vief and I have decided to reward those who help us. If you get more green orbs into the altar than the yellow team gets yellow orbs, you win the altar."), npc("You will receive rune essence each round you win. The team who wins the most altars will receive tokens which you can give to Wizard Elriss in exchange for a reward. I don't know the exact details, so it's best to speak to her.")]],
-  ["How can you be sure about which orb is good?", [npc("Do you think I got to where I am today on false calculations? I researched it, that's how I know!"), npc("There was a time when my opinion was respected and accepted without question. Age steals that from you."), npc("I will not explain my findings to fools. If you want to see how I reached my conclusions you should keep up with the scientific wizarding community. I have no time for laziness!"), npc("Wizard Vief, in an attempt to progress his career, has decided to disagree with my findings and cast doubt upon my ability as a wizard. What better way to attract attention to one's self than disagree with those more knowledgeable? Pay no attention to that man, he's a buffoon.")]],
+  ["How can you be sure about which orb is good?", [npc("Do you think I got to where I am today on false calculations? I researched it, that's how I know!", "angry"), npc("There was a time when my opinion was respected and accepted without question. Age steals that from you.", "sad"), npc("I will not explain my findings to fools. If you want to see how I reached my conclusions you should keep up with the scientific wizarding community. I have no time for laziness!", "angry"), npc("Wizard Vief, in an attempt to progress his career, has decided to disagree with my findings and cast doubt upon my ability as a wizard. What better way to attract attention to one's self than disagree with those more knowledgeable? Pay no attention to that man, he's a buffoon.")]],
 );
 const acanthaAccept = (player, welcome) => tryJoin(player, "green", {
   leader: "acantha", busy: [npc("I'm glad you see things my way and want to keep the yellow orbs out. I have enough helpers for the moment, however. I suppose you could speak to 'Wizard' Vief to see if he needs help. Just remember: green is good!")],
   junk: "You need your head, right hand and two free inventory slots, or I can't give you the necessary equipment.", welcome,
 });
 function acanthaJoin(player) {
-  if (teamOf(player)) return talk(player, "acantha", [npc("What do you think you're up to? You're already on a team.")]);
-  if (!explained(player)) return talk(player, "acantha", [npc("How do you expect to be of any use to my team if you don't know what you're doing? Settle down and let me explain what's going on."), me("Sure. What am I supposed to do?"), ...acanthaRules(player)]);
-  talk(player, "acantha", [npc("Are you sure you want to join?"), choose(["Yes.", [run(() => acanthaAccept(player, [npc("You have chosen...wisely. Green orbs will save the altars.")]))]], ACANTHA_NO)]);
+  if (teamOf(player)) return talk(player, "acantha", [npc("What do you think you're up to? You're already on a team.", "confused")]);
+  if (!explained(player)) return talk(player, "acantha", [npc("How do you expect to be of any use to my team if you don't know what you're doing? Settle down and let me explain what's going on.", "angry"), me("Sure. What am I supposed to do?", "confused"), ...acanthaRules(player)]);
+  talk(player, "acantha", [npc("Are you sure you want to join?"), choose(["Yes.", [run(() => acanthaAccept(player, [npc("You have chosen...wisely. Green orbs will save the altars.", "happy")]))]], ACANTHA_NO)]);
 }
 const acanthaWelcome = (player) => [npc("I knew you were an intelligent one. Here are your wands. When each team has enough people, Wizard Elriss will open the portal and you can get started. While we wait, shall I tell you what you need to do?"),
   ...explained(player) ? [choose(
-    ["You already told me what to do.", [npc("I know that! I'm not senile, you know. Repetition is good for understanding. Tell me what you know, Smarty Pants."), me("Errr, green orbs good, yellow orbs bad."), npc("You won't be winning any awards for verbosity, but you got the gist of it.")]],
-    ["Wizard Elriss told me what to do.", [npc("She's no fool, even if she is a little young for her position. Repeat it back to me, so I know you learned your lesson."), me("I use the wands you gave me to attract and repel the orbs towards the altar."), npc("Not just any orbs! Only put green orbs into the altar. Do well and you will be rewarded for your efforts."), acanthaMenu()]],
-    ["Wizard Vief told me what to do.", [npc("That two-bit hack? That boy will quote you all kinds of algorithms and equations that other people have discovered. He's done nothing to forward the science of Runecrafting. I'll bet he told you to put yellow orbs into the altar."), me("Is that wrong?"), npc("It's completely wrong. He's misinterpreted Wizard Hallam's discoveries about the elemental rune energy signature. That man was as crazy as Wizard Korvak over there. He really should have been reading the discoveries of Wizard Fowl in the interpretation of dimensional energy."), npc("At any rate, the yellow orbs contain a centre of energy that is harmful to rune altars. They must be kept away. Green orbs must be put back to counteract the triangulated force of dimensional weight opposed against..."), note("You lose focus on the conversation and let her prattle on.")]],
-    ["Sure. What am I supposed to do?", acanthaRules(player)])] : [me("Sure. What am I supposed to do?"), ...acanthaRules(player)]];
+    ["You already told me what to do.", [npc("I know that! I'm not senile, you know. Repetition is good for understanding. Tell me what you know, Smarty Pants."), me("Errr, green orbs good, yellow orbs bad.", "scared"), npc("You won't be winning any awards for verbosity, but you got the gist of it.", "laugh")]],
+    ["Wizard Elriss told me what to do.", [npc("She's no fool, even if she is a little young for her position. Repeat it back to me, so I know you learned your lesson."), me("I use the wands you gave me to attract and repel the orbs towards the altar.", "quiz"), npc("Not just any orbs! Only put green orbs into the altar. Do well and you will be rewarded for your efforts.", "angry"), acanthaMenu()]],
+    ["Wizard Vief told me what to do.", [npc("That two-bit hack? That boy will quote you all kinds of algorithms and equations that other people have discovered. He's done nothing to forward the science of Runecrafting. I'll bet he told you to put yellow orbs into the altar."), me("Is that wrong?", "confused"), npc("It's completely wrong. He's misinterpreted Wizard Hallam's discoveries about the elemental rune energy signature. That man was as crazy as Wizard Korvak over there. He really should have been reading the discoveries of Wizard Fowl in the interpretation of dimensional energy."), npc("At any rate, the yellow orbs contain a centre of energy that is harmful to rune altars. They must be kept away. Green orbs must be put back to counteract the triangulated force of dimensional weight opposed against..."), note("You lose focus on the conversation and let her prattle on.")]],
+    ["Sure. What am I supposed to do?", acanthaRules(player)])] : [me("Sure. What am I supposed to do?", "confused"), ...acanthaRules(player)]];
 function acantha(player) {
   const team = teamOf(player);
-  if (team === "green") return talk(player, "acantha", [npc("The portal will open any moment. Are you ready?"), choose(["I'm ready!", [npc("Good, preparation is the key to success. Keep those yellow orbs away.")]], ["No. What am I supposed to do?", acanthaRules(player)], ["I want to quit the team.", [npc("The youth of today, they can't commit to anything."), run(() => Project.leave(player))]])]);
-  if (team === "yellow") return talk(player, "acantha", [npc("So, you've decided to help 'Wizard' Vief?"), choose(quit(player), ["Never mind."])]);
-  talk(player, "acantha", [npc("You look slightly more intelligent than the rest of these goons. Will you help me?"), choose(["Yes, I'll help.", [run(() => acanthaAccept(player, acanthaWelcome(player)))]], ACANTHA_NO,
-    ["Help with what?", [npc("Don't you keep up with the Runecrafting Theory Journal? We've been making major discoveries! The youth of today are so lazy. Shall I tell you about it?"), me("Sure. What am I supposed to do?"), ...acanthaRules(player)]])]);
+  if (team === "green") return talk(player, "acantha", [npc("The portal will open any moment. Are you ready?", "quiz"), choose(["I'm ready!", [npc("Good, preparation is the key to success. Keep those yellow orbs away.", "happy")]], ["No. What am I supposed to do?", acanthaRules(player)], ["I want to quit the team.", [npc("The youth of today, they can't commit to anything."), run(() => Project.leave(player))]])]);
+  if (team === "yellow") return talk(player, "acantha", [npc("So, you've decided to help 'Wizard' Vief?", "quiz"), choose(quit(player), ["Never mind."])]);
+  talk(player, "acantha", [npc("You look slightly more intelligent than the rest of these goons. Will you help me?", "happy"), choose(["Yes, I'll help.", [run(() => acanthaAccept(player, acanthaWelcome(player)))]], ACANTHA_NO,
+    ["Help with what?", [npc("Don't you keep up with the Runecrafting Theory Journal? We've been making major discoveries! The youth of today are so lazy. Shall I tell you about it?"), me("Sure. What am I supposed to do?", "confused"), ...acanthaRules(player)]])]);
 }
 
 // ------------------------------------------------------------------ the blue wizards, who put you on the smaller team
@@ -116,9 +116,9 @@ function wizardJoin(player, who) {
   talk(player, who, [npc(`I've put you on Wizard ${team === "yellow" ? "Vief" : "Acantha"}'s team. You'll need to attract the ${team} orbs into the altar.`)]);
 }
 function wizard(player, who) {
-  if (teamOf(player)) return talk(player, who, [npc("Hello!"), choose(quit(player), ["Never mind."])]);
-  talk(player, who, [npc("Hello!"), choose(["I want to join the orb project!", [npc("You can speak to Wizard Acantha or Wizard Vief if you want to join a particular team. Or if you like I could assign you to whichever team has fewer members."),
-    choose(["Please assign me to a team.", [run(() => wizardJoin(player, who))]], ["I'll talk to one of the wizards.", [npc("Okay!")]])]], ["Never mind."])]);
+  if (teamOf(player)) return talk(player, who, [npc("Hello!", "happy"), choose(quit(player), ["Never mind."])]);
+  talk(player, who, [npc("Hello!", "happy"), choose(["I want to join the orb project!", [npc("You can speak to Wizard Acantha or Wizard Vief if you want to join a particular team. Or if you like I could assign you to whichever team has fewer members."),
+    choose(["Please assign me to a team.", [run(() => wizardJoin(player, who))]], ["I'll talk to one of the wizards.", [npc("Okay!", "happy")]])]], ["Never mind."])]);
 }
 
 // ------------------------------------------------------------------ Wizard Elriss, who runs the guild
@@ -131,13 +131,13 @@ const elrissRules = () => [
   npc("You will also have a third wand, which allows you to create magical barriers to block the opposing team's orbs."),
   npc("After two minutes, the team that absorbed the most orbs wins that altar. I then open the portal to the next altar in the sequence. After you have visited all eight altars, you will be returned here."),
 ];
-const ELRISS_REWARDS = ["What's in it for me?", [npc("A fair question. We have agreed on a token scheme that allows you to choose from several rewards. When you return from the last altar, your senior wizard will give you a number of tokens."),
+const ELRISS_REWARDS = ["What's in it for me?", [npc("A fair question. We have agreed on a token scheme that allows you to choose from several rewards. When you return from the last altar, your senior wizard will give you a number of tokens.", "happy"),
   npc("You will get 100 tokens per altar that your team captured, provided that you contributed to the capture in some way. You will get an extra 200 tokens if your team captured more altars overall, or 100 extra if it is a draw."), npc("You can exchange the tokens for rewards by speaking to me.")]];
-const ELRISS_COLOUR = ["Which colour orb is best?", [npc("Wizard Acantha believes that the green orbs are best. Wizard Vief believes that the yellow ones are. You should help out the wizard whose team you join."), me("But what do you think?"), npc("Does it matter?"),
+const ELRISS_COLOUR = ["Which colour orb is best?", [npc("Wizard Acantha believes that the green orbs are best. Wizard Vief believes that the yellow ones are. You should help out the wizard whose team you join."), me("But what do you think?", "quiz"), npc("Does it matter?", "quiz"),
   choose(["Of course it matters.", [npc("Of course it does, of course it does. Be careful which team you join, then. I'll accept your reward tokens, either way.")]], ["No, I suppose not.", [npc("No. The important thing is that the orbs get pushed back into the altars, whatever colour they are.")]], ["Never mind."])]];
 function elriss(player, exchange) {
   const member = teamOf(player);
-  talk(player, "elriss", [npc("Welcome to the Runecrafting Guild."), choose(
+  talk(player, "elriss", [npc("Welcome to the Runecrafting Guild.", "happy"), choose(
     ["What is this place?", [npc("This is the Runecrafting Guild, as I said. I set the guild up several years ago as a place for the most advanced runecrafters to work together."), choose(
       ["Work together towards what?", [npc("Towards a greater understanding of Runecrafting, of course. The basics of Runecrafting were preserved when the first Tower was destroyed, but many of the more advanced secrets remain unknown.")]],
       ["Where are we, exactly?", [npc("You will have noticed that, whenever you use a Runecrafting altar, you enter another place: a self-contained island, or cave, or some other place, which contains the true altar."), npc("These temples are not exactly on Gielinor. They are pocket dimensions unto themselves: areas of folded space created by the energy of the rune altar."), me("So, we're in something similar?"), npc("Quite right. This is a shadow of the Wizards' Tower, created by our own magic. What better place to study the mysteries of Runecrafting?")]],
@@ -206,9 +206,9 @@ function bind(player) {
   talk(player, "korvak", [npc("Ooh, shiny. What shall I put it on?"), choose(tiara && ["The tiara.", [make(TIARA, "omni-tiara", "There! A pretty tiara for a pretty head.")]], staff && ["The runecrafting staff.", [make("runecrafting-staff", "omni-talisman-staff", "There! It won't come off again. Nothing ever does.")]], ["Never mind."])]);
 }
 function korvak(player) {
-  talk(player, "korvak", [npc("AAAAAAAAAAH!"), npc("Don't sneak up on me like that."), me("Uh, sorry."), choose(
-    ["Why are you so jumpy?", [npc("I am not jumpy! I am insane. There is a difference."), me("If you are insane, wouldn't you think you were sane and so be insensible to the insanity that is you?"), npc("Yebno."), me("Beg your pardon?"), npc("Yebno. It's a fast way of saying Yes Maybe No. Since I didn't know the answer to your question I gave you all of the answers."), me("How did you end up in your rather peculiar mindset?"),
-      npc("They sent me to the place. They knew the dark wizards were there and someone had betrayed them. Us. So they sent me to spy. To the place."), npc("They sent me and would not let me come back."), me("Who sent you? What betrayal?"), npc("He sits there with the spinning light, always thinking. One of us led them to the place where the pickaxe hammers and so the betrayal happened."), npc("Please don't make me talk about it."), me("Okay, we don't have to talk about it.")]],
+  talk(player, "korvak", [npc("AAAAAAAAAAH!", "scared"), npc("Don't sneak up on me like that.", "angry"), me("Uh, sorry.", "confused"), choose(
+    ["Why are you so jumpy?", [npc("I am not jumpy! I am insane. There is a difference.", "angry"), me("If you are insane, wouldn't you think you were sane and so be insensible to the insanity that is you?", "confused"), npc("Yebno.", "shifty"), me("Beg your pardon?", "confused"), npc("Yebno. It's a fast way of saying Yes Maybe No. Since I didn't know the answer to your question I gave you all of the answers.", "happy"), me("How did you end up in your rather peculiar mindset?", "quiz"),
+      npc("They sent me to the place. They knew the dark wizards were there and someone had betrayed them. Us. So they sent me to spy. To the place.", "scared"), npc("They sent me and would not let me come back.", "sad"), me("Who sent you? What betrayal?", "shifty"), npc("He sits there with the spinning light, always thinking. One of us led them to the place where the pickaxe hammers and so the betrayal happened.", "sad"), npc("Please don't make me talk about it.", "scared"), me("Okay, we don't have to talk about it.", "sad")]],
     ["Can you repair my pouches?", [run(() => repair(player))]],
     player.getAttribute(ASKED) === true && ["Can I have a pouch?", [choose(["Medium pouch (free)", [run(() => buyPouch(player, "medium"))]], ["Large pouch (25,000 coins)", [run(() => buyPouch(player, "large"))]], ["Giant pouch (50,000 coins)", [run(() => buyPouch(player, "giant"))]], ["Never mind."])]],
     ["Can you do something with an omni-talisman?", [run(() => bind(player))]],

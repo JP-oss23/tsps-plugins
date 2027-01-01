@@ -180,6 +180,8 @@ function start(api) {
 
   for (const gone of ["onPlayerLogout", "onPlayerDisconnect"]) api[gone](({ player }) => Project.leave(player));
   // A server that stopped in the middle of a game: its altars are gone, so back to the guild.
+  // No random event finds anyone in a team.
+  api.onCustomEvent("random-events:eligibility", (request) => { if (Project.memberOf(request.player)) request.allowed = false; });
   api.onPlayerLogin(({ player }) => { if (strip(player, Project.KIT) && !Project.inGuild(at(player))) player.moveTo(tile(TILES.back)); });
 
   api.registerCommand("gop", (event) => {

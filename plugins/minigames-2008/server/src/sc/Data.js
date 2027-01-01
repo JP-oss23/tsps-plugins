@@ -19,7 +19,7 @@ const SHOP = { ...box(3169, 3172, 10002, 10005), door: spot(3168, 10003) };
 const PORTAL = { ...box(3164, 3166, 10000, 10002), middle: spot(3165, 10001) };
 /** The rocks between the torches, that kept everyone out. */
 const ROCKS = [[14450, 3168, 10024]];
-const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3171, 10003)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3184, 10003)]];
+const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3171, 10003)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3154, 10010)], ["mystic-5", spot(3157, 10011)], ["mystic-2", spot(3184, 10003)]];
 
 /** The square that holds one of each plot, copied to a free square too. */
 const TEMPLATE = { x: 18 * 64, y: 90 * 64, chunkX: 18 * 8, chunkY: 90 * 8 };

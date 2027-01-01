@@ -2,10 +2,10 @@
 
 // The two pens of the mystics' camp, and the game that starts from them.
 
-const { core } = require("./Game.js");
+const { api } = require("./Game.js");
 const Kit = require("./Kit.js");
 const { at, tile, inside, here, level, every } = Kit;
-const { PENS, LEAST, CLOCK, SKILLS, CAMP } = require("./Data.js");
+const { PENS, LEAST, CLOCK, SKILLS } = require("./Data.js");
 const Rules = require("./Rules.js");
 const Windows = require("./Windows.js");
 const Summon = require("../Summon.js");
@@ -13,6 +13,7 @@ const { Game, games, memberOf, message, listen } = require("./Island.js");
 
 const POINTS = "sc_points", BETRAYED = "sc_betrayed";
 const pens = [new Set(), new Set()];
+const away = new WeakMap();
 const settings = { least: LEAST };
 let wait = 0, running = false;
 
@@ -22,7 +23,12 @@ const penOf = (player) => pens.findIndex((pen) => pen.has(player));
 const sum = (team, kind) => [...pens[team]].reduce((total, player) => total + SKILLS[kind].reduce((levels, skill) => levels + level(player, skill), 0), 0);
 const strength = (team) => [sum(team, "combat"), sum(team, "skill")];
 const carries = (player) => [player.getInventory(), player.getEquipment()].some((container) => container.getItems().some((item) => item && item.getId() > 0));
-function follower(player) { return Summon.familiarOf(player) !== null || [...core().World.getNpcs()].some((npc) => npc?.getOwner?.() === player && npc.getFollowing?.() === player); }
+/** A pet or a familiar. What a random event sends after a player doesn't count. */
+function follower(player) {
+  const request = { player, pet: null };
+  api().emitCustomEvent("pets:current", request);
+  return Boolean(request.pet) || Summon.familiarOf(player) !== null;
+}
 
 /** Into a pen; returns why not, or null. */
 function join(player, team) {
@@ -56,11 +62,24 @@ function climb(player, team) {
   player.moveTo(tile(to));
   return null;
 }
+/** A mystic puts you in the pen of the weaker team. */
+function assign(player) {
+  const [blue, red] = [0, 1].map((team) => strength(team).reduce((a, b) => a + b, 0)), team = blue < red ? 0 : red < blue ? 1 : pens[0].size > pens[1].size ? 1 : 0, refusal = join(player, team);
+  if (refusal || penOf(player) < 0) return refusal;
+  player.getMovementQueue().reset();
+  player.moveTo(tile(PENS[team].enter));
+  return null;
+}
+/** Whether something else than the stile took them out of the pen: for some ticks, as climbing takes the server one. */
+function outside(player, team) {
+  away.set(player, inside(at(player), PENS[team]) ? 0 : (away.get(player) ?? 0) + 1);
+  return away.get(player) > 2;
+}
 function run() {
   if (running) return;
   running = true;
   every(() => {
-    pens.forEach((pen, team) => { for (const player of [...pen]) if (!here(player) || !inside(at(player), PENS[team]) && !inside(at(player), CAMP)) leave(player); });
+    pens.forEach((pen, team) => { for (const player of [...pen]) if (!here(player) || outside(player, team)) leave(player); });
     if (!pens[0].size && !pens[1].size) { wait = 0; running = false; return false; }
     if (!pens.every((pen) => pen.size >= settings.least)) wait = 0;
     else if (!wait) wait = CLOCK.wait;
@@ -96,4 +115,4 @@ function ended(game, won) {
 
 const start = () => listen(ended);
 
-module.exports = { start, join, leave, climb, penOf, points, spend, settings, pens, begin, POINTS, BETRAYED, hurry: () => { if (wait > 2) wait = 2; }, games, message };
+module.exports = { start, join, leave, climb, assign, carries, penOf, points, spend, settings, pens, begin, POINTS, BETRAYED, hurry: () => { if (wait > 2) wait = 2; }, games, message };

@@ -19,6 +19,7 @@
       "fog-shop": "interface",
       "fog-waiting": "interface",
       "sc-hud": "interface",
+      "sc-give": "interface",
       "sc-teams": "interface",
       "sc-kiln": "interface",
       "sc-result": "interface",

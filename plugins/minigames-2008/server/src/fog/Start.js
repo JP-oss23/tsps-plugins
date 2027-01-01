@@ -39,6 +39,7 @@ function useTunnel(player) {
   Talk.start(server(), player, id("fiara"), [Talk.note("Do you want to leave the arena? You will forfeit the match."), Talk.choose(["Leave the arena.", [Talk.run(() => { if (sideOf(player) === side) side.match.forfeit(side); })]], ["Stay."])]);
 }
 function enterWaiting(player) {
+  if (player.getAttribute(Lobby.MET) !== true) return People.stop(player);
   const refusal = Lobby.join(player);
   if (refusal) Talk.start(server(), player, id("fiara"), [Talk.note(refusal)]);
 }
@@ -53,7 +54,8 @@ function start(api) {
   Rewards.start();
   Lobby.start();
   for (const attribute of [Lobby.RATING, Lobby.MARKS, Lobby.PLAYED, Lobby.WON]) api.persistAttribute(attribute, 0);
-  api.persistAttribute(Lobby.MET, false);
+  for (const attribute of [Lobby.MET, ...People.KEPT]) api.persistAttribute(attribute, false);
+  api.persistAttribute(People.CALLED, "");
 
   const passage = object("passageway"), out = object("l30224"), board = object("scoreboard");
   const spawn = (one, place, type = 10) => ({ id: one, position: { x: place.x, y: place.y, z: place.z ?? 0 }, type, face: place.face ?? 0 });
@@ -102,6 +104,8 @@ function start(api) {
     message(event.player, "You should hold on to that while you take part in the Fist of Guthix.");
   });
 
+  // No random event finds anyone who waits or plays.
+  api.onCustomEvent("random-events:eligibility", (request) => { if (sideOf(request.player) || Lobby.waiting.has(request.player)) request.allowed = false; });
   fighting(api, stones);
 
   for (const gone of ["onPlayerLogout", "onPlayerDisconnect"]) api[gone](({ player }) => {

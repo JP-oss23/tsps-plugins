@@ -11,6 +11,8 @@ const Windows = require("./Windows.js");
 const { Match, MATCH_ITEMS, SUPPLY_SLOTS, matches, supply, sideOf, message, listen } = require("./Match.js");
 
 const RATING = "fog_rating", MARKS = "fog_marks", MET = "fog_met", PLAYED = "fog_played", WON = "fog_won";
+/** How many ticks in a row someone who waits was seen outside the room: coming in takes the server one. */
+const away = new WeakMap();
 const waiting = new Set(), results = [];
 const settings = { least: QUEUE.least, some: QUEUE.some };
 let countdown = 0, running = false;
@@ -31,7 +33,6 @@ function forbidden(player) {
 
 /** Into the waiting room; returns why not, or null. */
 function join(player) {
-  if (player.getAttribute(MET) !== true) return "You should talk to Fiara before you go through here.";
   if (waiting.size + matches.size * 2 >= QUEUE.most) return "The arena is full at the moment. Try again shortly.";
   const item = forbidden(player);
   if (item) return `You can't take ${item.getDefinition().getName().toLowerCase()} into the arena.`;
@@ -55,7 +56,7 @@ function run() {
   if (running) return;
   running = true;
   every(() => {
-    for (const player of [...waiting]) if (!Kit.here(player) || !inside(at(player), WAITING) && !fresh(player)) leave(player, { stay: true });
+    for (const player of [...waiting]) if (!Kit.here(player) || outside(player)) leave(player, { stay: true });
     if (!waiting.size) { countdown = 0; running = false; return false; }
     const most = waiting.size >= settings.least ? QUEUE.soon : waiting.size >= settings.some ? QUEUE.later : 0;
     countdown = most === 0 ? 0 : countdown > 0 ? Math.min(countdown, most) : most;
@@ -63,8 +64,11 @@ function run() {
     for (const player of waiting) Windows.drawWait(player, countdown > 0 ? `Pairing in ${Kit.time(countdown)} (${waiting.size} waiting)` : `Waiting for players: ${waiting.size}/${settings.some}`, rating(player));
   });
 }
-/** Someone who came in this tick still stands in the lobby for the server. */
-const fresh = (player) => inside(at(player), LOBBY) && Kit.distance(at(player), LOBBY.return) <= 3;
+/** Whether something else than the passageway took them away. */
+function outside(player) {
+  away.set(player, inside(at(player), WAITING) ? 0 : (away.get(player) ?? 0) + 1);
+  return away.get(player) > 2;
+}
 
 /** Everyone who waits is paired at random; with an odd number the last one waits on. */
 function pair() {

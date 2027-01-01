@@ -46,7 +46,7 @@ function start() {
 
 function drawMatch(player, { hunted, own, other, name, elapsed, note }) {
   showHud(player, HUD);
-  write(player, HUD, AT.role, hunted ? "<col=0dc10d>You are the hunted" : "<col=ff4040>You are the hunter");
+  write(player, HUD, AT.role, hunted ? `<col=0dc10d>Hunted by: ${name}` : `<col=ff4040>Hunting: ${name}`);
   write(player, HUD, AT.own, `Your charge: ${own} / ${CHARGE.most}`);
   write(player, HUD, AT.other, `${name}: ${other}`);
   write(player, HUD, AT.time, `Time left: ${time(ROUND.ticks - elapsed)}`);

@@ -110,6 +110,7 @@ class Game {
     this.cape(member);
     Kit.showAttack(player, true);
     player.getPacketSender().sendPlayerOption(ROB, "Pickpocket", false);
+    player.getPacketSender().sendPlayerOption(GIVE, "Give-to", false);
     message(player, `You are on the ${TEAMS[team]} team. Gather sacred clay, make things of it at a creation kiln and bring them to your base!`);
   }
   cape(member) { wear(member.player, "CAPE_SLOT", `cape-${TEAMS[member.team]}`); }
@@ -409,6 +410,7 @@ class Game {
     player.getPacketSender().sendInterfaceRemoval();
     Kit.showAttack(player, false);
     player.getPacketSender().sendPlayerOption(ROB, "", false);
+    player.getPacketSender().sendPlayerOption(GIVE, "", false);
     if (!stay) player.moveTo(tile(CAMP.arrive));
   }
   end(winner = Rules.winner(this.scores)) {
@@ -438,6 +440,8 @@ class Game {
 
 /** The place of "Take-from" in Castle Wars; the clans have the fifth. */
 const ROB = 7;
+/** The place that "Give-to" had in the original. */
+const GIVE = 4;
 /** Nothing of the island leaves it, and nobody brought anything of their own. */
 function empty(player) {
   for (const container of [player.getInventory(), player.getEquipment()]) { container.resetItems().refreshItems(); }
@@ -449,4 +453,4 @@ function bestTool(player, { tool, skill }) {
   return [5, 4, 3, 2, 1].find((kind) => level(player, skill) >= levelFor(kind) && (hand === id(`${tool}-${kind}`) || count(player, `${tool}-${kind}`))) ?? 0;
 }
 
-module.exports = { Game, games, memberOf, worth, empty, bestTool, message, ROB, TABLES, listen: (work) => { onEnd = work; } };
+module.exports = { Game, games, memberOf, worth, empty, bestTool, message, ROB, TABLES, GIVE, listen: (work) => { onEnd = work; } };

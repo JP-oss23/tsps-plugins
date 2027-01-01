@@ -17,7 +17,7 @@ const Rewards = require("./Rewards.js");
 const Windows = require("./Windows.js");
 const Summon = require("../Summon.js");
 
-const { memberOf, message, ROB } = Island;
+const { memberOf, message, ROB, GIVE } = Island;
 const VIAL = 229, CLASSES = [1, 2, 3, 4, 5];
 const object = (alias) => as("object", alias), item = (alias) => as("item", alias);
 const say = (player, text) => Talk.start(server(), player, id("head-mystic"), [Talk.note(text)]);
@@ -84,10 +84,14 @@ function pickpocket(member, target) {
   give(player, itemId, amount);
   message(player, `You pick ${name(victim)}'s pocket.`);
 }
+/** Whether someone of the same team stands near; says so if not. */
+function friend({ player, game, team }, target) {
+  if (game.members.get(target)?.team !== team) return void message(player, "You cannot give an item to a player on the opposite team!");
+  return distance(at(player), at(target)) <= 3 || void message(player, "They are too far away.");
+}
 function hand(member, target, itemId, amount) {
-  const { player, game } = member, friend = game.members.get(target);
-  if (!friend || friend.team !== member.team) return message(player, "You can only give things to your own team.");
-  if (distance(at(player), at(target)) > 3) return message(player, "They are too far away.");
+  const { player } = member;
+  if (!friend(member, target)) return;
   if (!Kit.fits(target, itemId, amount)) return message(player, `${name(target)} can't carry that.`);
   take(player, itemId, amount);
   give(target, itemId, amount);
@@ -146,12 +150,14 @@ function start(api) {
   Camp.lay(api, Maps);
   Maps.lay(api, TEMPLATE.x, TEMPLATE.y, require("./template.json"));
   Maps.offer(api, TEMPLATE.x, TEMPLATE.y, require("./template.json"));
-  Windows.start((player, row, kind, amount) => { const member = memberOf(player); if (member) member.game.make(member, row, kind, amount); });
+  Windows.start((player, row, kind, amount) => { const member = memberOf(player); if (member) member.game.make(member, row, kind, amount); },
+    (player, target, itemId, amount) => { const member = memberOf(player); if (member) hand(member, target, itemId, Math.min(amount, count(player, itemId))); });
   Lobby.start();
   Rewards.start();
   api.persistAttribute(Lobby.POINTS, 0);
   api.persistAttribute(Lobby.BETRAYED, 0);
   api.persistAttribute("sc_inside", false);
+  api.persistAttribute(People.TRAINED, false);
 
   const spawn = (one, place) => ({ id: one, position: place, type: 10, face: 0 });
   api.registerDefinitionSource("object_spawns", { name: "stealing-creation-deposit-box", load: () => [spawn(object("l39830"), CAMP.deposit)] });
@@ -165,13 +171,14 @@ function start(api) {
     if (stiles.has(objectId)) return handle(() => { const refusal = Lobby.climb(player, stiles.get(objectId)); if (refusal) say(player, refusal); });
     if (objectId === object("l39830")) return handle(() => depositBox(event));
     if (objectId === object("l39531") || objectId === object("l39532")) return handle(() => message(player, "You find nothing of interest."));
-    if (objectId === object("l39515")) return handle(() => say(player, "The portal brings players back from the island. Climb the stile of a team's pen to join them for a game."));
+    if (objectId === object("l39515")) return handle(() => People.portal(player));
     const work = works.get(objectId), member = memberOf(player);
     if (!work) return;
     handle(() => { if (member && player.getHitpoints() > 0) work(member, event, place); });
   });
 
-  for (const [who, talk] of Object.entries({ "head-mystic": People.head, "rewards-mystic": People.rewards, "mystic-1": People.outside, "mystic-3": (player) => People.mystic(player, "mystic-3") })) api.onNpcClick([id(who)], 1, ({ player }) => { talk(player); return true; });
+  for (const [who, talk] of Object.entries({ "head-mystic": People.head, "rewards-mystic": People.rewards, ...Object.fromEntries([1, 2, 3, 5].map((one) => [`mystic-${one}`, (player) => People.mystic(player, `mystic-${one}`)])) })) api.onNpcClick([id(who)], 1, ({ player }) => { talk(player); return true; });
+  api.onNpcClick([id("mystic-2")], 3, ({ player, npc }) => { People.teleport(player, npc); return true; });
   api.onNpcClick([id("head-mystic")], 3, ({ player }) => { People.join(player); return true; });
   api.onNpcClick([id("rewards-mystic")], 3, ({ player }) => { Rewards.open(player); return true; });
   for (const kind of CLASSES) {
@@ -209,9 +216,10 @@ function start(api) {
   });
   api.onPlayerOption((event) => {
     const member = memberOf(event.player);
-    if (event.handled || !member || event.option !== ROB) return;
+    if (event.handled || !member || event.option !== ROB && event.option !== GIVE) return;
     event.handled = true;
-    pickpocket(member, event.target);
+    if (event.option === ROB) return pickpocket(member, event.target);
+    if (friend(member, event.target)) Windows.openGive(event.player, event.target);
   });
   const capes = new Set([item("cape-blue"), item("cape-red")]);
   api.onItemDropPolicy((event) => {
@@ -318,6 +326,7 @@ function fighting(api, capes) {
   api.onCanUnequip((event) => { if (memberOf(event.player) && capes.has(event.item?.getId?.())) { event.allow = false; message(event.player, "You can't remove your team's colours."); } });
 
   const busy = (player) => memberOf(player) || Lobby.penOf(player) >= 0;
+  api.onCustomEvent("random-events:eligibility", (request) => { if (busy(request.player)) request.allowed = false; });
   api.onCanTeleport((event) => { if (!busy(event.player)) return; event.allow = false; message(event.player, "A magical force prevents you from teleporting from here."); });
   api.onCanTrade((event) => { if (busy(event.player) || event.target && busy(event.target)) event.allow = false; });
   api.onCanBank((event) => { if (busy(event.player)) event.allow = false; });

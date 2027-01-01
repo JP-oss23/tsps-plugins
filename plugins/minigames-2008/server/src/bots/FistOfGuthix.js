@@ -18,7 +18,7 @@ const STONE = /^Stone of power$/;
 
 const text = ({ sdk }, widget) => sdk.client.read.getWidgetText(widget) ?? "";
 const inArena = (ctx) => inBox(me(ctx), ARENA_BOX);
-const isHunted = (ctx) => /hunted/.test(text(ctx, Windows.ROLE));
+const isHunted = (ctx) => /Hunted by/.test(text(ctx, Windows.ROLE));
 const handsOf = ({ sdk }) => HANDS.map((slot) => sdk.client.read.getEquipmentItem(slot)).filter((item) => item && !STONE.test(item.name)).map((item) => item.name);
 const running = (ctx) => !/Get ready/.test(text(ctx, Windows.NOTE));
 /** The other player, by the name that the game shows. */
