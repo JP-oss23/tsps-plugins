@@ -30,7 +30,7 @@ Go to the guild, the waiting room or a pen. The game asks once: *Yes, add bots* 
 
 ## What they do
 
-- **Great Orb Project**: join a team, follow the portal, stand behind the altar and attract their orbs. One in five repels the orbs of the others and makes barriers.
+- **Great Orb Project**: join a team, follow the portal, stand behind the altar and attract their orbs. By turns (one in five) they repel the orbs of the others and make barriers.
 - **Fist of Guthix**: as the hunted take the stone, gather charge near the middle, move away from the hunter, and use bandages and the tele-orb when they are weak. They don't use the houses. As the hunter they chase and attack.
 - **Stealing Creation**: gather clay, make a set of better tools for each class, bring what they make to the base. Some are fighters, who arm themselves and attack.
 

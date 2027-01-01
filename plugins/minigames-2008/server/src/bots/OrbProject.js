@@ -6,8 +6,8 @@ const { ALTARS, TOWER, TILES, GUILD, WAND } = require("../gop/Data.js");
 const Windows = require("../gop/Windows.js");
 const { apart, nearest, hash, me, wait, until, pack, worn, locs, npcs, walk, tap, use, talk, answer, pageOf, again } = require("./Play.js");
 
-/** Of so many bots one keeps the other team's orbs away. */
-const GUARDS = 5;
+/** One in so many turns a bot keeps the other team's orbs away, and the ticks of a turn. By turns, as a small team could be all guards. */
+const GUARDS = 5, TURN = 25;
 /** Ticks that one click on an orb is given before the next. */
 const PULL = 6;
 /** Ticks without progress after which it tries something else, and the activity below which it makes a barrier. */
@@ -35,6 +35,8 @@ function stand(orb, altar, far, turn = 0) {
   const step = WAND.range - 1, gone = Math.max(Math.abs(orb.x - altar.x), Math.abs(orb.y - altar.y));
   return { x: Math.round(orb.x - (orb.x - altar.x) * step / gone) + (turn ? dx : 0), y: Math.round(orb.y - (orb.y - altar.y) * step / gone) + (turn ? dy : 0) };
 }
+/** Whether it is this bot's turn to keep the other team's orbs away. */
+const guarding = ({ sdk, state }) => hash(`${Math.floor(sdk.client.read.tick() / TURN)} ${state.number}`) % GUARDS === 0;
 /** Keeps whether an orb gets anywhere: after a while in which it came no nearer to the altar, it is pulled from another side, and other orbs go first. */
 function follow({ sdk, state }, orb, altar) {
   const now = sdk.client.read.tick(), orbs = state.orbs ??= new Map(), gone = apart(orb, altar);
@@ -71,7 +73,7 @@ const tasks = [
     name: "move an orb", when: (ctx) => teamOf(ctx) && middle(ctx) && orbs(ctx, teamOf(ctx)).length,
     async run(ctx) {
       const { state } = ctx, team = teamOf(ctx), rival = team === "yellow" ? "green" : "yellow", altar = middle(ctx);
-      const guards = state.number % GUARDS === GUARDS - 1 && orbs(ctx, rival).length > 0, all = orbs(ctx, guards ? rival : team).sort((a, b) => apart(a, altar) - apart(b, altar));
+      const guards = guarding(ctx) && orbs(ctx, rival).length > 0, all = orbs(ctx, guards ? rival : team).sort((a, b) => apart(a, altar) - apart(b, altar));
       const turns = (one) => state.orbs?.get(one.index)?.turn ?? 0, least = Math.min(...all.map(turns)), fresh = all.filter((one) => turns(one) === least);
       const orb = fresh.find(({ index }) => index === state.orb) ?? fresh[state.number % fresh.length];
       state.orb = orb.index;
@@ -116,7 +118,7 @@ const tasks = [
 module.exports = {
   id: "great_orb_project",
   name: "Great Orb Project",
-  description: "Plays The Great Orb Project: joins a team in the Runecrafters' Guild, follows the portals from altar to altar and pulls its team's orbs in; one in five repels the other team's. Needs 50 Runecraft and Rune Mysteries.",
+  description: "Plays The Great Orb Project: joins a team in the Runecrafters' Guild, follows the portals from altar to altar and pulls its team's orbs in; now and then it repels the other team's. Needs 50 Runecraft and Rune Mysteries.",
   activity: "great-orb-project",
   params: { team: { type: "choice", label: "Team", choices: ["any", "yellow", "green"], default: "any" }, again },
   onStart({ sdk, state }) { state.number = hash(sdk.client.read.getPlayer().name); },

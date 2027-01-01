@@ -125,6 +125,8 @@ function start(api) {
   }, core().PlayerRights?.ADMINISTRATOR, "Fist of Guthix: in, start, skip, players <number>.");
 }
 
+/** Ticks between two reminders that a stone of power keeps its holder from fighting. */
+const STONE_REMINDER = 50;
 /** Who may do what while a match is on. */
 function fighting(api, stones) {
   const pair = (attacker, target) => {
@@ -136,7 +138,12 @@ function fighting(api, stones) {
     if (!one && !two) return;
     const refuse = (text) => { event.allow = false; if (text) event.message = text; };
     if (!match || !match.running) return refuse("You can't attack yet.");
-    if (Match.holdsStone(one.player)) return refuse("You can't fight while you hold a stone of power.");
+    // Auto-retaliate tries again on every hit, so it is said once in a while.
+    if (Match.holdsStone(one.player)) {
+      const said = match.clock - (one.told ?? -STONE_REMINDER) < STONE_REMINDER;
+      if (!said) one.told = match.clock;
+      return refuse(said ? null : "You can't fight while you hold a stone of power.");
+    }
     if (two.house) return refuse("You can't reach them in there.");
     if (one.house) return refuse("You can't attack from inside a house.");
     event.allow = true;
