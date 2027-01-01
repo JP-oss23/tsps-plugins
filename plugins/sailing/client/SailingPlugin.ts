@@ -1,4 +1,5 @@
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
+import type { MenuEntry } from "@runelite/api/Menu";
 import type { ChatMessage } from "@runelite/api/events";
 import {
     SAILING_BT_IN_TRIAL, SAILING_CHARTING_GENERIC_BOARD_PORT_SARIM_COMPLETE,
@@ -10,8 +11,7 @@ import { Plugin } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { OverlayPosition } from "@runelite/client/ui/overlay/OverlayPosition";
 import { Text } from "@runelite/client/util/Text";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { AssistantPanelOverlay } from "../skillassistants/AssistantPanelOverlay";
 import type { OsrsClient } from "../../OsrsClient";
 import type { LocOutline, WidgetOverlay, WorldMapOverlayContext } from "../ClientPluginManager";
@@ -36,8 +36,10 @@ export class SailingPlugin extends Plugin {
         description: "Track navigation, sail trims, rapids and sea chart progress.",
     };
     static config = config;
+    static subscribe = { onPostMenuSort: {} };
     private readonly options = inject(config);
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
+    private readonly runeLite = new ClientImpl(this.client);
     private readonly notifier = new Notifier(this.client);
     private previous?: { id: number; x: number; z: number; hp: number };
     private gust = 0;
@@ -155,21 +157,26 @@ export class SailingPlugin extends Plugin {
         if (view >= 0 && (mode === "all" || view !== this.boatId())) return "";
     }
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (context.surface !== "world" || this.boatId() < 0 || entries.length < 2) return entries;
+    onPostMenuSort(): void {
+        if (this.boatId() < 0) return;
         const trial = this.client.varManager.getVarbit(SAILING_BT_IN_TRIAL) !== 0;
         const cargo = this.options.cargo() && !trial;
         const sails = this.options.sails() && !this.client.varManager.getVarbit(SAILING_SIDEPANEL_PLAYER_AT_HELM);
         const leave = trial && this.options.trials();
-        if (!(cargo || sails || leave) || /^(use|cast)\b/i.test(entries[0].option)) return entries;
-        const rank = (entry: SimpleMenuEntry) => {
-            const name = Text.standardize(entry.target ?? "");
-            if (/^(examine|cancel)$/i.test(entry.option)) return 2;
-            if (cargo && /\bcargo hold$/.test(name)) return -1;
-            if (sails && /\bsails?$/.test(name)) return 1;
-            if (leave && /^(stop-navigating|escape)$/i.test(entry.option)) return 1;
+        if (!(cargo || sails || leave)) return;
+        const menu = this.runeLite.getMenu();
+        const entries = menu.getMenuEntries();
+        if (/^(use|cast)\b/i.test(entries.at(-1)?.getOption() ?? "") || entries.some((entry) => entry.getWidget())) return;
+        /** Higher is nearer the top. */
+        const rank = (entry: MenuEntry) => {
+            const name = Text.standardize(entry.getTarget());
+            const option = entry.getOption();
+            if (/^(examine|cancel)$/i.test(option)) return -2;
+            if (cargo && /\bcargo hold$/.test(name)) return 1;
+            if (sails && /\bsails?$/.test(name)) return -1;
+            if (leave && /^(stop-navigating|escape)$/i.test(option)) return -1;
             return 0;
         };
-        return entries.slice().sort((a, b) => rank(a) - rank(b));
+        menu.setMenuEntries(entries.sort((a, b) => rank(a) - rank(b)));
     }
 }

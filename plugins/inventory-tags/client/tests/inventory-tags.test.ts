@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientState } from "../game/ClientState";
 import { InventoryTagsConfig, clampFillOpacity } from "../game/plugins/inventorytags/InventoryTagsConfig";
@@ -7,16 +8,17 @@ import { InventoryTagsPlugin } from "../game/plugins/inventorytags/InventoryTags
 import { MenuSwapperPlugin } from "../game/plugins/menuswapper/MenuSwapperPlugin";
 import {
     INVENTORY_TAG_OPTION,
-    addInventoryTagMenu,
     canonicalItemId,
     parseTag,
     serializeTag,
     tagSpriteRgba,
 } from "../game/plugins/inventorytags/inventoryTags";
-import { MenuTargetType } from "../rs/MenuEntry";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
-import { applyMenuTransform, setMenuTransform, type MenuTransformContext } from "../ui/menu/menuTransforms";
-import { transformWidgetMenuEntries } from "../widgets/menu/utils";
+import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
+import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
+import type { MenuTransformContext } from "../ui/menu/menuTransforms";
+import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const SHIFT = 81;
 const RED = 0xff0000, GREEN = 0x00ff00, BLUE = 0x0000ff;
@@ -42,22 +44,6 @@ assert.equal(canonicalItemId(17000, (id) => objs[id]), 995);
 assert.equal(canonicalItemId(995, (id) => objs[id]), 995);
 assert.equal(canonicalItemId(42), 42, "no definitions: unchanged");
 
-// --- The submenu: colours in use (not the item's own), Pick, Reset when tagged; above Cancel
-const base: SimpleMenuEntry[] = [
-    { option: "Eat", target: "Shark" },
-    { option: "Drop", target: "Shark" },
-    { option: "Examine", target: "Shark" },
-    { option: "Cancel", target: "" },
-];
-const noop = { setTag() {}, pick() {}, reset() {} };
-let menu = addInventoryTagMenu(base, "Shark", { tag: undefined, colors: [RED, GREEN], ...noop });
-assert.deepEqual(options(menu), ["Eat", "Drop", "Examine", INVENTORY_TAG_OPTION, "Cancel"]);
-assert.deepEqual(options(menu[3].subEntries!), ["<col=ff0000>Color</col>", "<col=00ff00>Color</col>", "Pick"]);
-assert.equal(menu[3].targetType, MenuTargetType.NONE);
-menu = addInventoryTagMenu(base, "Shark", { tag: RED, colors: [RED, GREEN], ...noop });
-assert.deepEqual(options(menu[3].subEntries!), ["<col=00ff00>Color</col>", "Pick", "Reset"], "own colour left out, Reset shown");
-assert.equal(base.length, 4, "the input menu is not modified");
-
 // --- Outline traces transparent pixels touching the sprite; fill is the sprite's shape -----
 //  . . .
 //  . X .
@@ -71,26 +57,6 @@ assert.deepEqual([...outline.slice(4, 8)], [0, 0, 255, 255], "outline in the tag
 const fill = tagSpriteRgba(sprite, 3, 3, "fill", RED, 50);
 assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => alphaAt(fill, i)), [0, 0, 0, 0, 50, 0, 0, 0, 0]);
 
-// --- Core: an item's right-click menu reaches plugins from any interface -------------------
-let seen: MenuTransformContext[] = [];
-setMenuTransform((entries, context) => {
-    // Newer clients pass an item's left-click order too; tags are only on the opened menu.
-    if (context.menu) seen.push(context);
-    return entries;
-});
-const widgetMenu = (itemId: number, menu: boolean): MenuTransformContext =>
-    ({ surface: "widget", menu, widgetId: (387 << 16) | 17, childIndex: -1, itemId });
-applyMenuTransform(base, widgetMenu(1127, true));
-applyMenuTransform(base, widgetMenu(1127, false));
-applyMenuTransform(base, widgetMenu(-1, true));
-assert.deepEqual(seen.map((c) => c.surface === "widget" && c.itemId), [1127], "only an item's opened menu");
-const wornSlot = { uid: (387 << 16) | 17, itemId: -1, children: [{ itemId: 1127, hidden: true }, { itemId: 4151 }] };
-transformWidgetMenuEntries(wornSlot, base, true);
-transformWidgetMenuEntries({ ...wornSlot, uid: 387 << 16 }, base, true);
-transformWidgetMenuEntries({ ...wornSlot, children: [] }, base, true);
-assert.deepEqual(seen.map((c) => c.surface === "widget" && c.itemId), [1127, 4151], "only occupied worn slots expose the displayed item");
-setMenuTransform(undefined);
-
 const ITEMS: Record<number, number> = { 385: RED, 1127: GREEN };
 const inventorySlots = [{ slot: 0, itemId: 385, quantity: 1 }, { slot: 1, itemId: 995, quantity: 100 }];
 const equipmentSlots = [{ slot: 4, itemId: 1127, quantity: 1 }];
@@ -101,6 +67,15 @@ const groups: Record<number, any[]> = {
     387: [item((387 << 16) | 17, 1127, 200)],
     12: [{ uid: 12 << 16, children: [item(12 << 16, 385, 300)] }],
 };
+/** The item slots a player can right-click, by component. */
+const slot = (group: number, child: number, itemId: number, name: string, actions: string[]) =>
+    ({ uid: (group << 16) | child, parentUid: -1, groupId: group, fileId: child, childIndex: -1, itemId, name, x: 0, y: 0, width: 36, height: 32, actions, children: [] });
+const shark = slot(149, 0, 385, "Shark", ["Eat", "Drop", "Examine"]);
+const platebody: any = { ...slot(387, 17, -1, "Rune platebody", ["Remove", "Examine"]), children: [{ itemId: -1 }, { itemId: 1127 }] };
+const bankSide = slot(15, 3, 385, "Shark", ["Deposit-1", "Examine"]);
+const bankGrid = slot(12, 13, 385, "Shark", ["Withdraw-1", "Examine"]);
+const emptyWorn: any = { ...slot(387, 18, -1, "", ["Remove"]), children: [{ itemId: -1 }, { itemId: -1 }] };
+const components = new Map<number, any>([shark, platebody, emptyWorn, bankSide, bankGrid].map((w) => [w.uid, w]));
 const client: any = {
     gameState: 30,
     inventory: { getSlots: () => inventorySlots },
@@ -109,6 +84,10 @@ const client: any = {
     widgetManager: {
         getWidgetsForGroup: (group: number) => groups[group] ?? [],
         isEffectivelyHidden: () => false,
+        getWidgetFlags: () => ~1,
+        getWidgetOpMask: () => -1,
+        getWidgetByUid: (uid: number) => components.get(uid),
+        findComponentChild: (parent: any, index: number) => parent.children[index],
     },
 };
 
@@ -116,11 +95,16 @@ async function pluginChecks(): Promise<void> {
     const config = inject(ConfigManager);
     // Menu Swapper leaves other interfaces' item menus alone.
     const swapper = new MenuSwapperPlugin();
-    const worn = widgetMenu(1127, true);
+    const worn: MenuTransformContext = { surface: "widget", menu: true, widgetId: platebody.uid, childIndex: -1, itemId: 1127 };
+    const base: SimpleMenuEntry[] = [{ option: "Remove", target: "Rune platebody" }, { option: "Cancel", target: "" }];
     assert.equal(swapper.transformMenuEntries(base, worn), base, "menu swapper ignores worn items");
 
+    const bus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, bus) };
+    setMenuEventHooks(client.runeLite.menus);
     const plugin = new InventoryTagsPlugin(client);
     await plugin.start();
+    bus.register(plugin);
     for (const [id, color] of Object.entries(ITEMS)) plugin.setTag(Number(id), color);
     assert.equal(config.getConfiguration("inventorytags", "tag_385"), JSON.stringify({ color: "#ff0000" }), "RuneLite's tag_<itemId> key");
     plugin.setTag(996, BLUE);
@@ -128,33 +112,43 @@ async function pluginChecks(): Promise<void> {
     plugin.unsetTag(995);
     assert.ok(config.getConfiguration("inventorytags", "tag_995") == null, "Reset removes the key");
 
-    const inventoryMenu: MenuTransformContext = {
-        surface: "inventory", menu: true, widgetId: 149 << 16, childIndex: 0, itemId: 385,
-        target: { type: MenuTargetType.ITEM, id: 385, name: "Shark" },
+    /** An element's menu as the client builds it, opened with a right click. */
+    const derive = (widget: any, pass?: "opening") => deriveMenuEntriesForWidget(widget, false, client.widgetManager.getWidgetFlags,
+        client.widgetManager.getWidgetByUid, client.widgetManager.getWidgetOpMask, pass);
+    const open = (widget: any) => openPluginMenu(widgetEntriesToSimple(derive(widget, "opening") as any, { ui: {}, chosenWidget: widget, scheduleRender() {} }));
+    const tagMenu = (widget: any) => open(widget).find((e) => e.option === INVENTORY_TAG_OPTION)?.subEntries;
+    const click = (entries: SimpleMenuEntry[] | undefined, option: string) => {
+        const entry = entries?.find((e) => e.option === option);
+        assert.ok(entry, option);
+        clickMenuEntry(entry, () => entry.onClick?.());
     };
-    ClientState.setKeybindState(SHIFT, false);
-    assert.equal(plugin.transformMenuEntries(base, inventoryMenu), base, "no submenu without Shift");
+    assert.ok(!options(open(shark)).includes(INVENTORY_TAG_OPTION), "no submenu without Shift");
     ClientState.setKeybindState(SHIFT, true);
     try {
-        let out = plugin.transformMenuEntries(base, inventoryMenu);
-        assert.deepEqual(options(out), ["Eat", "Drop", "Examine", INVENTORY_TAG_OPTION, "Cancel"]);
-        assert.deepEqual(options(out[3].subEntries!), ["<col=00ff00>Color</col>", "Pick", "Reset"],
+        const menu = open(shark);
+        assert.deepEqual(options(menu), ["Eat", "Drop", "Examine", INVENTORY_TAG_OPTION, "Cancel"]);
+        assert.equal(menu[3].target, menu[2].target, "named after the item");
+        assert.match(menu[3].target ?? "", /Shark/);
+        assert.deepEqual(options(tagMenu(shark)!), ["<col=00ff00>Color</col>", "Pick", "Reset"],
             "the worn item's green offered; the item's own red left out");
-        out[3].subEntries![0].onClick!();
+        click(tagMenu(shark), "<col=00ff00>Color</col>");
         assert.equal(plugin.getTag(385), GREEN, "a Color entry tags the item");
-        out = plugin.transformMenuEntries(base, inventoryMenu);
-        out[3].subEntries!.find((e) => e.option === "Reset")!.onClick!();
+        click(tagMenu(shark), "Reset");
         assert.equal(plugin.getTag(385), undefined, "Reset removes the tag");
+        assert.deepEqual(options(tagMenu(shark)!), ["<col=00ff00>Color</col>", "Pick"], "no Reset without a tag");
         plugin.setTag(385, RED);
 
-        out = plugin.transformMenuEntries(base, worn);
-        assert.ok(options(out).includes(INVENTORY_TAG_OPTION), "worn equipment is tagged too");
-        const bankSide: MenuTransformContext = { surface: "widget", menu: true, widgetId: (15 << 16) | 3, childIndex: 2, itemId: 385 };
-        assert.ok(options(plugin.transformMenuEntries(base, bankSide)).includes(INVENTORY_TAG_OPTION), "bank side inventory");
-        const bankMain: MenuTransformContext = { surface: "widget", menu: true, widgetId: (12 << 16) | 13, childIndex: 2, itemId: 385 };
-        assert.equal(plugin.transformMenuEntries(base, bankMain), base, "the bank's own grid is not tagged (as in RuneLite)");
-        const leftClick: MenuTransformContext = { ...inventoryMenu, menu: false };
-        assert.equal(plugin.transformMenuEntries(base, leftClick), base, "only the opened menu gets entries");
+        click(tagMenu(platebody), "<col=ff0000>Color</col>");
+        assert.equal(plugin.getTag(1127), RED, "the item in a worn slot");
+        plugin.setTag(1127, GREEN);
+        assert.equal(tagMenu(emptyWorn), undefined, "an empty slot has nothing to tag");
+        assert.ok(tagMenu(bankSide), "bank side inventory");
+        assert.equal(tagMenu(bankGrid), undefined, "the bank's own grid is not tagged (as in RuneLite)");
+        assert.ok(!options(derive(shark)).includes(INVENTORY_TAG_OPTION), "only the opened menu gets it");
+        Object.assign(ClientState, { isSpellSelected: true, selectedSpellTargetMask: 0x20, selectedSpellActionName: "Use", selectedSpellName: "Knife" });
+        assert.deepEqual(options(derive(shark)), ["Use", "Cancel"]);
+        assert.equal(tagMenu(shark), undefined, "not while you use an item on it");
+        ClientState.isSpellSelected = false;
     } finally {
         ClientState.setKeybindState(SHIFT, false);
     }
@@ -208,9 +202,9 @@ async function pluginChecks(): Promise<void> {
     client.gameState = 10;
     assert.equal(signature(), "", "nothing while logged out");
     client.gameState = 30;
+    bus.unregister(plugin);
     await plugin.stop();
     assert.equal(signature(), "", "nothing once stopped");
-    assert.equal(plugin.transformMenuEntries(base, worn), base);
 }
 
 pluginChecks()

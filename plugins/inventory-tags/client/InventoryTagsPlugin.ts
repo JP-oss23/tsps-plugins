@@ -1,12 +1,14 @@
 import { GameState } from "@runelite/api/GameState";
-import { ConfigChanged } from "@runelite/api/events";
+import type { MenuEntry } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
+import { WORNITEMS } from "@runelite/api/gameval/InterfaceID";
+import { ConfigChanged, type MenuOpened } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { WidgetOverlay, WidgetOverlayDrawContext } from "../ClientPluginManager";
 import { InventoryTagsConfig, clampFillOpacity, type InventoryTagsDisplay } from "./InventoryTagsConfig";
 import {
@@ -51,6 +53,7 @@ export class InventoryTagsPlugin extends Plugin {
     };
 
     static config = InventoryTagsConfig;
+    static subscribe = { onMenuOpened: {} };
 
     private readonly configManager = inject(ConfigManager);
     private readonly config = this.configManager.getConfig(InventoryTagsConfig);
@@ -70,9 +73,12 @@ export class InventoryTagsPlugin extends Plugin {
         draw: (context) => this.draw(context),
     };
 
+    private readonly runeLite: ClientImpl;
+
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
     }
 
     protected async startUp(): Promise<void> {
@@ -139,15 +145,21 @@ export class InventoryTagsPlugin extends Plugin {
 
     // ------------------------------------------------------------------ menu
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || !context.menu || !ClientState.isShiftPressed()) return entries;
-        const itemId = context.surface === "world" ? -1 : context.itemId ?? -1;
-        const widgetId = context.surface === "world" ? 0 : context.widgetId ?? 0;
-        if (!(itemId >= 0) || !TAGGED_INTERFACES.has(widgetId >>> 16)) return entries;
-        if (entries.some((e) => e.option === "Inventory tag")) return entries;
-        const examine = entries.find((e) => String(e.option).toLowerCase() === "examine");
-        const target = examine?.target ?? (context.surface === "inventory" ? context.target.name : "");
-        return addInventoryTagMenu(entries, target, {
+    /** The item an option is for. A worn slot has none of its own: a child of it does. */
+    private itemOf(entry: MenuEntry): number {
+        const itemId = entry.getItemId();
+        if (itemId >= 0 || entry.getParam1() >>> 16 !== WORNITEMS) return itemId;
+        return entry.getWidget()?.getChild(1)?.getItemId() ?? -1;
+    }
+
+    onMenuOpened(event: MenuOpened): void {
+        if (!ClientState.isShiftPressed()) return;
+        // The item's lowest option, which is Examine for most.
+        const entries = event.getMenuEntries();
+        const index = entries.findIndex((entry) => this.itemOf(entry) >= 0 && TAGGED_INTERFACES.has(entry.getParam1() >>> 16));
+        if (index < 0 || entries[index].getType() === MenuAction.WIDGET_TARGET_ON_WIDGET) return;
+        const itemId = this.itemOf(entries[index]);
+        addInventoryTagMenu(this.runeLite.getMenu().createMenuEntry(index).setTarget(entries[index].getTarget()), {
             tag: this.getTag(itemId),
             colors: this.colorsInUse(),
             setTag: (color) => this.setTag(itemId, color),

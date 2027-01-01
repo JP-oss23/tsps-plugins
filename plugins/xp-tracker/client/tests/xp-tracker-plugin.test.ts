@@ -14,8 +14,12 @@ import {
     xpWorldType,
 } from "../game/plugins/xptracker/XpTrackerPlugin";
 import { SKILL_IDS, SkillId } from "../rs/skill/skills";
-import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
-import { applyMenuTransform, setMenuTransform, type MenuTransformContext } from "../ui/menu/menuTransforms";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { chooseDefaultMenuEntry, type SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
+import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
+import type { MenuTransformContext } from "../ui/menu/menuTransforms";
+import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const STATS = 320;
 const ENGINE_LOGGED_IN = 30;
@@ -31,22 +35,11 @@ assert.equal(EVENT_CLASSES.StatChanged, StatChanged);
     assert.deepEqual(seen, [SkillId.Fishing, 1234, 12, 14]);
 }
 
-// --- Core: a stats-tab skill's opened menu reaches plugins; other widget menus don't -------
+// --- Menu Swapper leaves the stats tab alone ------------------------------------------------
 {
-    const seen: MenuTransformContext[] = [];
-    setMenuTransform((entries, context) => {
-        seen.push(context);
-        return entries;
-    });
-    const ctx = (group: number, menu: boolean): MenuTransformContext =>
-        ({ surface: "widget", menu, widgetId: (group << 16) | 1, childIndex: -1, itemId: -1 });
-    applyMenuTransform([{ option: "View", target: "" }], ctx(STATS, true));
-    applyMenuTransform([{ option: "View", target: "" }], ctx(STATS, false));
-    applyMenuTransform([{ option: "Toggle Run", target: "" }], ctx(160, true));
-    assert.deepEqual(seen.map((c) => c.surface === "widget" && c.widgetId >>> 16), [STATS]);
-    setMenuTransform(undefined);
-    const swapped = new MenuSwapperPlugin().transformMenuEntries([{ option: "View", target: "" }], ctx(STATS, true));
-    assert.deepEqual(swapped.map((e) => e.option), ["View"], "Menu Swapper leaves the stats tab alone");
+    const context: MenuTransformContext = { surface: "widget", menu: true, widgetId: (STATS << 16) | 1, childIndex: -1, itemId: -1 };
+    const swapped = new MenuSwapperPlugin().transformMenuEntries([{ option: "View", target: "" }], context);
+    assert.deepEqual(swapped.map((e) => e.option), ["View"]);
 }
 
 // --- Core: plugins may supply several overlays --------------------------------------------
@@ -61,7 +54,11 @@ assert.equal(EVENT_CLASSES.StatChanged, StatChanged);
 
 // --- The plugin ------------------------------------------------------------------------------
 const varps = new Map<number, number>();
+const widget = (group: number, option: string) => ({ uid: (group << 16) | 21, parentUid: -1, groupId: group, fileId: 21, childIndex: -1, itemId: -1, x: 0, y: 0, width: 60, height: 30, actions: [option] });
+const skillTab = widget(STATS, "View <col=ff981f>Woodcutting</col> guide");
+const widgets = new Map([[skillTab.uid, skillTab]]);
 const client: any = {
+    widgetManager: { getWidgetFlags: () => ~1, getWidgetOpMask: () => -1, getWidgetByUid: (uid: number) => widgets.get(uid), findComponentChild: () => undefined },
     gameState: ENGINE_LOGIN_SCREEN,
     localPlayerName: "Alice",
     varManager: { getVarp: (id: number) => varps.get(id) ?? 0 },
@@ -74,6 +71,10 @@ async function main(): Promise<void> {
     let clock = 1_000_000;
     plugin.now = () => clock;
     await plugin.start();
+    const bus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, bus) };
+    setMenuEventHooks(client.runeLite.menus);
+    bus.register(plugin);
 
     const stat = (skill: SkillId, value: number, level = 10) => {
         xp.set(skill, value);
@@ -149,23 +150,28 @@ async function main(): Promise<void> {
     plugin.pauseAllSkills(false);
 
     // Stats tab: "Add to canvas" under "View", then "Remove from canvas".
-    const statsMenu: MenuTransformContext = { surface: "widget", menu: true, widgetId: (STATS << 16) | 21, childIndex: -1, itemId: -1 };
-    const menu: SimpleMenuEntry[] = [{ option: "View <col=ff981f>Woodcutting</col> guide", target: "" }, { option: "Cancel", target: "" }];
-    let out = plugin.transformMenuEntries(menu, statsMenu);
-    assert.deepEqual(out.map((e) => e.option), ["View <col=ff981f>Woodcutting</col> guide", MENUOP_ADD_CANVAS_TRACKER, "Cancel"]);
+    const derive = (on: unknown, pass?: "opening") => deriveMenuEntriesForWidget(on, false, client.widgetManager.getWidgetFlags,
+        client.widgetManager.getWidgetByUid, client.widgetManager.getWidgetOpMask, pass);
+    const open = () => openPluginMenu(widgetEntriesToSimple(derive(skillTab, "opening") as any, { ui: {}, chosenWidget: skillTab, scheduleRender() {} }));
+    const options = (rows: SimpleMenuEntry[]) => rows.map((e) => e.option.replace(/<.*?>/g, ""));
+    let out = open();
+    assert.deepEqual(options(out), ["View Woodcutting guide", MENUOP_ADD_CANVAS_TRACKER, "Cancel"]);
     assert.equal(out[1].target, "<col=ff981f>Woodcutting</col>");
-    out[1].onClick!();
+    assert.equal(chooseDefaultMenuEntry(derive(skillTab))?.option, out[0].option, "View stays the left click");
+    clickMenuEntry(out[1], () => out[1].onClick?.());
     assert.ok(plugin.hasOverlay(SkillId.Woodcutting));
     assert.equal(plugin.widgetOverlays().length, 1);
     const overlay = plugin.widgetOverlays()[0];
     assert.equal(overlay.movable?.name, "XpInfoBoxOverlayWoodcutting");
     assert.notEqual(overlay.signature(), "");
     assert.equal(overlay.signature(), overlay.signature(), "stable while nothing changes");
-    out = plugin.transformMenuEntries(menu, statsMenu);
+    out = open();
     assert.equal(out[1].option, MENUOP_REMOVE_CANVAS_TRACKER);
     config.setConfigValue(XpTrackerConfig, "skillTabOverlayMenuOptions", false);
-    assert.equal(plugin.transformMenuEntries(menu, statsMenu), menu, "option off");
+    assert.deepEqual(options(derive(skillTab)), ["View Woodcutting guide", "Cancel"], "option off");
     config.setConfigValue(XpTrackerConfig, "skillTabOverlayMenuOptions", true);
+    assert.deepEqual(options(derive(widget(160, "View Woodcutting guide"))), ["View Woodcutting guide", "Cancel"], "another interface");
+    assert.deepEqual(options(derive(widget(STATS, "View Total guide"))), ["View Total guide", "Cancel"], "not a skill");
     client.gameState = ENGINE_LOGIN_SCREEN;
     assert.deepEqual(plugin.widgetOverlays(), [], "no canvas boxes while logged out");
     client.gameState = ENGINE_LOGGED_IN;
@@ -248,9 +254,9 @@ async function main(): Promise<void> {
         "back on a normal world, its own save comes back, not the Deadman session");
     client.loginState = undefined;
 
+    bus.unregister(plugin);
     await plugin.stop();
     assert.deepEqual(plugin.widgetOverlays(), []);
-    assert.equal(plugin.transformMenuEntries(menu, statsMenu), menu);
 }
 
 main()

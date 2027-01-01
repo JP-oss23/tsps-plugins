@@ -437,12 +437,12 @@
             "id": "inventory-tags",
             "name": "Inventory Tags",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Add the ability to tag items in your inventory",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -804,12 +804,12 @@
             "id": "sailing",
             "name": "Sailing",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Track navigation, sail trims, rapids and sea chart progress.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -982,12 +982,12 @@
             "id": "tombs-of-amascut",
             "name": "Tombs of Amascut",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Raid tools for Apmeken, Akkha and Kephri, plus quick room transitions.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -1113,12 +1113,12 @@
             "id": "xp-tracker",
             "name": "XP Tracker",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Enable the XP Tracker panel",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
