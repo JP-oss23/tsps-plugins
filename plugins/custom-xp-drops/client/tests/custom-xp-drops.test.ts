@@ -214,6 +214,7 @@ async function main(): Promise<void> {
     bus.register(plugin);
     client.getIntStack = () => [(122 << 16) | 9, 0, 0, 0];
     client.getIntStackSize = () => 4;
+    plugin.onScriptPreFired(996);
     bus.post(new ScriptPreFired(996, {} as any));
     assert.notEqual(widgets.get((122 << 16) | 9).isHidden, true, "run on its own, its arguments are not on the stack");
     bus.post(new ScriptPreFired(996));

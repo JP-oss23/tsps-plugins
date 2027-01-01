@@ -302,8 +302,9 @@ export class CustomXpDropsPlugin extends Plugin {
     }
 
     /** Hides each vanilla drop as it is sized (XPDROPS_SETDROPSIZE, called by another script). */
-    onScriptPreFired(event: ScriptPreFired): void {
-        if (event.getScriptId() !== XPDROPS_SETDROPSIZE || event.getScriptEvent()) return;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number" || event.getScriptId() !== XPDROPS_SETDROPSIZE || event.getScriptEvent()) return;
         if (this.config.useCustomizableXpDrops() !== true || this.config.xpDropsHideVanilla() !== true) return;
         const uid = this.client.getIntStack()[this.client.getIntStackSize() - 4];
         const manager = this.osrsClient.widgetManager;
