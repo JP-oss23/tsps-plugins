@@ -23,10 +23,33 @@ async function main(){
     const bank = new Inventory(1410);
     const client:any={stateMachine:{getState:()=>30},localPlayerName:"A",getControlledPlayerMovementTile:()=>({tileX:3200,tileY:3200}),controlledPlayerServerId:1,playerEcs:player,tileHighlightManager:new TileHighlightManager(),varManager:{values:new Int32Array(1),customVarbits:new Map(),varbitLoader:{load:()=>undefined},varpChangeListeners:new Set()},inventory:new Inventory(),equipment:new Inventory(14),bankInventory:bank,lastKnownBank:retainedInventory(bank),npcEcs:{forEachActive:()=>{},mutationListeners:new Set()},renderer:{getLocIdsAtTileAllLevels:()=>[],canvas:{width:765,height:503}},groundItems:{getAllStacks:()=>[],mutationListeners:new Set()},widgetManager:{rootInterface:-1,interfaceParents:new Map(),getAllGroupRoots:()=>[],groupLoadedListeners:new Set(),interfaceClosedListeners:new Set()}};
     manager.getInjector().provide(CLIENT_TOKEN,client);manager.getInjector().provide(WorldMapPointManager,new WorldMapPointManager());manager.loadCorePlugins([QuestHelperPlugin]); const plugin=manager.getPlugin(QuestHelperPlugin)!;
-    assert.equal(manager.isEnabled(QuestHelperPlugin),false,"Quest Helper is off until enabled: it needs the local bridge (tools/quest-helper-bridge)");
+    assert.equal(manager.isEnabled(QuestHelperPlugin),false,"Quest Helper is opt-in");
     await manager.setPluginEnabled(QuestHelperPlugin,false);bus.post(new GameTick());assert.equal(requests.length,0);
     await manager.setPluginEnabled(QuestHelperPlugin,true);assert.equal(manager.getInjector().get<ClientToolbar>(ClientToolbar).getNavigations().length,1);
     network.lastRunEnergyState={weight:2.5} as any;client.inputManager={mouseX:42,mouseY:43};client.playerEcs.getAppearance=()=>({gender:1});
+    Object.assign(client.varManager, {
+        values: new Int32Array(4000), getVarcInt: () => -1, getVarbit: () => 0,
+        varbitLoader: { load: (id: number) => id === 4920 ? { baseVar: 10, startBit: 0, endBit: 0 } : undefined },
+    });
+    plugin.selectQuest("cooks_assistant");
+    bus.post(new GameTick());
+    assert.equal(plugin.getState().result?.status, "active", plugin.getState().status);
+    assert.ok(plugin.getState().catalog?.quests.some(q => q.questKey === "cooks_assistant" && q.supported));
+    assert.equal(requests.length, 0, "a local guide starts without a server or snapshot traffic");
+    client.widgetManager.meslayerContinueWidget = {parentUid: (219 << 16) | 1, text: "<col=ff00ff>Guthix</col>"};
+    plugin.onPostClientTick();
+    plugin.onPostClientTick();
+    for (const listener of network.spotListeners) listener({spotId: 86, tile: {x: 1, y: 2, level: 0}});
+    const observed = (plugin as any).events.drain();
+    assert.deepEqual(observed.map((e: any) => e.type), ["dialogueChoice", "graphicsObjectCreated"]);
+    assert.equal(observed[0].text, "Guthix");
+    assert.equal(observed[1].id, 86);
+    client.widgetManager.meslayerContinueWidget = null;
+    client.varManager.values[29] = 2;
+    bus.post(new GameTick());
+    assert.equal(plugin.getState().selected, "", "a quest completing in play closes the local guide");
+    assert.equal(requests.length, 0);
+    client.varManager.values[29] = 0;
     plugin.selectQuest("cook");bus.post(new GameTick());const request=requests.find(x=>x.type==="evaluate");assert.ok(request);assert.equal(request.snapshot.bank,undefined,"unknown bank must be omitted");
     assert.equal(request.snapshot.localPlayer.gender,1);assert.equal(request.snapshot.localPlayer.combatLevel,3);assert.equal(request.snapshot.weight,2.5);assert.deepEqual(request.snapshot.geometry.mouse,{x:42,y:43});
     const response={type:"result",protocol:1,session:request.session,sequence:request.sequence,questKey:"cook",sourceCommit:"abc",status:"active",activeStep:{id:"talk",text:["Talk"],targets:[{kind:"tile",x:3200,y:3200,plane:0}],requirements:[],dialogueChoices:[],widgets:[],overlays:[]},panels:[],diagnostics:[]};

@@ -126,7 +126,7 @@ export class QuestHelperSession {
         if (this.state.selected === "learning_the_ropes" && catalog.quests.some(quest => quest.questKey === this.state.selected && quest.eligibility?.eligible === false)) {
             this.select("");
         }
-        if (this.autoSelectTutorial && !this.state.selected) {
+        if (this.autoSelectTutorial && !this.state.selected && catalog.quests.some(q => q.questKey === "learning_the_ropes")) {
             this.autoSelectTutorial = false;
             const tutorial = catalog.quests.find(quest => quest.questKey === "learning_the_ropes" && quest.supported && quest.eligibility?.eligible !== false && (quest.status === "NOT_STARTED" || quest.status === "IN_PROGRESS"));
             if (tutorial) this.select(tutorial.questKey, tutorial.helperVariant);

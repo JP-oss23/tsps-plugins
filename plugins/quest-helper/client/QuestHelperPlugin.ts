@@ -1,3 +1,6 @@
+import { subscribeSpot } from "../../../network/serverConnection/subscriptions/audio";
+import { attribution, evaluate, guideFor, guides, progressOf, progressVarbits, sourceCommit, type Session } from "./engine/Guide";
+import { parseHelperCatalog, type HelperCatalog } from "./QuestHelperProtocol";
 import { createElement, type ReactNode } from "react";
 import { ChatMessage, ConfigChanged, GameStateChanged, PluginChanged, PluginMessage } from "@runelite/api/events";
 import { GameState } from "@runelite/api/GameState";
@@ -54,6 +57,7 @@ export type QuestHelperSettings = OverlaySettings & {
     orderListBy: string; filterListBy: string; difficulty: string; showCompletedQuests: boolean;
 };
 export class QuestHelperPlugin extends Plugin {
+    static readonly attribution = attribution;
     static descriptor: PluginDescriptor = { name: "Quest Helper", description: "Read-only guided quest steps, requirements and highlights from the local Quest Helper engine.", tags: ["quests", "guide", "offline"], enabledByDefault: false, configKey: "questhelperplugin" };
     static config = QuestHelperConfig;
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
@@ -90,6 +94,8 @@ export class QuestHelperPlugin extends Plugin {
     private readonly onItemSearch = () => (this.isStarted() && this.isEnabled() ? this.guardBankTab(() => this.grandExchangeSearched()) ?? false : false);
     private scriptVm?: Cs2Vm;
     private readonly onScriptPre = (id: number) => { if (this.isStarted() && this.isEnabled()) this.guardBankTab(() => this.bankTab.onScriptPreFired(id)); };
+    private local: Session = {};
+    private remoteCatalog?: HelperCatalog;
     private readonly session = new QuestHelperSession(data => this.signal(data));
     private readonly assembly = new ChunkedPluginMessageAssembler();
     /** Large, rarely changing snapshot sections the server already holds (sent by digest). */
@@ -137,7 +143,13 @@ export class QuestHelperPlugin extends Plugin {
         });
         return questDirection(this.getState().result?.activeStep,{...this.snapshot,npcs,localPlayer:{...this.snapshot.localPlayer,x:tile.tileX,y:tile.tileY,plane:ClientState.plane}});
     }
+    private lastChoice?: object;
     onPostClientTick():void {
+        // Mouse and keyboard selections both set this marker until the server replies.
+        const choice = this.client.widgetManager?.meslayerContinueWidget;
+        if (choice && choice !== this.lastChoice && choice.parentUid === ((219 << 16) | 1) && choice.text && this.localGuide())
+            this.record({ type: "dialogueChoice", tick: this.tick, text: choice.text.replace(/<[^>]*>/g, "") });
+        this.lastChoice = choice ?? undefined;
         this.listenForScripts();
         const config=this.getConfig();
         const step=this.overlaySource.active()?this.getState().result?.activeStep:undefined;
@@ -404,7 +416,10 @@ export class QuestHelperPlugin extends Plugin {
                 return;
             if (data.type === "catalog") {
                 const previous = this.getState().selected;
-                if (this.session.acceptCatalog(data) && !previous && this.getState().selected === "learning_the_ropes" && this.nav)
+                const catalog = parseHelperCatalog(data);
+                if (!catalog) return;
+                this.remoteCatalog = catalog;
+                if (this.refreshCatalog() && !previous && this.getState().selected === "learning_the_ropes" && this.nav)
                     this.toolbar.openPanel(this.nav);
                 this.autoStart();
             }
@@ -434,6 +449,7 @@ export class QuestHelperPlugin extends Plugin {
             else if (data.type === "error") {
                 // Whatever the server held may be gone (a stale reuse, a restart): send full sections next.
                 this.reuse.reset();
+                if (data.code === "QUEST_HELPER_NOT_ENABLED" && (!this.getState().selected || this.localGuide())) return;
                 if (this.session.acceptError(data)) this.encoder?.close();
             }
         }
@@ -459,6 +475,7 @@ export class QuestHelperPlugin extends Plugin {
             this.npcDefinitionIds.clear();
             this.geometryRequested = false;
             this.knownBank = false;
+            this.remoteCatalog = undefined;
             this.account = account;
             this.faulted = false;
             this.lastSent = 0;
@@ -488,11 +505,17 @@ export class QuestHelperPlugin extends Plugin {
             // No quest: the session only polls the catalog by tick (QuestHelperSession); the scene isn't read.
             this.events.clear();
             this.session.update(account, { tick: this.tick } as ReadonlyClientSnapshot);
+            this.autoStart();
             this.refreshHighlights();
             return;
         }
         try {
             const selected = this.getState().catalog?.quests.find(quest => quest.questKey === this.getState().selected && quest.helperVariant === this.getState().variant);
+            if (this.localGuide()) {
+                for (const id of progressVarbits) this.requiredVarbits.add(id);
+                const route = guides.find(g => g.questKey === this.getState().selected && (!this.getState().variant || g.helperVariant === this.getState().variant));
+                for (const id of route?.requiredVarbits ?? []) this.requiredVarbits.add(id);
+            }
             for (const id of selected?.requiredVarbits ?? [])
                 this.requiredVarbits.add(id);
             const skills = getLatestSkills();
@@ -516,7 +539,7 @@ export class QuestHelperPlugin extends Plugin {
             this.pendingSince = now;
             // The session may open on this call; sections are then sent in full for it.
             this.session.update(account);
-            this.session.update(account, this.reuse.prepare(this.session.currentSession(), this.snapshot, terrain), events);
+            this.session.update(account, this.localGuide() ? this.snapshot : this.reuse.prepare(this.session.currentSession(), this.snapshot, terrain), events);
             this.refreshHighlights();
         }
         catch (error) {
@@ -555,11 +578,55 @@ export class QuestHelperPlugin extends Plugin {
         });
     })();
 
+    private localGuide() {
+        const { selected, variant } = this.getState();
+        return guideFor(selected, variant);
+    }
+
+    private refreshCatalog(): boolean {
+        const vars = this.client.varManager;
+        const varbits: Record<number, number> = {};
+        for (const id of progressVarbits) {
+            if (vars.customVarbits.get(id) || vars.varbitLoader.load(id)) varbits[id] = vars.getVarbit(id);
+        }
+        const { rows } = progressOf({ varbits, varps: vars.values });
+        const progress = new Map(rows.map(row => [row.questKey, row]));
+        const remote = this.remoteCatalog?.quests ?? [];
+        const quests = guides.map(g => {
+            const existing = remote.find(q => q.questKey === g.questKey && (!q.helperVariant || q.helperVariant === g.helperVariant));
+            return { ...existing, ...g, ...progress.get(g.questKey) };
+        });
+        const extra = remote.filter(q => !guideFor(q.questKey, q.helperVariant));
+        return this.session.acceptCatalog({ protocol: 1, session: this.session.currentSession(), sourceCommit,
+            diagnostics: [], quests: [...quests, ...extra].map(q => ({ ...q, variants: undefined })) });
+    }
+
     private signal(data: unknown): void {
         const request = data as Record<string, unknown>;
+        if (request.type === "catalog") {
+            this.refreshCatalog();
+            // The world can add guides with custom renderers. A local selection never needs a reply.
+            if (this.localGuide()) return;
+        }
         if (request.type === "close") {
+            this.local = {};
             this.sceneCache.clear();
             this.encoder?.close();
+        }
+        if (this.localGuide()) {
+            if (request.type !== "evaluate") return;
+            // Read the eight visible combination-lock dials locally. They are never sent to a world.
+            const varcInts = Object.fromEntries(Array.from({length: 8}, (_, i) => {
+                const id = 1113 + i;
+                return [id, this.client.varManager.getVarcInt(id)];
+            }));
+            const result = evaluate({ ...request, snapshot: { ...(request.snapshot as ReadonlyClientSnapshot), varcInts } }, this.local);
+            if (!this.session.accept(result)) throw new Error("Invalid local Quest Helper result");
+            this.pendingSince = 0;
+            if (result?.status === "closed") this.selectQuest("");
+            else this.refreshBankTab();
+            this.autoStart();
+            return;
         }
         if (request.type === "evaluate" && this.encoder) return this.encoder.encode(request);
         for (const frame of encodeChunkedPluginMessage(request)) this.sendFrame(frame);
@@ -580,6 +647,10 @@ export class QuestHelperPlugin extends Plugin {
     private cleanupSources: (() => void)[] = [];
     private listen<T>(listeners: Set<T>, listener: T): void { listeners.add(listener); this.cleanupSources.push(() => listeners.delete(listener)); }
     private attachSources(): void {
+        this.cleanupSources.push(subscribeSpot(({spotId, tile}) => {
+            if (tile && this.localGuide()) this.record({type: "graphicsObjectCreated", tick: this.tick,
+                id: spotId, x: tile.x, y: tile.y, plane: tile.level ?? ClientState.plane});
+        }));
         this.listen(this.client.varManager.varpChangeListeners, (id: number, oldValue: number, value: number) => this.record({ type: "varbitChanged", tick: this.tick, varpId: id, oldValue, value }));
         this.cleanupSources.push(this.client.inventory.subscribe(() => this.record({ type: "itemContainerChanged", tick: this.tick, containerId: 93 })));
         this.cleanupSources.push(this.client.equipment.subscribe(() => this.record({ type: "itemContainerChanged", tick: this.tick, containerId: 94 })));
@@ -606,7 +677,7 @@ export class QuestHelperPlugin extends Plugin {
     }
     private detachSources(): void { for (const cleanup of this.cleanupSources)
         cleanup(); this.cleanupSources = []; }
-    private clearRuntime(): void { this.clearRoute(); this.setMapPoint(undefined); this.detachSources(); this.events.clear(); this.assembly.clear(); this.highlights.clear(); this.snapshot = undefined; this.account = ""; this.knownBank = false; this.pendingSince = 0; this.lastSent = 0; this.requiredVarbits.clear(); this.itemDefinitionIds.clear(); this.objectDefinitionIds.clear(); this.npcDefinitionIds.clear(); }
+    private clearRuntime(): void { this.lastChoice = undefined; this.local = {}; this.remoteCatalog = undefined; this.clearRoute(); this.setMapPoint(undefined); this.detachSources(); this.events.clear(); this.assembly.clear(); this.highlights.clear(); this.snapshot = undefined; this.account = ""; this.knownBank = false; this.pendingSince = 0; this.lastSent = 0; this.requiredVarbits.clear(); this.itemDefinitionIds.clear(); this.objectDefinitionIds.clear(); this.npcDefinitionIds.clear(); }
     private refreshHighlights(): void {
         const state = this.getState();
         const config = this.getConfig();

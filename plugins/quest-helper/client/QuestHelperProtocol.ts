@@ -33,6 +33,7 @@ export type HelperWidget = {
     originalHeight?: number;
     animationId?: number;
     modelId?: number;
+    rotationY?: number;
     name?: string;
     spriteId?: number;
     type?: number;
