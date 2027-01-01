@@ -4,7 +4,7 @@
 
 const { ALTARS, TOWER, TILES, GUILD, WAND } = require("../gop/Data.js");
 const Windows = require("../gop/Windows.js");
-const { apart, nearest, hash, me, wait, until, pack, worn, locs, npcs, walk, use, talk, answer, pageOf, again } = require("./Play.js");
+const { apart, nearest, hash, me, wait, until, pack, worn, locs, npcs, walk, tap, use, talk, answer, pageOf, again } = require("./Play.js");
 
 /** Of so many bots one keeps the other team's orbs away. */
 const GUARDS = 5;
@@ -59,7 +59,7 @@ const tasks = [
       const gate = portal(ctx), from = me(ctx);
       if (!gate) return;
       ctx.state.orbs = null;
-      ctx.sdk.client.write.interactNpc(gate.index, "Enter");
+      if (!tap(ctx, (write) => write.interactNpc(gate.index, "Enter"))) return wait(ctx);
       await until(ctx, () => apart(me(ctx), from) > 20 && !portal(ctx), 15);
     },
   },
@@ -70,7 +70,7 @@ const tasks = [
   {
     name: "move an orb", when: (ctx) => teamOf(ctx) && middle(ctx) && orbs(ctx, teamOf(ctx)).length,
     async run(ctx) {
-      const { sdk, state } = ctx, team = teamOf(ctx), rival = team === "yellow" ? "green" : "yellow", altar = middle(ctx);
+      const { state } = ctx, team = teamOf(ctx), rival = team === "yellow" ? "green" : "yellow", altar = middle(ctx);
       const guards = state.number % GUARDS === GUARDS - 1 && orbs(ctx, rival).length > 0, all = orbs(ctx, guards ? rival : team).sort((a, b) => apart(a, altar) - apart(b, altar));
       const turns = (one) => state.orbs?.get(one.index)?.turn ?? 0, least = Math.min(...all.map(turns)), fresh = all.filter((one) => turns(one) === least);
       const orb = fresh.find(({ index }) => index === state.orb) ?? fresh[state.number % fresh.length];
@@ -78,7 +78,7 @@ const tasks = [
       const place = stand(orb, altar, !guards, guards ? 0 : follow(ctx, orb, altar) % 3);
       if (apart(me(ctx), place) > 1) await walk(ctx, place, { ticks: 8, until: () => !npcs(ctx, / orb$/).some(({ index }) => index === orb.index) });
       if ((activity(ctx) < LOW || guards && Math.random() < 0.15) && use(ctx, / barrier generator$/, "Make-barrier")) await wait(ctx, 3);
-      sdk.client.write.interactNpc(orb.index, guards ? "Repel" : "Attract");
+      if (!tap(ctx, (write) => write.interactNpc(orb.index, guards ? "Repel" : "Attract"))) return wait(ctx);
       await until(ctx, () => !npcs(ctx, / orb$/).some(({ index }) => index === orb.index), PULL);
     },
   },
@@ -107,7 +107,7 @@ const tasks = [
       const walked = await walk(ctx, TOWER, { near: 3, ticks: 3000 });
       if (!walked.success) throw new Error(`Could not reach the portal in the Wizards' Tower: ${walked.message}`);
       const gate = nearest(TOWER, locs(ctx, /^Portal$/, "Enter", 10));
-      if (gate) ctx.sdk.client.write.interactLoc(gate.x, gate.y, gate.id, "Enter");
+      if (gate) tap(ctx, (write) => write.interactLoc(gate.x, gate.y, gate.id, "Enter"));
       await until(ctx, () => inGuild(ctx), 15);
     },
   },

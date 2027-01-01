@@ -1,7 +1,7 @@
 "use strict";
 
 const { id, as, api: server, core } = require("./Game.js");
-const { at, tile, animate, graphic, later, strip, worn, take, give, isAdmin, real } = require("./Kit.js");
+const { at, distance, tile, animate, graphic, later, strip, worn, take, give, isAdmin, real } = require("./Kit.js");
 const Maps = require("./Maps.js");
 const Talk = require("./Talk.js");
 const Project = require("./Project.js");
@@ -128,7 +128,8 @@ function start(api) {
     if (npcId === gate) {
       event.handled = true;
       const member = Project.memberOf(player);
-      if (!member || member.game.portal !== npc) return player.getPacketSender().sendMessage("The portal is only for members of the Great Orb Project.");
+      // Two games can have their first portal open at the same spot: either click is for your own.
+      if (!member?.game.portal || distance(at(member.game.portal), at(npc)) > 1) return player.getPacketSender().sendMessage("The portal is only for members of the Great Orb Project.");
       if (member.travelling) return;
       player.getPacketSender().sendMessage("You enter the portal.");
       return member.game.travel(member);

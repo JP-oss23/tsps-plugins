@@ -101,6 +101,7 @@ class Project {
     this.temples.add(this.place.temple);
     this.clock = 0;
     this.score = { yellow: 0, green: 0 };
+    if (this.portal) api().removeNpc(this.portal);
     this.portal = this.spawn("portal", from, before);
     for (const member of this.players) {
       member.barrier = null;

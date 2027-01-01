@@ -4,7 +4,7 @@
 
 const { ARENA, WAITING, LOBBY, CHARGE } = require("../fog/Data.js");
 const Windows = require("../fog/Windows.js");
-const { apart, nearest, inBox, hash, me, wait, until, pack, worn, locs, npcs, walk, use, click, answer, talk, pageOf, again } = require("./Play.js");
+const { apart, nearest, inBox, hash, me, wait, until, pack, worn, locs, npcs, walk, tap, use, click, answer, talk, pageOf, again } = require("./Play.js");
 
 const ARENA_BOX = { minX: ARENA.x, minY: ARENA.y, maxX: ARENA.x + ARENA.width, maxY: ARENA.y + ARENA.height, plane: 0 };
 const MIDDLE = { x: ARENA.x + ARENA.centre, y: ARENA.y + ARENA.centre, z: 0 };
@@ -13,13 +13,14 @@ const BACK = { ...LOBBY, maxY: LOBBY.maxY };
 const HEAL = 0.6, FLEE = 0.25;
 /** How near a hunter may come before it moves, and how far from the middle it runs. */
 const NEAR = 5, RING = [3, 7, 12, 17];
-const WEAPON = 3;
+/** What the stone takes the place of. */
+const HANDS = [3, 5];
 const STONE = /^Stone of power$/;
 
 const text = ({ sdk }, widget) => sdk.client.read.getWidgetText(widget) ?? "";
 const inArena = (ctx) => inBox(me(ctx), ARENA_BOX);
 const isHunted = (ctx) => /hunted/.test(text(ctx, Windows.ROLE));
-const weaponOf = ({ sdk }) => { const item = sdk.client.read.getEquipmentItem(WEAPON); return item && !STONE.test(item.name) ? item : null; };
+const handsOf = ({ sdk }) => HANDS.map((slot) => sdk.client.read.getEquipmentItem(slot)).filter((item) => item && !STONE.test(item.name)).map((item) => item.name);
 const running = (ctx) => !/Get ready/.test(text(ctx, Windows.NOTE));
 /** The other player, by the name that the game shows. */
 function opponent(ctx) {
@@ -44,7 +45,7 @@ function heal(ctx) {
 async function gather(ctx) {
   const hunter = opponent(ctx), here = me(ctx);
   if (!worn(ctx, STONE)) {
-    if (pack(ctx, STONE).length) { use(ctx, STONE, "Wield"); return until(ctx, () => worn(ctx, STONE), 3); }
+    if (pack(ctx, STONE).length) { ctx.state.hands = handsOf(ctx); use(ctx, STONE, "Wield"); return until(ctx, () => worn(ctx, STONE), 3); }
     return click(ctx, nearest(here, locs(ctx, /^Stone dispenser$/, "Take-stone")), "Take-stone", () => pack(ctx, STONE).length, 25);
   }
   if (heal(ctx)) return wait(ctx);
@@ -57,20 +58,24 @@ async function gather(ctx) {
   return wait(ctx);
 }
 async function hunt(ctx) {
-  const { sdk, state } = ctx, quarry = opponent(ctx), weapon = weaponOf(ctx);
-  // The stone took the place of its weapon.
-  if (weapon) state.weapon = weapon.name;
-  else if (state.weapon && (use(ctx, state.weapon, "Wield") || use(ctx, state.weapon, "Wear"))) return wait(ctx);
+  const { sdk, state } = ctx, quarry = opponent(ctx), gone = state.hands?.find((name) => pack(ctx, name).length);
+  // The stone took the place of its weapon and shield. What can't go back on isn't tried again.
+  if (gone) { state.hands = state.hands.filter((name) => name !== gone); return sdk.client.actions.equipItem(gone); }
   if (heal(ctx)) return wait(ctx);
   if (!quarry) return apart(me(ctx), MIDDLE) > 8 ? walk(ctx, MIDDLE, { near: 5, ticks: 5 }) : wait(ctx);
-  if (me(ctx).targetIndex !== quarry.index || !me(ctx).inCombat) sdk.client.write.interactPlayer(quarry.index, "Attack");
+  if (me(ctx).targetIndex !== quarry.index || !me(ctx).inCombat) tap(ctx, (write) => write.interactPlayer(quarry.index, "Attack"));
   return wait(ctx, 2);
 }
 
 const tasks = [
   pageOf(Windows.RESULT),
   { name: "fight", when: (ctx) => inArena(ctx), run: (ctx) => !running(ctx) ? wait(ctx) : isHunted(ctx) ? gather(ctx) : hunt(ctx) },
-  { name: "wait to be paired", when: (ctx) => inBox(me(ctx), WAITING), run: (ctx) => { ctx.state.weapon = weaponOf(ctx)?.name ?? ctx.state.weapon; return wait(ctx); } },
+  { name: "wait to be paired", when: (ctx) => inBox(me(ctx), WAITING), async run(ctx) {
+      const { state, sdk } = ctx, gone = state.hands?.find((name) => pack(ctx, name).length);
+      if (!gone) return wait(ctx);
+      state.hands = state.hands.filter((name) => name !== gone);
+      await sdk.client.actions.equipItem(gone);
+    } },
   { name: "talk", when: (ctx) => ctx.sdk.client.read.getDialog(), run: (ctx) => answer(ctx, [/how|what|tell|yes/i]) },
   {
     name: "enter the waiting room", when: (ctx) => inBox(me(ctx), BACK),

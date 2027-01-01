@@ -6,7 +6,7 @@ const { CAMP, PENS, ENTRANCE, PEOPLE, levelFor, GATHER } = require("../sc/Data.j
 const Rules = require("../sc/Rules.js");
 const Windows = require("../sc/Windows.js");
 const { id } = require("../sc/Game.js");
-const { apart, nearest, inBox, hash, me, wait, until, pack, room, worn, locs, shows, walk, use, click, answer, pageOf, again } = require("./Play.js");
+const { apart, nearest, inBox, hash, me, wait, until, pack, room, worn, locs, shows, walk, tap, use, click, answer, pageOf, again } = require("./Play.js");
 
 /** Of so many bots one fights. */
 const FIGHTERS = 4;
@@ -56,10 +56,10 @@ async function make(ctx, names, button) {
   for (const name of names) {
     const kind = Math.max(...clays(ctx));
     if (!(kind > 0)) break;
-    sdk.client.write.clickComponent(Windows.kiln.kind(kind), 1);
+    if (!tap(ctx, (write) => write.clickComponent(Windows.kiln.kind(kind), 1))) return false;
     await wait(ctx);
     const before = pack(ctx, CLAY).length;
-    sdk.client.write.clickComponent(Windows.kiln.make(kind, name), button);
+    if (!tap(ctx, (write) => write.clickComponent(Windows.kiln.make(kind, name), button))) return false;
     await until(ctx, () => pack(ctx, CLAY).length < before, 4);
   }
   await sdk.client.actions.closeInterface();
@@ -73,7 +73,7 @@ function rivals({ sdk }) {
 }
 
 async function playOn(ctx) {
-  const { sdk, state } = ctx, { read, write } = sdk.client, here = me(ctx);
+  const { sdk, state } = ctx, { read } = sdk.client, here = me(ctx);
   if (state.game === undefined) {
     Object.assign(state, { game: read.tick(), home: { x: here.x, y: here.y }, shunned: new Set(), made: 0 });
     return wait(ctx, 1 + state.number % 9);
@@ -85,13 +85,10 @@ async function playOn(ctx) {
     const [, name, kind] = /^(\w+) .*(\d)/.exec(item.name);
     return !worn(ctx, new RegExp(`^${name}\\b`)) && level(ctx, name === "Scimitar" ? "ATTACK" : "DEFENCE") >= levelFor(Number(kind));
   }) : null;
-  if (gear) {
-    write.useItem(gear.slot, /^Scimitar/.test(gear.name) ? "Wield" : "Wear");
-    return wait(ctx, 2);
-  }
+  if (gear) return sdk.client.actions.equipItem(gear.name);
   if (fighter && worn(ctx, /^Scimitar/)) {
     const foe = nearest(here, rivals(ctx));
-    if (foe) { if (here.targetIndex !== foe.index) write.interactPlayer(foe.index, "Attack"); return wait(ctx, 3); }
+    if (foe) { if (here.targetIndex !== foe.index) tap(ctx, (write) => write.interactPlayer(foe.index, "Attack")); return wait(ctx, 3); }
   }
   // Enough made, or tools that better ones replaced: to the base with it. The best tool of each kind stays in the pack there.
   const next = climb(ctx), mine = clays(ctx), best = Math.max(0, ...mine), made = pack(ctx, /\(class \d\)$/).filter((item) => !CLAY.test(item.name)).length - TOOLS.filter((tool) => toolOf(ctx, tool)).length;
@@ -110,7 +107,7 @@ async function playOn(ctx) {
   const amount = next > 0 && !unarmed ? TOOLS.length : LOAD, from = source(ctx, amount, next);
   if (!from) return wait(ctx, 2);
   const { loc, delay } = from, before = mine.length, place = `${loc.x}_${loc.y}`;
-  write.interactLoc(loc.x, loc.y, loc.id, "Collect");
+  if (!tap(ctx, (write) => write.interactLoc(loc.x, loc.y, loc.id, "Collect"))) return wait(ctx);
   if (!await until(ctx, () => clays(ctx).length > before, delay + apart(loc, here) + 15)) { state.shunned.add(place); return undefined; }
   // It goes on by itself until the place changes, the pack is full or somebody comes.
   for (let last = clays(ctx).length, since = read.tick(); read.tick() - since < delay + 4 && clays(ctx).length < amount;) {
