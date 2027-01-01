@@ -1,0 +1,13 @@
+{
+  "id": "custom-character-summary",
+  "name": "Custom Character Summary",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Add statistics, shortcuts and a combat XP toggle to the journal. Requires SideJournalDefaults.",
+  "category": "Interfaces",
+  "server": {
+    "name": "CustomCharacterSummary",
+    "category": "Interfaces",
+    "source": "server/plugins/interface/CustomCharacterSummary.entry.js"
+  }
+}
