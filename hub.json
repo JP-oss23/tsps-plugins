@@ -572,6 +572,16 @@
             }
         },
         {
+            "id": "minigames-2008",
+            "name": "Minigames of 2008",
+            "author": "JP-oss23",
+            "version": "1.0.0",
+            "description": "The Great Orb Project, Fist of Guthix and Stealing Creation as they were before the Evolution of Combat, with bots to play against.",
+            "category": "Minigames",
+            "server": true,
+            "assets": true
+        },
+        {
             "id": "monster-examine",
             "name": "Monster Examine",
             "author": "♱ Ghost ♱",

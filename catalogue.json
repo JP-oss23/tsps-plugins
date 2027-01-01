@@ -118,6 +118,14 @@
             "description": "Adds the summoning skill and familiars."
         },
         {
+            "id": "minigames-2008",
+            "name": "Minigames of 2008",
+            "author": "JP-oss23",
+            "category": "Minigames",
+            "version": "1.0.0",
+            "description": "The Great Orb Project, Fist of Guthix and Stealing Creation as they were before the Evolution of Combat, with bots to play against."
+        },
+        {
             "id": "living-player",
             "name": "Living Player",
             "author": "Budbomber",

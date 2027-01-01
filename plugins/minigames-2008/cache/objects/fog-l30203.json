@@ -1,0 +1,1 @@
+{"fields":{"name":"Stairs","sizeX":3,"sizeY":2,"clipType":2,"blocksProjectile":true,"actions":["Exit",null,null,null,null],"models":[["models:fog-m33058"]],"types":[10],"isInteractive":1,"supportItems":1,"contouredGround":0,"contourGroundType":1,"mergeNormals":true,"ambient":15,"contrast":375,"modelSizeHeight":160}}

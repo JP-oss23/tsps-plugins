@@ -1,0 +1,1 @@
+{"fields":{"name":"Wizard Korvak","modelIds":["models:gop-m41463"],"size":1,"combatLevel":0,"idleSeqId":"animations:gop-a10205","walkSeqId":"animations:gop-a10204","actions":["Talk-to",null,"Repair-pouches",null,null],"widthScale":128,"heightScale":128,"isInteractable":true,"isClickable":true,"ambient":25,"contrast":0,"chatheadModelIds":["models:gop-m40037"]}}
