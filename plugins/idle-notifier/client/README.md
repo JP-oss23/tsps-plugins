@@ -23,6 +23,10 @@ switch rather than RuneLite's notification options.
 
 ## Differences from RuneLite
 
+- Turned on while you are busy, it looks at what you are doing. This client posts an event only for
+  a change, where RuneLite hears the same animation or target again.
+- The end of the group gathering buff counts only if the buff was running: the server also sends
+  its "off" value after each login.
 - The idle logout and six hour logout warnings are left out: this server logs nobody out for
   either.
 - RuneLite's forestry campfire `*_NOLOOP` animations are newer than this cache and are not in

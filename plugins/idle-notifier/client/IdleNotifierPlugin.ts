@@ -81,6 +81,8 @@ export class IdleNotifierPlugin extends Plugin {
     private lastInteractWasCombat = false;
     private ready = false;
     private gatheringInGroup = false;
+    /** You face somebody who wasn't in view yet when InteractingChanged came. */
+    private awaitingTarget = false;
 
     constructor(client?: Client, notifier?: NotifyClient) {
         super();
@@ -97,7 +99,8 @@ export class IdleNotifierPlugin extends Plugin {
         const local = this.client.getLocalPlayer();
         if (!local || this.client.getGameState() !== GameState.LOGGED_IN) return;
         this.checkAnimation(local);
-        this.checkInteraction(local.getInteracting());
+        this.onTargetChanged(local, local.getInteracting());
+        this.gatheringInGroup = this.client.getVarpValue(VarPlayerID.GROUP_GATHERING_ACTIVE_BUFF) > 0;
     }
 
     onAnimationChanged(event: AnimationChanged): void {
@@ -124,7 +127,14 @@ export class IdleNotifierPlugin extends Plugin {
     }
 
     onInteractingChanged(event: InteractingChanged): void {
-        if (event.getSource() === this.client.getLocalPlayer()) this.checkInteraction(event.getTarget());
+        const local = this.client.getLocalPlayer();
+        if (local && event.getSource() === local) this.onTargetChanged(local, event.getTarget());
+    }
+
+    /** After a reconnect, for one, the NPC you are fighting arrives later than the news that you face it. */
+    private onTargetChanged(local: Player, target: Actor | null): void {
+        this.awaitingTarget = !target && local.isInteracting();
+        this.checkInteraction(target);
     }
 
     private checkInteraction(target: Actor | null): void {
@@ -194,6 +204,8 @@ export class IdleNotifierPlugin extends Plugin {
 
     onGameTick(_event?: GameTick): void {
         const local = this.client.getLocalPlayer();
+        const arrived = this.awaitingTarget ? local?.getInteracting() : undefined;
+        if (local && arrived) this.onTargetChanged(local, arrived);
         const waitDuration = Number(this.config.getIdleNotificationDelay()) || 0;
         this.lastCombatCountdown = Math.max(this.lastCombatCountdown - 1, 0);
 
