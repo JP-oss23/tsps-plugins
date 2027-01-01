@@ -147,9 +147,11 @@ export class InventoryTagsPlugin extends Plugin {
 
     /** The item an option is for. A worn slot has none of its own: a child of it does. */
     private itemOf(entry: MenuEntry): number {
-        const itemId = entry.getItemId();
-        if (itemId >= 0 || entry.getParam1() >>> 16 !== WORNITEMS) return itemId;
-        return entry.getWidget()?.getChild(1)?.getItemId() ?? -1;
+        const slot = entry.getWidget();
+        // An option another plugin added has no widget.
+        if (!slot) return -1;
+        if (entry.getItemId() >= 0 || entry.getParam1() >>> 16 !== WORNITEMS) return entry.getItemId();
+        return slot.getChildren()?.find((child) => child && !child.isSelfHidden() && child.getItemId() > 0)?.getItemId() ?? -1;
     }
 
     onMenuOpened(event: MenuOpened): void {

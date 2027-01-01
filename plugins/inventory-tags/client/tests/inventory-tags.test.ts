@@ -17,7 +17,7 @@ import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
 import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
 import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
-import type { MenuTransformContext } from "../ui/menu/menuTransforms";
+import { setMenuTransform, type MenuTransformContext } from "../ui/menu/menuTransforms";
 import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const SHIFT = 81;
@@ -70,12 +70,16 @@ const groups: Record<number, any[]> = {
 /** The item slots a player can right-click, by component. */
 const slot = (group: number, child: number, itemId: number, name: string, actions: string[]) =>
     ({ uid: (group << 16) | child, parentUid: -1, groupId: group, fileId: child, childIndex: -1, itemId, name, x: 0, y: 0, width: 36, height: 32, actions, children: [] });
+/** A worn slot's parts, made by a script. */
+const parts = (group: number, child: number, ...items: { itemId: number; hidden?: boolean }[]) =>
+    items.map((item, childIndex) => ({ uid: (group << 16) | (0x8000 + child * 8 + childIndex), parentUid: (group << 16) | child, groupId: group, fileId: -1, childIndex, ...item }));
 const shark = slot(149, 0, 385, "Shark", ["Eat", "Drop", "Examine"]);
-const platebody: any = { ...slot(387, 17, -1, "Rune platebody", ["Remove", "Examine"]), children: [{ itemId: -1 }, { itemId: 1127 }] };
+const platebody: any = { ...slot(387, 17, -1, "Rune platebody", ["Remove", "Examine"]), children: parts(387, 17, { itemId: -1 }, { itemId: 1127 }) };
 const bankSide = slot(15, 3, 385, "Shark", ["Deposit-1", "Examine"]);
 const bankGrid = slot(12, 13, 385, "Shark", ["Withdraw-1", "Examine"]);
-const emptyWorn: any = { ...slot(387, 18, -1, "", ["Remove"]), children: [{ itemId: -1 }, { itemId: -1 }] };
-const components = new Map<number, any>([shark, platebody, emptyWorn, bankSide, bankGrid].map((w) => [w.uid, w]));
+const quiver: any = { ...slot(387, 28, -1, "Dragon arrow", ["Remove", "Examine"]), children: parts(387, 28, { itemId: 995, hidden: true }, { itemId: -1 }, { itemId: 1127 }) };
+const emptyWorn: any = { ...slot(387, 18, -1, "", ["Remove"]), children: parts(387, 18, { itemId: -1 }, { itemId: -1 }) };
+const components = new Map<number, any>([shark, platebody, quiver, emptyWorn, bankSide, bankGrid].map((w) => [w.uid, w]));
 const client: any = {
     gameState: 30,
     inventory: { getSlots: () => inventorySlots },
@@ -148,7 +152,16 @@ async function pluginChecks(): Promise<void> {
         Object.assign(ClientState, { isSpellSelected: true, selectedSpellTargetMask: 0x20, selectedSpellActionName: "Use", selectedSpellName: "Knife" });
         assert.deepEqual(options(derive(shark)), ["Use", "Cancel"]);
         assert.equal(tagMenu(shark), undefined, "not while you use an item on it");
+        const addRow = (entries: SimpleMenuEntry[]) => [...entries.slice(0, -1), { option: "Swap", target: "" }, entries.at(-1)!];
+        setMenuTransform(addRow);
+        assert.equal(tagMenu(shark), undefined, "nor with another plugin's option in that menu");
         ClientState.isSpellSelected = false;
+        assert.equal(open(shark).find((e) => e.option === INVENTORY_TAG_OPTION)!.target, menu[2].target, "still named after the item");
+        setMenuTransform(undefined);
+
+        click(tagMenu(quiver), "<col=ff0000>Color</col>");
+        assert.equal(plugin.getTag(1127), RED, "the ammunition in Dizana's quiver, not the hidden item");
+        plugin.setTag(1127, GREEN);
     } finally {
         ClientState.setKeybindState(SHIFT, false);
     }
