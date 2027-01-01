@@ -1,7 +1,7 @@
 {
   "id": "clue-scroll",
   "name": "Clue Scroll",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Show answers to clue scroll riddles, anagrams, ciphers, and cryptic clues",
   "client": {

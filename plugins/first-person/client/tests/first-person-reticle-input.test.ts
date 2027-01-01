@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { vec4 } from "gl-matrix";
+import { HitsplatApplied } from "@runelite/api/events";
+import { Hitsplat } from "@runelite/api/Hitsplat";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { ClientImpl } from "../runelite/impl/ClientImpl";
 import { CollisionFlag } from "../common/CollisionFlag";
 
 import { Camera } from "../game/Camera";
@@ -303,11 +307,15 @@ try {
 
         follow();
         const rest = Array.from(client.camera.pos);
-        plugin.onHitsplat({ targetType: "player", targetId: 99, damage: 20 });
+        const bus = new EventBus();
+        bus.register(plugin);
+        const me = new ClientImpl(client as any).getLocalPlayer()!;
+        const hit = (damage: number, style = 16, actor: unknown = me) => bus.post(new HitsplatApplied(actor as typeof me, new Hitsplat(style, damage)));
+        hit(20, 16, {});
         followNow += 30;
         follow();
-        assert.deepEqual(Array.from(client.camera.pos), rest, "another player's hitsplat leaves the camera alone");
-        plugin.onHitsplat({ targetType: "player", targetId: 10, damage: 0 });
+        assert.deepEqual(Array.from(client.camera.pos), rest, "a hit on someone else leaves the camera alone");
+        hit(0, 12);
         followNow += 30;
         follow();
         assert.deepEqual(Array.from(client.camera.pos), rest, "a block or miss neither shakes nor reddens");
@@ -320,7 +328,7 @@ try {
         const inputElement = input.element;
         (input as any).element = { parentElement: host };
         const peak = (damage: number) => {
-            plugin.onHitsplat({ targetType: "player", targetId: 10, damage });
+            hit(damage);
             followNow += 1;
             follow();
             const value = redness;
@@ -331,14 +339,14 @@ try {
         const light = peak(4), heavy = peak(30);
         assert.ok(light > 0 && heavy > light * 2, "redness grows with the damage taken");
         assert.equal(redness, 0, "redness clears once the hit fades");
-        plugin.onHitsplat({ targetType: "player", targetId: 10, damage: 4 });
-        plugin.onHitsplat({ targetType: "player", targetId: 10, damage: 4 });
+        hit(4);
+        hit(4);
         followNow += 1;
         follow();
         assert.ok(redness > light, "hits in quick succession stack");
         followNow += 1000;
         follow();
-        plugin.onHitsplat({ targetType: "player", targetId: 10, damage: 6, style: 65 });
+        hit(6, 65);
         followNow += 1;
         follow();
         assert.ok(poison > 0 && redness === 0, "poison pulses the edge green, not red");
@@ -348,7 +356,7 @@ try {
             "the green dims and brightens again (it pulses)");
         assert.equal(poison, 0, "the poison pulse clears");
         input.element = inputElement;
-        plugin.onHitsplat({ targetType: "player", targetId: 10, damage: 20 });
+        hit(20);
         followNow += 30;
         follow();
         assert.notDeepEqual(Array.from(client.camera.pos), rest, "taking a hit jolts the camera");

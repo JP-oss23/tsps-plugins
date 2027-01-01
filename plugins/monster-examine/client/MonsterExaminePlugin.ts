@@ -1,12 +1,10 @@
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { send } from "../../../network/serverConnection/connection/send";
-import { MENU_ACTION_DEPRIORITIZE_OFFSET } from "../../../ui/menu/MenuAction";
-import { MenuOpcode } from "../../../ui/menu/MenuState";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
 import type { OsrsClient } from "../../OsrsClient";
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged, PluginMessage } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { GameStateChanged, MenuOptionClicked, PluginMessage } from "@runelite/api/events";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
 import type { WorldMapOverlayContext } from "../ClientPluginManager";
 import { BestiaryPins } from "./BestiaryPins";
@@ -22,6 +20,8 @@ export class MonsterExaminePlugin extends Plugin {
         enabledByDefault: false,
         configKey: "monsterexamineplugin",
     };
+
+    static subscribe = { onMenuOptionClicked: {} };
 
     private readonly client: OsrsClient;
     readonly pins: BestiaryPins;
@@ -81,19 +81,17 @@ export class MonsterExaminePlugin extends Plugin {
 
     drawWorldMap(context: WorldMapOverlayContext): void { if (this.isStarted()) this.pins.drawWorldMap(context); }
 
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        if (!this.isStarted() || !this.supportsEntityExamine) return false;
-        const opcode = action.opcode >= MENU_ACTION_DEPRIORITIZE_OFFSET
-            ? action.opcode - MENU_ACTION_DEPRIORITIZE_OFFSET : action.opcode;
-        if (opcode !== MenuOpcode.ExamineNpc) return false;
-        const index = action.identifier;
-        if (!Number.isInteger(index) || index < 0) return false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        if (!this.supportsEntityExamine || event.getMenuAction() !== MenuAction.EXAMINE_NPC) return;
+        const index = event.getId();
         const id = this.client.resolveNpcExamineTypeId(index);
-        if (id === undefined || id < 0) return false;
+        if (id === undefined || id < 0) return;
         // The server validates the live entity and falls back to text for ordinary
         // NPCs, protected interactions, or a disabled/uninstalled server plugin.
         send({ type: "plugin_message", payload: { channel: EXAMINE_CHANNEL,
             data: { kind: "npc", id, index } } });
-        return true;
+        event.consume();
     }
 }

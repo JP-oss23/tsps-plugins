@@ -14,8 +14,8 @@ import { EventBus } from '@runelite/client/eventbus/EventBus';
 import { CLIENT_TOKEN } from '@runelite/client/plugins/PluginInjector';
 import { PluginManager } from '@runelite/client/plugins/PluginManager';
 import { MonsterExaminePlugin } from '../game/plugins/monsterexamine/MonsterExaminePlugin';
-import { ClientPluginManager } from '../game/plugins/ClientPluginManager';
-import { menuClickListeners } from '../ui/menu/menuEvents';
+import { MenuEventSource } from '../runelite/impl/MenuEventSource';
+import { setMenuEventHooks } from '../ui/menu/menuEvents';
 import { WidgetManager } from '../widgets/WidgetManager';
 import { CacheSystem } from '../rs/cache/CacheSystem';
 import { BitmapFont } from '../rs/font/BitmapFont';
@@ -100,10 +100,7 @@ async function testPluginToggle(): Promise<void> {
     assert.equal(manager.getDescriptor(plugin).hidden, undefined, 'visible in the plugin list');
     assert.equal(manager.isEnabled(plugin), false, 'off for new profiles');
     await manager.setPluginEnabled(plugin, true);
-    const hooks = new ClientPluginManager();
-    hooks.add(plugin);
-    const menuClick = (action: Parameters<typeof hooks.onMenuOptionClicked>[0]) => hooks.onMenuOptionClicked(action);
-    menuClickListeners.add(menuClick);
+    const removeMenuEvents = setMenuEventHooks(new MenuEventSource(client as any, bus));
     function capturePackets(action: () => void): ReturnType<typeof decodeClientPackets> {
         sent.length = 0;
         action();
@@ -136,7 +133,10 @@ async function testPluginToggle(): Promise<void> {
     assert.deepEqual(examine(), contextual, 'the confirmed server receives one contextual examine');
     assert.deepEqual(examine(MenuOpcode.ExamineNpc + 2000), contextual, 'deprioritized examines work');
     assert.deepEqual(examine(MenuOpcode.ExamineNpc, 999), [], 'stale entities do not become unrelated type examines');
-    assert.equal(plugin.onMenuOptionClicked({ opcode: MenuOpcode.Cancel } as any), false, 'other menu actions remain native');
+    assert.deepEqual(capturePackets(() => plugin.onMenuOptionClicked({ opcode: MenuOpcode.ExamineNpc, identifier: 123 } as any)), [],
+        "an older client's call to its hook of this name is ignored");
+    assert.deepEqual(capturePackets(() => menuAction(0, 0, MenuOpcode.ExamineObject, 123, -1, 'Examine', 'Door', 0, 0))
+        .filter(packet => packet.type === 'plugin_message'), [], 'other examines remain native');
     changeState(GameState.CONNECTION_LOST);
     assert.deepEqual(examine(), native, 'connection loss clears active support');
     changeState(GameState.LOGGED_IN);
@@ -159,7 +159,7 @@ async function testPluginToggle(): Promise<void> {
     assert.equal(enabledAgain.isEnabled(MonsterExaminePlugin), true, 'enabled preference is saved too');
     await enabledAgain.setPluginEnabled(MonsterExaminePlugin, false);
     await manager.setPluginEnabled(plugin, false);
-    menuClickListeners.delete(menuClick);
+    removeMenuEvents();
     assert.deepEqual(examine(), [{ type: 'examine_npc', id: 132 }], 'uninstalled client plugin retains native examine');
     setPacketSocket(null);
     state.socket = null;

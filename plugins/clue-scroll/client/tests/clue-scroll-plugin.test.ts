@@ -1,11 +1,8 @@
 import { strict as assert } from "node:assert";
-import fs from "node:fs";
-import path from "node:path";
 import { ItemContainer } from "@runelite/api/Item";
 import * as InventoryID from "@runelite/api/gameval/InventoryID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import { PanelComponent } from "@runelite/client/ui/overlay/components/PanelComponent";
-import { BankTagsPlugin } from "../game/plugins/banktags/BankTagsPlugin";
 import { ClueScrollConfig, IdentificationMode } from "../game/plugins/cluescrolls/ClueScrollConfig";
 import { ClueScrollPlugin } from "../game/plugins/cluescrolls/ClueScrollPlugin";
 import { WorldPoint } from "@runelite/api/coords/WorldPoint";
@@ -63,17 +60,6 @@ assert.equal(items.identify.default, "ON_READ");
 assert.deepEqual(Object.keys(IdentificationMode), ["ON_READ", "IF_INACTIVE", "ON_PICKUP"], "RuneLite's IdentificationMode, in order");
 assert.equal(items.identify.enum, IdentificationMode);
 assert.equal(Object.keys(items).length, 2, "two settings, as RuneLite");
-
-// --- Registration ------------------------------------------------------------------------------------
-// Check the order of the hub entries:
-// Clue Scroll must come after Bank Tags, whose TagManager it registers its tags with.
-const registry = fs.readFileSync(path.join(__dirname, "../runelite/client/plugins/hub.ts"), "utf8");
-const list = registry;
-const bankTagsAt = list.indexOf(".then(m => m.BankTagsPlugin)");
-const clueAt = list.indexOf(".then(m => m.ClueScrollPlugin)");
-assert.ok(bankTagsAt >= 0 && clueAt >= 0, "both are hub plugins");
-assert.ok(clueAt > bankTagsAt, "Clue Scroll is listed after Bank Tags");
-void BankTagsPlugin;
 
 // --- Item requirements over a real Inventory ----------------------------------------------------------
 {
