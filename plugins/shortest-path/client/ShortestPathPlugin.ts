@@ -1,6 +1,9 @@
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import { GameState } from "@runelite/api/GameState";
-import type { ChatMessage, ConfigChanged, GameStateChanged, ItemContainerChanged, PluginMessage, WidgetLoaded } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type {
+    ChatMessage, ConfigChanged, GameStateChanged, ItemContainerChanged, MenuEntryAdded, PluginMessage, VarbitChanged, WidgetClosed, WidgetLoaded,
+} from "@runelite/api/events";
 import * as InterfaceID from "@runelite/api/gameval/InterfaceID";
 import * as InventoryID from "@runelite/api/gameval/InventoryID";
 import * as VarbitID from "@runelite/api/gameval/VarbitID";
@@ -9,9 +12,10 @@ import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { MenuTargetType } from "../../../rs/MenuEntry";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
+import type { Inventory } from "../../../rs/inventory/Inventory";
 import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
 import { fromLocalInstance, type InstanceScene, type WorldPoint } from "../../scene/worldPoint";
@@ -145,9 +149,12 @@ export class ShortestPathPlugin extends Plugin {
 
     static config = ShortestPathConfig;
 
+    static subscribe = { onMenuEntryAdded: {}, onVarbitChanged: {}, onWidgetClosed: {} };
+
     readonly config: ConfigOf<typeof ShortestPathConfig>;
     private readonly configManager: ConfigManager;
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
     private readonly deps: ShortestPathDeps;
     private readonly overlays: WidgetOverlay[];
     private backend: PathSearchBackend | undefined;
@@ -188,10 +195,10 @@ export class ShortestPathPlugin extends Plugin {
     /** RefreshCoordinator.openItemPanels and itemReplanPending. */
     private readonly openItemPanels = new Set<number>();
     private itemReplanPending = false;
-    /** The varbits watched for RuneLite's VarbitChanged, by id, with the value last seen. */
-    private readonly varbitValues = new Map<number, number>();
-    /** The client sources bound for those events, and how to unbind each. */
-    private readonly bound = new Map<"widgets" | "vars" | "bank", { source: unknown; unbind: () => void }>();
+    /** Logged out since the last game tick. */
+    private loggedOut = false;
+    /** The bank store listened to. */
+    private bank?: { source: unknown; unbind: () => void };
     /** A main-thread copy of the collision map, loaded only for the collision map debug view. */
     debugMap: CollisionMap | undefined;
     private debugMapLoading = false;
@@ -199,6 +206,7 @@ export class ShortestPathPlugin extends Plugin {
     constructor(osrsClient?: OsrsClient, deps: ShortestPathDeps = {}) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.configManager = deps.configManager ?? inject(ConfigManager);
         this.deps = deps;
         this.config = this.configManager.getConfig(ShortestPathConfig);
@@ -254,13 +262,14 @@ export class ShortestPathPlugin extends Plugin {
         // RuneLite reloads the RS profile's point on every start: the next logged-in tick does.
         this.respawnAccount = undefined;
         this.ensureLoaded();
-        this.bindClientEvents();
+        this.bindBank();
     }
 
     protected async shutDown(): Promise<void> {
         this.lifecycle++;
-        for (const { unbind } of this.bound.values()) unbind();
-        this.bound.clear();
+        this.bank?.unbind();
+        this.bank = undefined;
+        this.loggedOut = false;
         this.openItemPanels.clear();
         this.itemReplanPending = false;
         this.setTarget(UNDEFINED);
@@ -587,13 +596,18 @@ export class ShortestPathPlugin extends Plugin {
      */
     onGameTick(): void {
         if (!this.isStarted()) return;
-        this.bindClientEvents();
+        this.bindBank();
         this.respawnTick();
         if (this.setting("drawCollisionMap") && !this.debugMap) this.loadDebugMap();
-        const search = this.activeSearch;
-        if (!search || !this.isLoggedIn()) return;
+        if (!this.isLoggedIn()) return;
         const location = this.playerLocation();
         if (location === UNDEFINED) return;
+        const loggedIn = this.loggedOut;
+        this.loggedOut = false;
+        const search = this.activeSearch;
+        if (!search) return;
+        // RuneLite posts a login's spellbook as a change; our client doesn't when it is the last session's.
+        if (loggedIn && this.osrsClient.varManager.getVarbit(VarbitID.SPELLBOOK) !== 0) this.spellbookChanged(location);
         const itemReplan = this.itemReplanPending;
         this.itemReplanPending = false;
         const finishDistance = Number(this.setting("finishDistance"));
@@ -640,8 +654,8 @@ export class ShortestPathPlugin extends Plugin {
     }
 
     /** RefreshCoordinator.widgetClosed: a re-plan already queued for the next tick still runs. */
-    widgetClosed(groupId: number): void {
-        this.openItemPanels.delete(groupId);
+    onWidgetClosed(event: WidgetClosed): void {
+        this.openItemPanels.delete(event.getGroupId());
     }
 
     /** The shell's onItemContainerChanged: the bank, inventory and worn equipment are item state. */
@@ -651,9 +665,11 @@ export class ShortestPathPlugin extends Plugin {
     }
 
     /** The shell's onVarbitChanged: item varbits, and the spellbook (which spells the route may cast). */
-    varbitChanged(varbitId: number): void {
-        if (varbitId === VarbitID.SPELLBOOK) this.spellbookChanged(this.playerLocation());
-        else if (ITEM_VARBITS.includes(varbitId)) this.itemsChanged();
+    onVarbitChanged(event: VarbitChanged): void {
+        if (event.getVarbitId() === VarbitID.SPELLBOOK) {
+            this.loggedOut = false;
+            this.spellbookChanged(this.playerLocation());
+        } else if (ITEM_VARBITS.includes(event.getVarbitId())) this.itemsChanged();
     }
 
     /** RefreshCoordinator.spellbookChanged: restart from where the player stands, unless they set the start. */
@@ -671,50 +687,23 @@ export class ShortestPathPlugin extends Plugin {
             this.prepared = undefined;
             this.openItemPanels.clear();
             this.itemReplanPending = false;
-            // Logging out zeroes every varp without a change event, and the next login only sends the non-zero ones.
-            for (const id of this.varbitValues.keys()) this.varbitValues.set(id, 0);
+            this.loggedOut = true;
         }
     }
 
     /**
-     * The client has no WidgetClosed or VarbitChanged events and posts no bank ItemContainerChanged,
-     * so the plugin listens to the widget manager, the var manager and the bank store directly. They
-     * are created after the plugins start, and replaced on a cache load, so every tick (and start)
-     * binds whichever are new.
+     * The client posts no ItemContainerChanged for the bank, so the plugin listens to the bank store
+     * itself. It is created after the plugins start, and replaced on a cache load, so every tick (and
+     * start) binds it when it is new.
      */
-    private bindClientEvents(): void {
-        const client: any = this.osrsClient;
-        const bind = (key: "widgets" | "vars" | "bank", source: any, attach: () => () => void) => {
-            const current = this.bound.get(key);
-            if (current?.source === source) return;
-            current?.unbind();
-            this.bound.delete(key);
-            if (source) this.bound.set(key, { source, unbind: attach() });
-        };
-        const widgets = client?.widgetManager;
-        bind("widgets", widgets?.interfaceClosedListeners, () => {
-            const listener = (groupId: number) => this.widgetClosed(groupId);
-            widgets.interfaceClosedListeners.add(listener);
-            return () => widgets.interfaceClosedListeners.delete(listener);
-        });
-        const vars = client?.varManager;
-        bind("vars", vars?.varpChangeListeners ? vars : undefined, () => {
-            for (const id of [VarbitID.SPELLBOOK, ...ITEM_VARBITS]) this.varbitValues.set(id, vars.getVarbit(id) | 0);
-            const listener = () => {
-                for (const [id, last] of this.varbitValues) {
-                    const value = vars.getVarbit(id) | 0;
-                    if (value === last) continue;
-                    this.varbitValues.set(id, value);
-                    this.varbitChanged(id);
-                }
-            };
-            vars.varpChangeListeners.add(listener);
-            return () => vars.varpChangeListeners.delete(listener);
-        });
-        const bank = client?.bankInventory;
-        bind("bank", bank?.subscribe ? bank : undefined, () => bank.subscribe((event: { type: string }) => {
+    private bindBank(): void {
+        const source = this.osrsClient?.bankInventory as Inventory | undefined;
+        if (this.bank?.source === source) return;
+        this.bank?.unbind();
+        const unbind = source?.subscribe((event) => {
             if (event.type !== "select") this.itemsChanged();
-        }));
+        });
+        this.bank = unbind && { source, unbind };
     }
 
     /** PathScheduler.isNearPath. */
@@ -807,26 +796,33 @@ export class ShortestPathPlugin extends Plugin {
         return entries;
     }
 
-    /** MenuVerbs.onMenuEntryAdded: Shift on "Walk here" adds Set Target, Set Start and Clear Path under it. */
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted()) return entries;
-        if (context.surface === "widget" && (context.widgetId === ORBS_WORLDMAP || context.widgetId === ORBS_NOMAP_WORLDMAP)) {
-            if (!this.activeSearch || entries.some((e) => e.option === CLEAR && e.target === PATH)) return entries;
-            const cancel = entries.findIndex((e) => e.option === "Cancel");
-            const clear = this.entry(CLEAR, PATH, () => this.setTarget(UNDEFINED));
-            return cancel < 0 ? [...entries, clear] : [...entries.slice(0, cancel), clear, ...entries.slice(cancel)];
+    /**
+     * MenuVerbs.onMenuEntryAdded: Shift on "Walk here" adds Set Target, Set Start and Clear Path under it,
+     * and the world map orb has Clear Path while a path is shown.
+     */
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        if (event.getType() === MenuAction.WALK) {
+            // Ctrl + Shift is the dev teleport on "Walk here"; leave that menu alone.
+            if (!ClientState.isShiftPressed() || ClientState.isCtrlPressed()) return;
+            const tile = { x: ClientState.baseX + event.getActionParam0(), y: ClientState.baseY + event.getActionParam1(),
+                plane: this.playerTile()?.plane ?? (ClientState.plane | 0) };
+            const world = fromLocalInstance(this.instanceScene(), tile);
+            const point = packWorldPoint(world.x, world.y, world.plane);
+            const onPath = !!this.activeSearch?.path.some((step) => step.packed === point);
+            this.addVerbs(this.verbs(point, onPath));
+        } else if (this.activeSearch
+            && (event.getActionParam1() === ORBS_WORLDMAP || event.getActionParam1() === ORBS_NOMAP_WORLDMAP)
+            && !this.runeLite.getMenu().getMenuEntries().some((entry) => entry.getOption() === CLEAR && entry.getTarget() === PATH)) {
+            this.addVerbs([this.entry(CLEAR, PATH, () => this.setTarget(UNDEFINED))]);
         }
-        // Ctrl + Shift is the dev teleport on "Walk here"; leave that menu alone.
-        if (context.surface !== "world" || !ClientState.isShiftPressed() || ClientState.isCtrlPressed()) return entries;
-        const walkIndex = entries.findIndex((e) => e.option === "Walk here");
-        if (walkIndex < 0) return entries;
-        const walk = entries[walkIndex];
-        if (walk.mapX === undefined || walk.mapY === undefined) return entries;
-        const tile = { x: ClientState.baseX + walk.mapX, y: ClientState.baseY + walk.mapY, plane: this.playerTile()?.plane ?? (ClientState.plane | 0) };
-        const world = fromLocalInstance(this.instanceScene(), tile);
-        const point = packWorldPoint(world.x, world.y, world.plane);
-        const onPath = !!this.activeSearch?.path.some((step) => step.packed === point);
-        return [...entries.slice(0, walkIndex + 1), ...this.verbs(point, onPath), ...entries.slice(walkIndex + 1)];
+    }
+
+    /** Adds the verbs to the menu being built, the first one on top. */
+    private addVerbs(verbs: SimpleMenuEntry[]): void {
+        const menu = this.runeLite.getMenu();
+        for (const verb of verbs.reverse()) {
+            menu.createMenuEntry(-1).setOption(verb.option).setTarget(verb.target ?? "").setType(MenuAction.RUNELITE).onClick(() => verb.onClick?.());
+        }
     }
 
     /** MenuVerbs on the world map: Set Target anywhere, and Set Start and Clear Path once a path is shown. */

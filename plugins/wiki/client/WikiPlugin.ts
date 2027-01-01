@@ -1,13 +1,12 @@
 import { openClientUrl } from "../../../common/openUrl";
 import { CA_TASKS, STATS } from "@runelite/api/gameval/InterfaceID";
-import type { ConfigChanged } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { ConfigChanged, MenuEntryAdded, MenuOptionClicked, ScriptPostFired } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { CANCEL_SELECTION_HANDLER } from "../../../widgets/gl/widgetsGl/constants";
 import { setHidden } from "../../../widgets/custom/dynamicWidgets";
 import { ClientState } from "../../ClientState";
@@ -60,17 +59,9 @@ export function searchUrl(text: string): string {
     return url.toString();
 }
 
-/** MenuAction ids a selected component's target clicks use (RuneLite's WIDGET_TARGET_ON_*). */
-const WIDGET_TARGET_ON_GAME_OBJECT = 2;
-const WIDGET_TARGET_ON_NPC = 8;
-const WIDGET_TARGET_ON_PLAYER = 15;
-const WIDGET_TARGET_ON_GROUND_ITEM = 17;
-const WIDGET_TARGET_ON_WIDGET = 58;
-const WIDGET_TARGET = 25;
-const TARGET_OPCODES = new Set([WIDGET_TARGET_ON_GAME_OBJECT, WIDGET_TARGET_ON_NPC, WIDGET_TARGET_ON_PLAYER,
-    WIDGET_TARGET_ON_GROUND_ITEM, WIDGET_TARGET_ON_WIDGET]);
-const CC_OP = 57;
-const CC_OP_LOW_PRIORITY = 1007;
+/** What a click on something in the world is while the button is selected. */
+const WORLD_TARGETS: ReadonlySet<MenuAction> = new Set([MenuAction.WIDGET_TARGET_ON_GAME_OBJECT, MenuAction.WIDGET_TARGET_ON_NPC,
+    MenuAction.WIDGET_TARGET_ON_PLAYER, MenuAction.WIDGET_TARGET_ON_GROUND_ITEM]);
 
 /**
  * RuneLite 1.13.5 Wiki: the wiki button under the minimap looks up what it is used on (an NPC,
@@ -87,8 +78,11 @@ export class WikiPlugin extends Plugin {
 
     static config = WikiConfig;
 
+    static subscribe = { onScriptPostFired: {}, onMenuEntryAdded: {}, onMenuOptionClicked: {} };
+
     readonly config = inject(ConfigManager).getConfig(WikiConfig);
     private readonly client: OsrsClient;
+    private readonly runeLite: ClientImpl;
     private readonly chatbox?: ChatboxPanelManager;
     /** LinkBrowser.browse. */
     browse: (url: string) => void = (url) => {
@@ -98,6 +92,7 @@ export class WikiPlugin extends Plugin {
     constructor(client?: OsrsClient, chatbox?: ChatboxPanelManager) {
         super();
         this.client = client ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.client);
         this.chatbox = chatbox ?? (client ? undefined : inject(ChatboxPanelManager));
     }
 
@@ -113,8 +108,8 @@ export class WikiPlugin extends Plugin {
         if (event.getGroup() === WikiConfig.group) this.updateButton();
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId === WIKI_ICON_UPDATE) this.updateButton();
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === WIKI_ICON_UPDATE) this.updateButton();
     }
 
     /** Hides the game's button when "Show wiki button under minimap" is off. */
@@ -144,29 +139,40 @@ export class WikiPlugin extends Plugin {
         return WIKI_ICONS.includes(uid);
     }
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || this.isWikiSelected()) return entries;
-        if (context.surface === "widget" && context.menu) return this.widgetWikiEntries(entries, context);
-        return entries;
+    /** RuneLite's "Wiki" option on the skills of the Stats tab and on combat achievement tasks. */
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        const group = event.getActionParam1() >>> 16;
+        if (event.getType() !== MenuAction.CC_OP || (group !== STATS && group !== CA_TASKS)) return;
+        const widget = event.getMenuEntry().getWidget();
+        const actions = widget?.getActions();
+        if (!widget || !actions || widget.getParentId() !== (group === STATS ? STATS_UNIVERSE : CA_TASKS_BACKGROUND)) return;
+        const target = group === STATS
+            ? actions.find((action) => action)?.replace("View ", "").replace(" guide", "")
+            : widget.getName();
+        if (!target) return;
+        this.runeLite.getMenu().createMenuEntry(-1)
+            .setOption(MENUOP_WIKI)
+            .setTarget(target)
+            .setType(MenuAction.RUNELITE)
+            .onClick(() => this.browse(pageUrl(target)));
     }
 
     /**
      * What a target click looks up (RuneLite's switch on the menu action), null for nothing. A
-     * world target carries the entity in `identifier` (the NPC's server index, the object's or
-     * ground item's id) and its scene tile in `param0`/`param1`; an interface item comes as the
-     * target op (25) or WIDGET_TARGET_ON_WIDGET with the item's id.
+     * world target's id is the NPC's server index, or the object's or ground item's id, and its
+     * params are the scene tile.
      */
-    private lookupFor(action: MenuActionData): WikiLookup | null {
-        switch (action.opcode) {
-            case WIDGET_TARGET_ON_NPC:
-                return this.npcLookup(action.identifier);
-            case WIDGET_TARGET_ON_GAME_OBJECT:
-                return this.locLookup(action.identifier, action.param0, action.param1);
-            case WIDGET_TARGET_ON_GROUND_ITEM:
-                return this.itemLookup(action.identifier);
-            case WIDGET_TARGET:
-            case WIDGET_TARGET_ON_WIDGET:
-                return action.itemId >= 0 ? this.itemLookup(action.itemId) : null;
+    private lookupFor(event: MenuOptionClicked): WikiLookup | null {
+        switch (event.getMenuAction()) {
+            case MenuAction.WIDGET_TARGET_ON_NPC:
+                return this.npcLookup(event.getId());
+            case MenuAction.WIDGET_TARGET_ON_GAME_OBJECT:
+                return this.locLookup(event.getId(), event.getParam0(), event.getParam1());
+            case MenuAction.WIDGET_TARGET_ON_GROUND_ITEM:
+                return this.itemLookup(event.getId());
+            case MenuAction.WIDGET_TARGET:
+            case MenuAction.WIDGET_TARGET_ON_WIDGET:
+                return event.getItemId() >= 0 ? this.itemLookup(event.getItemId()) : null;
             default:
                 return null;
         }
@@ -214,67 +220,30 @@ export class WikiPlugin extends Plugin {
         return index === undefined || index < 0 ? 0 : (players.getLevel(index) | 0);
     }
 
-    /** RuneLite's onMenuEntryAdded for the skill guides and combat achievement tasks: a Wiki option. */
-    private widgetWikiEntries(entries: SimpleMenuEntry[], context: Extract<MenuTransformContext, { surface: "widget" }>): SimpleMenuEntry[] {
-        const group = context.widgetId >>> 16;
-        if (group !== STATS && group !== CA_TASKS) return entries;
-        const widget = this.widget(context.widgetId, context.childIndex);
-        if (!widget) return entries;
-        let target: string | undefined;
-        if (group === STATS) {
-            if (!Array.isArray(widget.actions) || this.parentUid(widget) !== STATS_UNIVERSE) return entries;
-            const action = (widget.actions as (string | null)[]).find((s) => s);
-            if (!action) return entries;
-            target = action.replace("View ", "").replace(" guide", "");
-        } else {
-            if (!Array.isArray(widget.actions) || this.parentUid(widget) !== CA_TASKS_BACKGROUND) return entries;
-            target = String(widget.name ?? widget.opBase ?? "");
-        }
-        if (!target) return entries;
-        const wiki: SimpleMenuEntry = {
-            option: MENUOP_WIKI,
-            target,
-            onClick: () => this.browse(pageUrl(target!)),
-        };
-        // Added as the widget's first op is: just above its lowest entry before Cancel.
-        const cancel = entries.findIndex((e) => String(e.option).toLowerCase() === "cancel");
-        const at = cancel === -1 ? entries.length : cancel;
-        return [...entries.slice(0, Math.max(0, at - 1)), wiki, ...entries.slice(Math.max(0, at - 1))];
-    }
-
-    private widget(widgetId: number, childIndex: number): any {
-        const manager: any = this.client.widgetManager;
-        const widget = manager?.getWidgetByUid(widgetId);
-        if (childIndex === -1 || !widget) return widget;
-        return manager.getDynamicChildrenByParent?.(widget)?.[childIndex] ?? widget.children?.[childIndex];
-    }
-
-    private parentUid(widget: any): number {
-        return typeof widget.parentUid === "number" ? widget.parentUid : (widget.parentId ?? -1);
-    }
-
     /**
      * RuneLite's onMenuOptionClicked. While the button is selected every target click is the
      * plugin's: what it was used on is looked up, and nothing goes to the server. The button's
      * own Search op opens the search input.
      */
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        if (!this.isStarted()) return false;
-        // A selection used on an interface item comes as the target op (25) on the item's widget
-        // here; the button's own target op is a re-click that deselects it.
-        const itemTarget = action.opcode === WIDGET_TARGET && action.itemId >= 0 && !WIKI_ICONS.includes(action.param1);
-        if (this.isWikiSelected() && (TARGET_OPCODES.has(action.opcode) || itemTarget)) {
-            const lookup = this.lookupFor(action);
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        const type = event.getMenuAction();
+        const isButton = WIKI_ICONS.includes(event.getParam1());
+        if (this.isWikiSelected()) {
+            // Clicking the button again is the game's: it deselects.
+            const onInterface = !isButton && (type === MenuAction.WIDGET_TARGET_ON_WIDGET
+                || (type === MenuAction.WIDGET_TARGET && event.getItemId() >= 0));
+            if (!onInterface && !WORLD_TARGETS.has(type)) return;
+            const lookup = this.lookupFor(event);
+            event.consume();
             CANCEL_SELECTION_HANDLER();
             if (lookup) this.browse(lookupUrl(lookup));
-            return true;
-        }
-        if ((action.opcode === CC_OP || action.opcode === CC_OP_LOW_PRIORITY) && WIKI_ICONS.includes(action.param1)
-            && removeTags(action.option) === "Search") {
+        } else if (isButton && (type === MenuAction.CC_OP || type === MenuAction.CC_OP_LOW_PRIORITY)
+            && removeTags(event.getMenuOption()) === "Search") {
+            event.consume();
             this.openSearchInput();
-            return true;
         }
-        return false;
     }
 
     /** WikiSearchChatboxTextInput, without its search suggestions: the wiki's search for the text. */

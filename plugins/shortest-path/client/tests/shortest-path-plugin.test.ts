@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
-import { ChatMessage, GameStateChanged, ItemContainerChanged, PluginMessage, WidgetLoaded } from "@runelite/api/events";
+import { ChatMessage, GameStateChanged, ItemContainerChanged, PluginMessage, VarbitChanged, WidgetClosed, WidgetLoaded } from "@runelite/api/events";
 import { GameState } from "@runelite/api/GameState";
 import * as InterfaceID from "@runelite/api/gameval/InterfaceID";
 import * as InventoryID from "@runelite/api/gameval/InventoryID";
@@ -19,7 +19,13 @@ import { CONFIG_GROUP, ShortestPathConfig } from "../game/plugins/shortestpath/S
 import { ShortestPathPlugin } from "../game/plugins/shortestpath/ShortestPathPlugin";
 import { SKILL_LEVELS_LENGTH } from "../game/plugins/shortestpath/transport/Transport";
 import { packWorldPoint as p, unpackWorldX, unpackWorldY } from "../game/plugins/shortestpath/WorldPointUtil";
+import { ORBS_NOMAP_WORLDMAP, ORBS_WORLDMAP } from "../game/plugins/groundmarkers/GroundMarkerSharingManager";
+import { MenuTargetType } from "../rs/MenuEntry";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { widgetEntriesToSimple, worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
+import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const config = inject(ConfigManager);
 for (const key of config.getConfigurationKeys(`${CONFIG_GROUP}.`)) config.unsetConfiguration(CONFIG_GROUP, key.slice(CONFIG_GROUP.length + 1));
@@ -37,6 +43,11 @@ const tile = { x: 3222, y: 3218, plane: 0 };
 const anim = { seq: -1 };
 const varbits = new Map<number, number>();
 const bankListeners = new Set<(event: { type: string }) => void>();
+const orbs = new Map([ORBS_WORLDMAP, ORBS_NOMAP_WORLDMAP, ORBS_WORLDMAP + 1].map((uid) => [uid, {
+    uid, parentUid: -1, groupId: uid >>> 16, fileId: uid & 0xffff, childIndex: -1, itemId: -1, x: 0, y: 0, width: 30, height: 30,
+    actions: ["Floating World Map", "Fullscreen World Map"],
+}]));
+const bus = new EventBus();
 const client: any = {
     gameState: 30,
     controlledPlayerServerId: 1,
@@ -44,17 +55,34 @@ const client: any = {
         getIndexForServerId: () => 0, getX: () => tile.x * 128 + 64, getY: () => tile.y * 128 + 64, getLevel: () => tile.plane,
         getAnimActionSeqId: () => anim.seq,
     },
-    widgetManager: { interfaceClosedListeners: new Set<(groupId: number) => void>() },
-    varManager: { varpChangeListeners: new Set<() => void>(), getVarbit: (id: number) => varbits.get(id) ?? 0 },
+    widgetManager: {
+        getWidgetFlags: () => ~1, getWidgetOpMask: () => -1, findComponentChild: () => undefined,
+        getWidgetByUid: (uid: number) => (orbs.get(uid)),
+    },
+    varManager: { getVarbit: (id: number) => varbits.get(id) ?? 0 },
     bankInventory: { subscribe: (listener: (event: { type: string }) => void) => { bankListeners.add(listener); return () => bankListeners.delete(listener); } },
 };
+client.runeLite = { menus: new MenuEventSource(client, bus) };
+setMenuEventHooks(client.runeLite.menus);
+/** As the client's VarEventSource: only a value that differs is a change. */
 const setVarbit = (id: number, value: number) => {
+    if (varbits.get(id) === value) return;
     varbits.set(id, value);
-    for (const listener of client.varManager.varpChangeListeners) listener();
+    bus.post(new VarbitChanged(1, id, value));
 };
-const closeWidget = (groupId: number) => {
-    for (const listener of client.widgetManager.interfaceClosedListeners) listener(groupId, 0, true);
+const closeWidget = (groupId: number) => bus.post(new WidgetClosed(groupId, 0, true));
+/** The menu on the ground at a scene tile, and that of an interface element, as the client builds them. */
+const ground = (mapX: number, mapY: number) => worldEntriesToSimple([
+    { option: "Cancel", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+    { option: "Walk here", targetId: -1, targetType: MenuTargetType.NONE, targetName: "", mapX, mapY },
+]);
+const openMenu = (uid: number) => {
+    const widget: any = orbs.get(uid);
+    const rows = deriveMenuEntriesForWidget(widget, false, client.widgetManager.getWidgetFlags, client.widgetManager.getWidgetByUid,
+        client.widgetManager.getWidgetOpMask, "opening");
+    return openPluginMenu(widgetEntriesToSimple(rows as any, { ui: {}, chosenWidget: widget, scheduleRender() {} }));
 };
+const press = (row: SimpleMenuEntry) => clickMenuEntry(row, () => row.onClick?.());
 const player: PlayerSnapshot = {
     levels: new Array(SKILL_LEVELS_LENGTH).fill(1), questState: () => "NOT_STARTED", varbit: () => 0, varp: () => 0,
     carried: new Map(), bank: null, currentTimeMinutes: 0,
@@ -79,7 +107,6 @@ async function main(): Promise<void> {
     assert.equal(ShortestPathPlugin.descriptor.enabledByDefault, false, "off until enabled, like the plugin hub");
     await plugin.start();
     await plugin.ensureLoaded();
-    const bus = new EventBus();
     bus.register(plugin);
 
     // --- PluginMessage("shortestpath", "path", {start, target}), exactly as Quest Helper sends it ---
@@ -120,23 +147,34 @@ async function main(): Promise<void> {
     assert.equal(network.namespace, "voice");
 
     // --- Shift + right-click "Walk here": Set Target under it, nothing with Ctrl too ---------------
-    const world = () => plugin.transformMenuEntries(
-        [{ option: "Walk here", target: "", mapX: 62, mapY: 62 }, { option: "Cancel", target: "" }], { surface: "world", menu: true });
+    const world = () => ground(62, 62);
     assert.deepEqual(labels(world()), ["Walk here", "Cancel"], "nothing without Shift");
     ClientState.setKeybindState(81, true);
     let menu = world();
-    assert.deepEqual(labels(menu), ["Walk here", "Set Target", "Cancel"], "Walk here stays the left click");
+    assert.deepEqual(labels(menu), ["Walk here", "Set Target", "Cancel"]);
     ClientState.setKeybindState(82, true);
     assert.deepEqual(labels(world()), ["Walk here", "Cancel"], "Ctrl + Shift is the dev teleport");
     ClientState.setKeybindState(82, false);
-    menu[1].onClick!();
+    press(menu[1]);
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(plugin.activeSearch!.targets, [p(3230, 3230, 0)], "scene (62, 62) is (3230, 3230)");
 
     // With a path: a second target, Set Start, and Clear Path on a tile of the path.
     menu = world();
     assert.deepEqual(labels(menu), ["Walk here", "Set Target", "Set Target 2", "Set Start", "Clear Path", "Cancel"]);
-    menu[4].onClick!();
+    assert.deepEqual(labels(ground(10, 10)), ["Walk here", "Set Target", "Set Target 2", "Set Start", "Cancel"], "no Clear Path off the path");
+
+    // The world map orb clears it too, on both minimap layouts.
+    for (const orb of [ORBS_WORLDMAP, ORBS_NOMAP_WORLDMAP]) {
+        assert.deepEqual(labels(openMenu(orb)), ["Floating World Map", "Fullscreen World Map", "Clear Path", "Cancel"]);
+    }
+    assert.deepEqual(labels(openMenu(ORBS_WORLDMAP + 1)), ["Floating World Map", "Fullscreen World Map", "Cancel"], "not another button");
+    press(openMenu(ORBS_WORLDMAP)[2]);
+    assert.equal(plugin.activeSearch, null);
+    assert.equal(openMenu(ORBS_WORLDMAP).length, 3, "nothing to clear");
+    plugin.setTarget(p(3230, 3230, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    press(world()[4]);
     assert.equal(plugin.activeSearch, null);
     ClientState.setKeybindState(81, false);
 
@@ -183,11 +221,11 @@ async function main(): Promise<void> {
 
     await refreshCoordinator(plugin, bus);
 
+    bus.unregister(plugin);
     await plugin.stop();
-    assert.equal(client.widgetManager.interfaceClosedListeners.size + client.varManager.varpChangeListeners.size + bankListeners.size, 0,
-        "stopping unbinds the client listeners");
+    assert.equal(bankListeners.size, 0, "stopping unbinds the bank");
     assert.deepEqual(plugin.worldMapMenuEntries({ x: 3250, y: 3205, plane: 0 }), [], "no entries once stopped");
-    await lateClientSources();
+    await lateBank();
     await lazyBackendFollowsLifecycle();
     await respawnPoint();
     console.log("shortest-path-plugin: ok");
@@ -247,6 +285,9 @@ async function refreshCoordinator(plugin: ShortestPathPlugin, bus: EventBus): Pr
     search = plugin.activeSearch!;
     plugin.onGameTick();
     assert.equal(plugin.activeSearch, search, "other containers aren't item state");
+    for (const listener of bankListeners) listener({ type: "select" });
+    plugin.onGameTick();
+    assert.equal(plugin.activeSearch, search, "nor is selecting a bank slot");
     // A change queued before closing still runs; after closing, changes don't re-plan.
     bus.post(new ItemContainerChanged(InventoryID.INV, null as any));
     closeWidget(InterfaceID.BANKMAIN);
@@ -305,11 +346,15 @@ async function refreshCoordinator(plugin: ShortestPathPlugin, bus: EventBus): Pr
 }
 
 /**
- * Enabled at boot, the plugin starts before the client creates its widget and var managers (and a
- * cache load replaces them): the next tick binds them. Logging out zeroes the varps silently.
+ * Enabled at boot, the plugin starts before the client creates its bank store (and a cache load
+ * replaces it): the next tick listens to it.
  */
-async function lateClientSources(): Promise<void> {
-    const late: any = { ...client, widgetManager: undefined, varManager: undefined, bankInventory: undefined };
+async function lateBank(): Promise<void> {
+    const store = () => {
+        const listeners = new Set<(event: { type: string }) => void>();
+        return { listeners, subscribed: 0, subscribe(listener: (event: { type: string }) => void) { this.subscribed++; listeners.add(listener); return () => listeners.delete(listener); } };
+    };
+    const late: any = { ...client, bankInventory: undefined };
     const plugin = new ShortestPathPlugin(late, {
         configManager: config, backend: new InProcessSearchBackend(async () => map, true),
         readText: async (path) => (path.endsWith("item-variations.tsv") ? readFileSync(path.replace(/^shortestpath\//, "game/plugins/shortestpath/assets/"), "utf8") : ""),
@@ -317,53 +362,52 @@ async function lateClientSources(): Promise<void> {
     });
     await plugin.start();
     await plugin.ensureLoaded();
-    const bus = new EventBus();
     bus.register(plugin);
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-    const vars = new Map<number, number>();
-    const makeVars = () => ({ varpChangeListeners: new Set<() => void>(), getVarbit: (id: number) => vars.get(id) ?? 0 });
-    const set = (id: number, value: number) => {
-        vars.set(id, value);
-        for (const listener of late.varManager.varpChangeListeners) listener();
-    };
-    late.widgetManager = { interfaceClosedListeners: new Set() };
-    late.varManager = makeVars();
     tile.x = 3222; tile.y = 3218;
     plugin.setTarget(p(3250, 3205, 0));
     await settle();
+    const first = late.bankInventory = store();
     plugin.onGameTick();
-    assert.equal(late.widgetManager.interfaceClosedListeners.size, 1, "the first tick binds the widget manager");
-    assert.equal(late.varManager.varpChangeListeners.size, 1, "and the var manager");
+    assert.equal(first.listeners.size, 1, "the first tick after it exists");
+    const second = late.bankInventory = store();
+    plugin.onGameTick();
+    plugin.onGameTick();
+    assert.deepEqual([first.listeners.size, second.listeners.size, second.subscribed], [0, 1, 1], "moved to the new one, once");
 
-    // Closing the bank is seen: afterwards an inventory change doesn't re-plan.
-    bus.post(new WidgetLoaded(InterfaceID.BANKMAIN));
-    plugin.onGameTick();
+    // Logging out and in on the Lunar spellbook re-plans, though the client posts no change for the same value.
+    setVarbit(VarbitID.SPELLBOOK, 2);
     await settle();
-    for (const listener of late.widgetManager.interfaceClosedListeners) listener(InterfaceID.BANKMAIN, 0, true);
     let search = plugin.activeSearch!;
-    bus.post(new ItemContainerChanged(InventoryID.INV, null as any));
     plugin.onGameTick();
-    assert.equal(plugin.activeSearch, search, "the close was seen");
-
-    // A cache load replaces the var manager: the next tick moves the listener over.
-    const old = late.varManager;
-    late.varManager = makeVars();
-    plugin.onGameTick();
-    assert.equal(old.varpChangeListeners.size, 0, "unbound from the old one");
-    assert.equal(late.varManager.varpChangeListeners.size, 1, "bound to the new one");
-    set(VarbitID.SPELLBOOK, 2);
-    assert.notEqual(plugin.activeSearch, search, "a spellbook switch is seen on the new one");
-    await settle();
-
-    // Log out on Lunar (varps zeroed with no event), log back in on Lunar: that is a change.
+    assert.equal(plugin.activeSearch, search);
+    tile.x = 3224;
     bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
-    vars.clear();
-    search = plugin.activeSearch!;
-    set(VarbitID.SPELLBOOK, 2);
+    plugin.onGameTick();
     assert.notEqual(plugin.activeSearch, search, "the login's spellbook counts");
+    assert.equal(plugin.activeSearch!.start, p(3224, 3218, 0), "from where the player is");
+    await settle();
+    search = plugin.activeSearch!;
+    plugin.onGameTick();
+    assert.equal(plugin.activeSearch, search, "once");
+    // A login on another spellbook is a change of its own: one re-plan, not two.
+    bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
+    setVarbit(VarbitID.SPELLBOOK, 1);
+    await settle();
+    search = plugin.activeSearch!;
+    plugin.onGameTick();
+    assert.equal(plugin.activeSearch, search);
+    // On the standard spellbook a login changes nothing.
+    setVarbit(VarbitID.SPELLBOOK, 0);
+    await settle();
+    search = plugin.activeSearch!;
+    bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
+    plugin.onGameTick();
+    assert.equal(plugin.activeSearch, search);
 
+    bus.unregister(plugin);
     await plugin.stop();
-    assert.equal(late.widgetManager.interfaceClosedListeners.size + late.varManager.varpChangeListeners.size, 0, "stop unbinds");
+    assert.equal(second.listeners.size, 0, "stop unbinds");
 }
 
 /** Enabling then disabling before the lazy worker import settles must not leave a live worker behind. */

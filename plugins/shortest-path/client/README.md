@@ -9,7 +9,7 @@ default, as an unenabled plugin hub plugin is; turn it on in the plugin list.
 
 ## Using it
 
-- **Shift + right-click** a tile: **Set Target** sits just under "Walk here", which stays the
+- **Shift + right-click** a tile: **Set Target** sits below "Walk here", which stays the
   left click. Ctrl + Shift leaves the menu alone, so the dev teleport still works.
 - **Right-click the world map** anywhere: **Set Target**.
 - Once a path is shown, both menus also offer **Set Target 2** (another target; the search ends at

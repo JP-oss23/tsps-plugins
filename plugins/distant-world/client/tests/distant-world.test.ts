@@ -17,10 +17,12 @@ import { MenuOpcode, MenuState } from "../ui/menu/MenuState";
 import { chooseDefaultMenuEntry } from "../ui/menu/MenuEngine";
 import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import { setMenuTransform } from "../ui/menu/menuTransforms";
-import { dispatchMenuAction, menuClickListeners } from "../ui/menu/menuEvents";
+import { clickMenuEntry, dispatchMenuAction, menuClickListeners, setMenuEventHooks } from "../ui/menu/menuEvents";
 import { ORBS, ORBS_NOMAP } from "../runelite/api/gameval/InterfaceID";
 import { OrbComponent } from "../game/plugins/orbWidgets";
 import { BLACK_DEMON, GREEN_DRAGON, MAN } from "@runelite/api/gameval/NpcID";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import { NpcModelLoader } from "../rs/config/npctype/NpcModelLoader";
 
 const spawn: DistantSpawn = { key: "1:3300:3200:0", typeId: 1, x: 3300, y: 3200, plane: 0, name: "Guard" };
@@ -361,8 +363,9 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
         plugin.approach.tick(15);
         assert.deepEqual(routed[0], [3224, 3200, true, true], 'clicking a distant preview honors the enabled run toggle');
         const stopsBeforeToggle = stoppedWalking;
-        const notifyPlugins = (action: any) => plugin.onMenuOptionClicked(action);
-        menuClickListeners.add(notifyPlugins);
+        const bus = new EventBus();
+        bus.register(plugin);
+        const unhook = setMenuEventHooks(new MenuEventSource(client, bus));
         const toggleRun = (group: number, child: number, running: boolean, opcode = MenuOpcode.CC_OP) => {
             overWidget = true;
             canvas.dispatchEvent(new Event('pointerdown'));
@@ -394,7 +397,14 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
                 identifier:1,itemId:-1,option:'Open',target:'Bank',screenX:100,screenY:95}, () => {});
             assert.equal(plugin.approach.intent, undefined, 'unrelated widget operations still cancel the deferred interaction');
             assert.equal(stoppedWalking, stopsBeforeOtherAction + 1);
-        } finally { menuClickListeners.delete(notifyPlugins); overWidget = false; }
+                    await plugin.approach.begin(interaction);
+            for (const row of [{ option: 'Cancel', opcode: MenuOpcode.Cancel }, { option: 'Mark', target: 'Tile', opcode: 1500 }, { option: 'Walk to', opcode: MenuOpcode.Custom }]) {
+                clickMenuEntry(row, () => {});
+                assert.equal(plugin.approach.intent, interaction, `${row.option}: does nothing in the game`);
+            }
+            clickMenuEntry({ option: 'Open', opcode: MenuOpcode.GameObjectFirstOption }, () => {});
+            assert.equal(plugin.approach.intent, undefined, 'a click on something else does');
+        } finally { unhook(); bus.unregister(plugin); overWidget = false; }
         playerX = 3200;
         await plugin.approach.begin(interaction);
         plugin.approach.tick(15);
