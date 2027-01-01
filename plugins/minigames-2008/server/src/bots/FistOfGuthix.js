@@ -82,9 +82,9 @@ const tasks = [
       const { state, sdk } = ctx;
       // Fiara lets nobody through who hasn't spoken to her.
       if (!state.met) { state.met = true; return talk(ctx, npcs(ctx, /^Fiara$/)[0], "Talk-to", [/how|what|tell|yes/i]); }
-      const way = nearest(me(ctx), locs(ctx, /^Energy barrier$/, "Pass").filter(({ x }) => x === LOBBY.barriers[0].x));
+      const way = nearest(me(ctx), locs(ctx, /^Passageway$/, "Go-through").filter(({ x }) => x === LOBBY.passage.x));
       if (!way) return walk(ctx, LOBBY.return, { ticks: 40 });
-      if (await click(ctx, way, "Pass", () => inBox(me(ctx), WAITING) || sdk.client.read.getDialog(), 25) && inBox(me(ctx), WAITING)) return;
+      if (await click(ctx, way, "Go-through", () => inBox(me(ctx), WAITING) || sdk.client.read.getDialog(), 25) && inBox(me(ctx), WAITING)) return;
       state.refused = (state.refused ?? 0) + 1;
       if (state.refused >= 5) throw new Error("Fist of Guthix doesn't let it in: no food, potions or runes, and 8 free places in the pack");
       state.met = false;

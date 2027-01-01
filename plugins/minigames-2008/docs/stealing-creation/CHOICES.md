@@ -5,7 +5,11 @@ What was decided where the sources differ or Old School needs something else.
 ## Places
 
 - In 2008 the camp was in the Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its [dungeon under Ferox Enclave](https://oldschool.runescape.wiki/w/Ferox_Enclave_Dungeon) has the camp in ruins: two broken pens, a broken hut, the tent and the crates. That is the camp here, mended, as the owner of this plugin asked.
-- Each pen and the hut were built again on the brown floor where their ruins stood, with the pieces of the original camp and as they stood in the Gamers' Grotto of 2011. Everything else stays as Old School has it, except one loose rock that closed the way in.
+- Each pen and the hut were built again where their ruins stood, with the pieces of the original camp and as they stood in the Gamers' Grotto of 2011.
+- The platform with crates is the portal again that brings players back, with its stairs, skulls and torches. The tent is the hut of the reward shop again: the wiki puts it "east from the portal".
+- A bank deposit box stands near the portal, as in 2008.
+- The ground is that of 2008: brown dirt with grey paths between the portal, the pens and the huts. The cave is smaller and has two levels, so the paths follow its stairs.
+- The boulders and stalagmites go, and most of the rubble. The cave keeps its shape and walls.
 - The plots that the island is made of lie on an unused square of Old School's map (`1152,5760`).
 
 ## The sources differ

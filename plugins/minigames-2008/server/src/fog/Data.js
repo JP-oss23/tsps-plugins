@@ -2,10 +2,10 @@
 
 // Every number of the game. docs/MECHANICS.md says where each one comes from.
 
-/** The arena of 2008 lies 448 tiles west and 320 south of where it was, on free squares of Old School's map. */
+/** The arena and waiting room of 2008 lie 448 tiles west and 320 south of where they were, on free squares of Old School's map. */
 const SHIFT = { x: -448, y: -320 };
 const old = (x, y, z = 0) => ({ x: x + SHIFT.x, y: y + SHIFT.y, z });
-const SQUARES = ["25_88", "26_88", "25_89", "26_89"];
+const SQUARES = ["25_87", "25_88", "26_88", "25_89", "26_89"];
 
 /** The arena: 96 by 88 tiles from this corner, with the Fist in the middle. */
 const ARENA = { ...old(1616, 5648), width: 96, height: 88, centre: 48 };
@@ -13,21 +13,20 @@ const arena = (x, y) => ({ x: ARENA.x + x, y: ARENA.y + y, z: 0 });
 const HOUSES = [arena(35, 55), arena(51, 56), arena(40, 35), arena(60, 40)];
 const DISPENSERS = [arena(10, 49), arena(18, 25), arena(22, 73), arena(45, 12), arena(45, 83), arena(71, 67), arena(78, 28), arena(84, 47)];
 
+/** The waiting room of 2008: a hall of its own, with benches and punchbags. */
+const WAITING = { minX: old(1605, 0).x, maxX: old(1656, 0).x, minY: old(0, 5583).y, maxY: old(0, 5621).y, plane: 0, arrive: old(1652, 5600) };
 /**
- * The lobby is Old School's own closed site of Fist of Guthix, in the dungeon under Ferox Enclave. Its eastern end is the waiting room,
- * behind an energy barrier as the houses of the arena have, between rocks.
+ * The lobby is Old School's own closed site of Fist of Guthix, in the dungeon under Ferox Enclave. In the nook at its eastern end a
+ * passageway leads to the waiting room; it is two tiles wide, this one and the one to the east.
  */
 const LOBBY = {
-  minX: 3170, maxX: 3188, minY: 10021, maxY: 10031, plane: 0, arrive: { x: 3175, y: 10026, z: 0 },
-  barriers: [{ x: 3190, y: 10025, z: 0, face: 0 }, { x: 3190, y: 10026, z: 0, face: 0 }], return: { x: 3188, y: 10026, z: 0 },
-  score: { x: 3176, y: 10022, z: 0, face: 2 }, bank: { x: 3186, y: 10030, z: 0, face: 0 },
+  minX: 3168, maxX: 3197, minY: 10021, maxY: 10032, plane: 0, arrive: { x: 3175, y: 10026, z: 0 },
+  passage: { x: 3193, y: 10032, z: 0, face: 0 }, return: { x: 3194, y: 10030, z: 0 },
+  scores: [{ x: 3176, y: 10021, z: 0, face: 2 }, { x: 3184, y: 10021, z: 0, face: 2 }],
 };
-const WAITING = { minX: 3190, maxX: 3198, minY: 10022, maxY: 10032, plane: 0, arrive: { x: 3192, y: 10026, z: 0 } };
-/** The rocks that kept everyone out, and those that part the waiting room from the rest: [object, x, y]. */
+/** The rocks that kept everyone out: [object, x, y]. */
 const ROCKS = [[14454, 3168, 10026], [14452, 3169, 10026], [31570, 3171, 10027]];
-const PARTING = [[14450, 3189, 10023, 0], [14451, 3189, 10027, 1]];
-const BANK_CHEST = 4483;
-const PEOPLE = [["fiara", 3186, 10027, 1], ["reggie", 3182, 10028, 0], ["getorix", 3176, 10025, 2], ["pontimer", 3179, 10026, 2], ["alran", 3184, 10024, 2]];
+const PEOPLE = [["fiara", 3185, 10029, 0], ["banker", 3183, 10025, 3], ["reggie", 3179, 10029, 0], ["getorix", 3176, 10025, 2], ["pontimer", 3180, 10025, 2], ["alran", 3184, 10024, 2]];
 
 const ROUND = { ticks: 1000, break: 5, countdown: 5 };
 const CHARGE = {
@@ -54,4 +53,4 @@ const RATING = { change: 10, margin: 500, most: 20, forfeit: 20 };
 const ELEMENTAL = [554, 555, 556, 557];
 const CATALYTIC = [558, 559, 560, 561, 562, 563, 564, 565, 566, 9075];
 
-module.exports = { SHIFT, old, SQUARES, ARENA, HOUSES, DISPENSERS, WAITING, LOBBY, ROCKS, PARTING, PEOPLE, ROUND, CHARGE, HOUSE, SUPPLIES, STONES, BANDAGE, ORB_TICKS, PORTAL_TICKS, RESPAWN, QUEUE, LEFT, TOKENS, RATING, ELEMENTAL, CATALYTIC, BANK_CHEST };
+module.exports = { SHIFT, old, SQUARES, ARENA, HOUSES, DISPENSERS, WAITING, LOBBY, ROCKS, PEOPLE, ROUND, CHARGE, HOUSE, SUPPLIES, STONES, BANDAGE, ORB_TICKS, PORTAL_TICKS, RESPAWN, QUEUE, LEFT, TOKENS, RATING, ELEMENTAL, CATALYTIC };

@@ -4,9 +4,9 @@ const { id, as, api: server, core } = require("./Game.js");
 const Kit = require("./Kit.js");
 const { at, tile, inside, strip, take, isAdmin } = Kit;
 const Maps = require("./Maps.js");
-const Dungeon = require("../Dungeon.js");
+const Cave = require("./Cave.js");
 const Talk = require("./Talk.js");
-const { old, SQUARES, LOBBY, WAITING, ROCKS, PARTING, PEOPLE, BANDAGE, ELEMENTAL, CATALYTIC, BANK_CHEST, ROUND } = require("./Data.js");
+const { old, SQUARES, LOBBY, WAITING, PEOPLE, BANDAGE, ELEMENTAL, CATALYTIC, ROUND } = require("./Data.js");
 const Rules = require("./Rules.js");
 const Match = require("./Match.js");
 const Lobby = require("./Lobby.js");
@@ -48,16 +48,16 @@ function start(api) {
     const [x, y] = square.split("_").map(Number), place = old(x * 64, y * 64);
     Maps.lay(api, place.x, place.y, maps[square]);
   }
-  Dungeon.mend(api, Maps, { rocks: ROCKS, added: PARTING.map(([rock, x, y, turn]) => [rock, x, y, 0, 10, turn]) });
+  Cave.lay(api, Maps);
   Windows.start();
   Rewards.start();
   Lobby.start();
   for (const attribute of [Lobby.RATING, Lobby.MARKS, Lobby.PLAYED, Lobby.WON]) api.persistAttribute(attribute, 0);
   api.persistAttribute(Lobby.MET, false);
 
-  const barrier = object("l30141"), board = object("scoreboard");
+  const passage = object("passageway"), out = object("l30224"), board = object("scoreboard");
   const spawn = (one, place, type = 10) => ({ id: one, position: { x: place.x, y: place.y, z: place.z ?? 0 }, type, face: place.face ?? 0 });
-  api.registerDefinitionSource("object_spawns", { name: "fist-of-guthix-lobby", load: () => [...LOBBY.barriers.map((place) => spawn(barrier, place, 0)), spawn(board, LOBBY.score), spawn(BANK_CHEST, LOBBY.bank)] });
+  api.registerDefinitionSource("object_spawns", { name: "fist-of-guthix-lobby", load: () => [spawn(passage, LOBBY.passage), ...LOBBY.scores.map((place) => spawn(board, place))] });
   api.registerDefinitionSource("npc_spawns", { name: "fist-of-guthix-people", load: () => PEOPLE.map(([who, x, y, wanderRadius]) => ({ id: id(who), x, y, level: 0, wanderRadius })) });
 
   const same = (place, one) => place && place.x === one.x && place.y === one.y;
@@ -66,7 +66,8 @@ function start(api) {
     if (event.handled) return;
     const handle = (work) => { event.handled = true; work(); };
     const spot = place && { x: place.x ?? place.getX(), y: place.y ?? place.getY(), z: place.z ?? 0 };
-    if (objectId === barrier && LOBBY.barriers.some((one) => same(spot, one))) return handle(() => { if (!inside(at(player), WAITING)) enterWaiting(player); else if (!Lobby.leave(player)) { strip(player, Match.MATCH_ITEMS); player.moveTo(tile(LOBBY.return)); } });
+    if (objectId === passage) return handle(() => enterWaiting(player));
+    if (objectId === out) return handle(() => { if (!Lobby.leave(player)) { strip(player, Match.MATCH_ITEMS); player.moveTo(tile(LOBBY.return)); } });
     if (objectId === board) return handle(() => Lobby.scoreboard(player));
     if (objectId === object("l30144") || objectId === object("l30145")) return handle(() => useTunnel(player));
     const side = sideOf(player);
@@ -75,7 +76,7 @@ function start(api) {
     if (objectId === object("l30146")) return handle(() => side?.match.portal(side));
   });
 
-  const people = { fiara: People.fiara, reggie: People.reggie, getorix: (player) => People.druid(player, "getorix"), pontimer: (player) => People.druid(player, "pontimer"), alran: (player) => People.druid(player, "alran") };
+  const people = { fiara: People.fiara, banker: People.banker, reggie: People.reggie, getorix: (player) => People.druid(player, "getorix"), pontimer: (player) => People.druid(player, "pontimer"), alran: (player) => People.druid(player, "alran") };
   for (const [who, talk] of Object.entries(people)) api.onNpcClick([id(who)], 1, ({ player }) => { talk(player); return true; });
   api.onNpcClick([id("reggie")], 3, ({ player }) => { Rewards.open(player); return true; });
   api.onItemOnNpc((event) => {

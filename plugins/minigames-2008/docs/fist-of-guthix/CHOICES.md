@@ -4,11 +4,17 @@ What was decided where the sources differ or Old School needs something else.
 
 ## The entrance
 
-In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its [dungeon under Ferox Enclave](https://oldschool.runescape.wiki/w/Ferox_Enclave_Dungeon) has the site of Fist of Guthix, which nobody could reach. That site is the lobby here, as the owner of this plugin asked. It keeps everything that Old School put there. What changed:
+In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Gamers' Grotto. Old School has neither, but its [dungeon under Ferox Enclave](https://oldschool.runescape.wiki/w/Ferox_Enclave_Dungeon) has the closed site of Fist of Guthix. That site is the lobby here, as the owner of this plugin asked, furnished as the lobby of 2008 was (map square 26, 87 of cache 527):
 
-- Three loose rocks in front of it are gone, so that you can walk in from the stairs.
-- Its eastern end is the waiting room, behind an energy barrier like those of the houses in the arena. The waiting room of 2008 is not used.
-- The druids, the scoreboard and a bank chest are added.
+- The cave keeps its shape and walls. Its boulders, stalagmites, wrecked table and broken shelves go.
+- The shop, the druids, 19 stacks of crates and the spears stand as they did in 2008, closer together: the cave is smaller. 2008 had 18 stacks.
+- The floor is the ground and pebbles of 2008.
+- There are two scoreboards. In 2008 there were three, but the cave has only two bays for them.
+- The banker with the bank on their back walks around, as in 2008 ([wiki](https://runescape.wiki/w/Banker_(Maximillian_Sackville))). Guides only say "near Fiara".
+- Fiara stands in the bay of the northern wall, with no crates behind them. Their exact place in 2008 isn't in the map: it is an estimate.
+- The passageway is in the nook at the north-eastern end. In 2008 it was in the eastern wall. It is made of two pieces of Old School's own cave wall with the mouth of 2008 in it.
+
+**The waiting room** is the hall of 2008 (map square 25, 87), 50 by 35 tiles, with its benches, punchbags and the entrance that nobody can open. It is a place of its own, on a square that Old School's map doesn't use. Everyone waits in the same hall; only the arena is made anew for each round.
 
 The arena lies on unused squares of Old School's map, from `1152,5248`.
 

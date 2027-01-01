@@ -106,16 +106,30 @@ module.exports = ({ id, as }) => {
 
   /**
    * Changes Old School's own square whose south-west corner is the tile (x, y), and leaves the rest of it as it is.
-   * `gone(object row)` picks what goes, `added` are object rows, `roofs` are [x, y] of tiles that now have a roof over them.
+   * `gone(object row)` picks what goes, `added` are object rows, `roofs` are [x, y] of tiles that now have a roof over them,
+   * `ground` are [x, y, plane, what changes] of tiles whose floor is another.
+   * `paint(x, y, tile, what stands there)` is asked for every tile of the floor that players walk on, and gives { underlay, objects, ... } or nothing.
    * Planes are as players see them: where a square has a raised floor, its file keeps the ground one plane higher.
    */
-  function change(api, x, y, { gone, added, roofs = [] }) {
+  function change(api, x, y, { gone, added, roofs = [], ground = [], paint }) {
     const region = regionOf(x, y), { terrainData, objectData } = changed.get(region) ?? api.core.CacheMaps.getRegion(region) ?? {};
     if (!terrainData || !objectData) throw new Error(`The map square ${region} isn't in the game's cache`);
     const tiles = readFloor(terrainData), raised = (east, north) => tiles[SIDE * SIDE + east * SIDE + north].flags & RAISED ? 1 : 0;
     for (const [east, north] of roofs) tiles[east * SIDE + north].flags |= ROOF;
+    for (const [east, north, plane, change] of ground) Object.assign(tiles[(plane + raised(east, north)) * SIDE * SIDE + east * SIDE + north], change);
     const kept = readObjects(objectData).filter(([object, place, kind]) => { const east = place >> 6 & 63, north = place & 63; return !gone([object, east, north, (place >> 12) - raised(east, north), kind >> 2, kind & 3]); });
-    const files = { terrainData: writeFloor(tiles), objectData: writeObjects([...kept, ...numbered(added.map(([object, east, north, plane, ...kind]) => [object, east, north, plane + raised(east, north), ...kind]))]) };
+    const painted = [];
+    if (paint) {
+      const stands = new Map(), all = [...kept.map(([object, place, kind]) => [object, place >> 6 & 63, place & 63, (place >> 12) - raised(place >> 6 & 63, place & 63), kind >> 2]), ...added];
+      for (const [object, east, north, plane, shape] of all) if (plane === 0) stands.set(east * SIDE + north, [...stands.get(east * SIDE + north) ?? [], [object, shape]]);
+      for (let east = 0; east < SIDE; east++) for (let north = 0; north < SIDE; north++) {
+        const tile = tiles[raised(east, north) * SIDE * SIDE + east * SIDE + north];
+        const { objects = [], ...change } = tile.underlay && paint(east, north, { ...tile, raised: raised(east, north) === 1 }, stands.get(east * SIDE + north) ?? []) || {};
+        Object.assign(tile, change);
+        painted.push(...objects.map(([object, shape, turn]) => [object, east, north, 0, shape, turn]));
+      }
+    }
+    const files = { terrainData: writeFloor(tiles), objectData: writeObjects([...kept, ...numbered([...added, ...painted].map(([object, east, north, plane, ...kind]) => [object, east, north, plane + raised(east, north), ...kind]))]) };
     if (!api.replaceMapRegionData(region, files.terrainData, files.objectData)) return false;
     changed.set(region, files);
     return true;

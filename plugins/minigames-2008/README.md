@@ -25,7 +25,7 @@ One against one, in a cave where a stone of power gathers charge near the Fist o
 
 1. **Get in.** Go to the dungeon under **Ferox Enclave**. From the stairs the druids' cave is to the east (`::tele 3175 10026`).
 2. **Ask Fiara** what this is. She lets you in after that. You bring no food, potions, runes or essence into the arena.
-3. **Pass the energy barrier** to the waiting room. Players are paired at random.
+3. **Go through the passageway** in the north-eastern corner of the lobby, to the waiting room. Players are paired at random.
 4. **Hunted:** take a stone from a dispenser and wield it. You gather charge, and more of it the closer you are to the middle. It drains your levels and hitpoints, and you can't fight while you hold it. The small houses hide you, but hurt you.
 5. **Hunter:** kill the other before they gather much.
 6. **Swap.** After two rounds the highest charge wins.
@@ -40,7 +40,7 @@ Admins: `::fog in` (to the cave), `::fog players 2` (players needed), `::fog sta
 Two teams land on an island with nothing but a cape. Everything you use there, from your pickaxe to your armour, you make of sacred clay.
 
 1. **Get in.** The mystics' camp is in the dungeon under **Ferox Enclave** too, south of the stairs (`::tele 3166 10008`).
-2. **Bring nothing.** Put everything in the bank chest or the deposit box first.
+2. **Bring nothing.** Put everything in the bank deposit box first.
 3. **Join a team.** Climb over a stile into a pen: the western one is blue, the eastern one red. The game starts two minutes after both teams have five players, and lasts twenty minutes.
 4. **Gather** sacred clay of class 1 to 5 from rocks, trees, pools, swarms and fragments. A higher class needs a higher level and is worth more. A tool makes it faster.
 5. **Make things** at a **creation kiln**: tools, armour, weapons, food, potions, barriers, familiars.

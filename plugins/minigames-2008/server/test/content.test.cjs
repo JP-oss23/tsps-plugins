@@ -38,3 +38,11 @@ test("the objects of the laid map squares are packed", () => {
     for (const [, prefix, alias] of fs.readFileSync(file, "utf8").matchAll(/"([a-z]+):([a-z0-9-]+)"/g)) assert.ok(`${game}-${alias}` in cache.objects, `${path.basename(file)}: ${prefix}:${alias}`);
   }
 });
+
+test("floors are drawn at any distance", () => {
+  // The client leaves plain floor decorations out beyond a few tiles on slow devices; here they are the floor itself.
+  for (const file of files(path.join(ROOT, "cache/objects"))) {
+    const { fields } = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (fields.types?.includes(22)) assert.equal(fields.obstructsGround, true, file);
+  }
+});

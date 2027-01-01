@@ -47,7 +47,8 @@ All changes that the wiki lists up to 20 November 2012.
 | The arena | [527](https://archive.openrs2.org/caches/runescape/527), build 493, 11 April 2008: two days after the release |
 | Items, objects, Fiara and their looks | [737](https://archive.openrs2.org/caches/runescape/737), build 521, November 2008 |
 | Animations and graphics | [758](https://archive.openrs2.org/caches/runescape/758), build 508, August 2008 |
-| The lobby | Old School's own, under Ferox Enclave |
+| The lobby | Old School's own cave under Ferox Enclave, with the things and ground of square 26, 87 of cache 527 |
+| The waiting room | Cache 527, square 25, 87 |
 | The druids and Reggie | Old School's own models in their colours, see [LOOKS](../LOOKS.md) |
 
 Which animation belongs to which effect was read from cache 758 and from J, which agree: animation 9012 holds the tele-orb (item 12855), and the lengths of the pairs match.

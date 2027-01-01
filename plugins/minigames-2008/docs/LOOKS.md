@@ -14,3 +14,16 @@ The people of these games were made between 2008 and 2011. Their faces have abou
 They stand and walk as people of Old School do. Who uses Old School's models also uses its chatheads, so they move their faces as anyone else does.
 
 The models in `cache/models/people-*.dat` are the pieces that were changed.
+
+## Floors
+
+Much of the floor in the guild, the arena and the island is made of floor decorations. The client leaves those out beyond a few tiles on slow devices, so that the floor seemed to end. All of them have `obstructsGround` here, for which the client always draws them.
+
+## The lobbies under Ferox Enclave
+
+The caves are Old School's own and keep their walls. What stands in them is of 2008, in Old School's colours:
+
+- **Passageway of Fist of Guthix** (`fog-passage`): two pieces of Old School's cave wall (model 34127), with the cave mouth of 2008 (model 33066) cut into it. The greys are those of the wall.
+- **Banker**: Old School's own models for a banker with a bank on their back (40775, 39541, 39542), in the colours of 2008.
+- **Statues of Stealing Creation**: a third darker, as Old School has no pure white stone.
+- **Ground**: the numbers of 2008 where Old School still has them (189 for Fist of Guthix, 63 and 64 for the camp). The camp's paths are one of Old School's own greys.

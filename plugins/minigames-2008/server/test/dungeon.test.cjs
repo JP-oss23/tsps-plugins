@@ -53,10 +53,10 @@ test("nobody walks or climbs into a wall: the gates of the pens are open, and no
   assert.ok(inside(sc.CAMP.arrive, sc.CAMP) && !sc.PENS.some((pen) => inside(sc.CAMP.arrive, pen)));
 });
 
-test("the waiting room of Fist of Guthix is its own part of the lobby", () => {
+test("the waiting room of Fist of Guthix is a place of its own", () => {
   const { LOBBY, WAITING } = fog;
   assert.ok(inside(LOBBY.arrive, LOBBY) && inside(LOBBY.return, LOBBY) && inside(WAITING.arrive, WAITING));
-  assert.ok(LOBBY.maxX < WAITING.minX && !inside(LOBBY.return, sc.CAMP));
+  assert.ok(!inside(WAITING.arrive, LOBBY) && !inside(LOBBY.return, sc.CAMP));
 });
 
 test("whoever loses a hunt gets one token, and a forfeit counts for one match", () => {

@@ -18,7 +18,7 @@ const Windows = require("./Windows.js");
 const Summon = require("../Summon.js");
 
 const { memberOf, message, ROB } = Island;
-const BANK_CHEST = 4483, VIAL = 229, CLASSES = [1, 2, 3, 4, 5];
+const VIAL = 229, CLASSES = [1, 2, 3, 4, 5];
 const object = (alias) => as("object", alias), item = (alias) => as("item", alias);
 const say = (player, text) => Talk.start(server(), player, id("head-mystic"), [Talk.note(text)]);
 
@@ -154,7 +154,7 @@ function start(api) {
   api.persistAttribute("sc_inside", false);
 
   const spawn = (one, place) => ({ id: one, position: place, type: 10, face: 0 });
-  api.registerDefinitionSource("object_spawns", { name: "stealing-creation-bank", load: () => [spawn(BANK_CHEST, CAMP.bank)] });
+  api.registerDefinitionSource("object_spawns", { name: "stealing-creation-deposit-box", load: () => [spawn(object("l39830"), CAMP.deposit)] });
   api.registerDefinitionSource("npc_spawns", { name: "stealing-creation-mystics", load: () => PEOPLE.map(([who, place]) => ({ id: id(who), x: place.x, y: place.y, level: place.z, wanderRadius: 1 })) });
 
   const works = clicks(), stiles = new Map(PENS.flatMap((pen, team) => pen.stiles.map((alias) => [object(alias), team])));
@@ -164,6 +164,8 @@ function start(api) {
     const place = { x: where.x ?? where.getX(), y: where.y ?? where.getY(), z: where.z ?? 0 }, handle = (work) => { event.handled = true; work(); };
     if (stiles.has(objectId)) return handle(() => { const refusal = Lobby.climb(player, stiles.get(objectId)); if (refusal) say(player, refusal); });
     if (objectId === object("l39830")) return handle(() => depositBox(event));
+    if (objectId === object("l39531") || objectId === object("l39532")) return handle(() => message(player, "You find nothing of interest."));
+    if (objectId === object("l39515")) return handle(() => say(player, "The portal brings players back from the island. Climb the stile of a team's pen to join them for a game."));
     const work = works.get(objectId), member = memberOf(player);
     if (!work) return;
     handle(() => { if (member && player.getHitpoints() > 0) work(member, event, place); });

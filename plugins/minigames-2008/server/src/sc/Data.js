@@ -5,7 +5,7 @@
 const spot = (x, y) => ({ x, y, z: 0 });
 const box = (minX, maxX, minY, maxY) => ({ minX, maxX, minY, maxY, plane: 0 });
 /** The mystics' camp: the southern cave of the dungeon under Ferox Enclave, where Old School has its ruins. */
-const CAMP = { ...box(3142, 3198, 9988, 10021), arrive: spot(3166, 10008), bank: spot(3171, 10009) };
+const CAMP = { ...box(3142, 3198, 9988, 10021), arrive: spot(3165, 9997), deposit: spot(3171, 10008) };
 /** The blue and the red team wait where two of the ruins stood; the gate is a stile, and the gap in the ruined wall. */
 const PENS = [
   { ...box(3145, 3149, 10011, 10015), stile: spot(3149, 10013), enter: spot(3148, 10013), out: spot(3151, 10013), stiles: ["l39508"] },
@@ -13,9 +13,13 @@ const PENS = [
 ];
 /** The third ruin is the mystics' hut again, with its door in the gap of the wall: two tiles, this one and the one north of it. */
 const HUT = { ...box(3186, 3191, 9999, 10005), door: spot(3185, 10001) };
+/** The tent of today stands where the reward shop was: in the hut east of the portal. */
+const SHOP = { ...box(3169, 3172, 10002, 10005), door: spot(3168, 10003) };
+/** The platform with crates on it was the portal that players come out of after a game; this is its middle. */
+const PORTAL = { ...box(3164, 3166, 10000, 10002), middle: spot(3165, 10001) };
 /** The rocks between the torches, that kept everyone out. */
 const ROCKS = [[14450, 3168, 10024]];
-const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3170, 10007)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3184, 10003)]];
+const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3171, 10003)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3184, 10003)]];
 
 /** The square that holds one of each plot, copied to a free square too. */
 const TEMPLATE = { x: 18 * 64, y: 90 * 64, chunkX: 18 * 8, chunkY: 90 * 8 };
@@ -82,4 +86,4 @@ const SKILLS = {
   combat: ["ATTACK", "STRENGTH", "DEFENCE", "HITPOINTS", "RANGED", "MAGIC", "PRAYER"],
 };
 
-module.exports = { CAMP, PENS, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS, HUT, ROCKS };
+module.exports = { CAMP, PENS, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS, HUT, SHOP, PORTAL, ROCKS };
