@@ -10,11 +10,11 @@ const own = (number) => `fist-of-guthix:l${number}`;
 const SHELF = 30209, SMALL_SHELF = 30210, SPEARS = 30211, COUNTER = 30212, CRATES = 30207, CRATE = 30208, BARRELS = 30206;
 const STRAIGHT = 10, TILTED = 11;
 
-/** The shop, and the stacks of crates beside it and beside the scoreboards. None stand behind Fiara. */
+/** The shop, and the stacks of crates beside it and beside the scoreboards. The bay in the north-east is Fiara's. */
 const FURNITURE = [
   [SMALL_SHELF, 3178, 10030, 1], [CRATES, 3179, 10030, 0], [SHELF, 3180, 10030, 1], [COUNTER, 3179, 10028, 3],
   [SPEARS, 3176, 10028, 2], [SPEARS, 3182, 10029, 2, TILTED], [CRATE, 3177, 10029, 2, TILTED], [CRATE, 3175, 10028, 2], [CRATES, 3174, 10028, 3, TILTED], [CRATE, 3176, 10029, 2],
-  [CRATE, 3187, 10029, 2], [CRATES, 3188, 10029, 2, TILTED], [CRATE, 3189, 10028, 2, TILTED], [CRATE, 3189, 10029, 2], [BARRELS, 3190, 10029, 2],
+  [CRATE, 3186, 10030, 2], [CRATES, 3185, 10030, 2], [CRATE, 3189, 10028, 2, TILTED], [CRATE, 3189, 10029, 2], [BARRELS, 3190, 10029, 2],
   [CRATES, 3174, 10022, 2], [CRATE, 3173, 10022, 2], [CRATE, 3175, 10023, 0, TILTED], [CRATES, 3180, 10022, 2, TILTED], [CRATE, 3181, 10022, 3, TILTED],
   [CRATES, 3182, 10022, 2], [CRATE, 3188, 10023, 2, TILTED], [CRATES, 3188, 10022, 2, TILTED], [CRATE, 3189, 10022, 2],
 ];
