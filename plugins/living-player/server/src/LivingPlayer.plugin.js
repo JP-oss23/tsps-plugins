@@ -14,7 +14,7 @@ const CONFIG = {
     "LivingPlayer:starterCoins": { type: "number", default: 5000, min: 0, max: 100000000, integer: true, label: "Starter coins", help: "The coins in the starter set." },
     "LivingPlayer:namePrefix": { type: "string", default: "Living", label: "Name prefix", help: "What the names of new characters start with, up to 8 letters." },
     "LivingPlayer:members": { type: "boolean", default: true, label: "Members content", help: "Living Players use members content on a members world. Off: free-to-play content only." },
-    "LivingPlayer:quests": { type: "boolean", default: true, label: "Quests", help: "Living Players do quests. This needs the Quest Helper bridge." },
+    "LivingPlayer:quests": { type: "boolean", default: true, label: "Quests", help: "Living Players follow quest guides through the Player SDK." },
     "LivingPlayer:combat": { type: "boolean", default: true, label: "Combat", help: "Living Players fight monsters. Off: they run from whatever attacks them." },
     "LivingPlayer:grandExchange": { type: "boolean", default: true, label: "Grand Exchange", help: "Living Players may buy and sell on the Grand Exchange." },
     "LivingPlayer:unfinishedQuests": { type: "boolean", default: false, label: "Try unfinished quests", help: "Living Players also try the quests they cannot yet finish. They may get stuck in one for hours." },

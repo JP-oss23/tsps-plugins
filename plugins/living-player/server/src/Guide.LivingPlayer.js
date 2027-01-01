@@ -1,7 +1,6 @@
 "use strict";
 
-// The Quest Helper panel of one character: asking it for a quest's guide, and shutting it. The server holds a guide (some megabytes, 128 at
-// most) for as long as its panel is open, or half an hour.
+// Each character has its own Quest Helper panel and progress.
 
 /** The guide for a quest with two sides (Shield of Arrav): the gang it is in or asked to join (varps 145 and 146), else half of them each, by name. */
 function guideOf(key, varp, name) {

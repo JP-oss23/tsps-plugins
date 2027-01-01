@@ -5,7 +5,7 @@ import type { HelperTerrain } from "./QuestHelperGeometry";
  * Snapshot sections that are large and rarely change: the scene's objects and terrain, the
  * loaded widget tree and the cache definitions. The server keeps the last copy it was sent of
  * each (`digests`), echoes what it holds in every result (`cached`), and the client then names
- * an unchanged section by digest (`reuse`) instead of sending it again. The bridge still gets
+ * an unchanged section by digest (`reuse`) instead of sending it again. The evaluator still gets
  * a full snapshot; the saving is the phone's JSON, deflate and radio time every tick.
  */
 export const REUSABLE_SECTIONS = ["objects", "widgets", "itemDefinitions", "objectDefinitions", "npcDefinitions", "terrain"] as const;

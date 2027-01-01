@@ -1,3 +1,4 @@
+import { bankTab } from "./Bank";
 import { supportsPuzzle, puzzleView } from "./Puzzles";
 import { checkRequirement, findWidget, cyrisusEquipment, adjustedQuantity, eventText, type Memory } from "./Evaluate";
 
@@ -197,10 +198,11 @@ export function present(graph: Graph, index: number, request: Row, memory: Memor
       dialogueChoices: puzzle.choices.length ? puzzle.choices.map(text => ({text})) : rows(node(step.choices)?.choices).map(c => ({ text: personalize(c.choice ?? String(c.choiceById)) })),
       choiceRules: [...choiceRules.values()], widgetHighlights, inventoryHighlights: ids(inventory),
       bankHighlights: { always: ids(always), outsideQuestTab: ids(outsideQuestTab) },
-      geItems: step.geInterfaceIcon, widgets: [], overlays: puzzle.overlays,
+      geItems: step.geInterfaceIcon, widgets: [], overlays: puzzle.overlays, ...puzzle.route,
     },
     panels: panels.map(p => ({ title: p.header, text: rows(p.steps).flatMap(s => s.text ?? []) })),
     sections: panels.map(section),
+    ...(request.bankTab === true && {bankTab: bankTab(graph, panels, snapshot, view, check)}),
     overview: {
       name: graph.name ?? questKey, generalRequirements: requirements(graph.requires),
       itemRequirements: requirements(graph.items), itemRecommended: requirements(graph.recommended),

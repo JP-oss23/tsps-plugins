@@ -3,7 +3,7 @@
  * Copyright (c) 2021, Zoinkwiz <https://github.com/Zoinkwiz>
  * All rights reserved.
  * Ported to TypeScript from Quest Helper (tools/QuestHelperWorldMapPoint.java, DirectionArrow.java).
- * BSD 2-Clause License, see tools/quest-helper-bridge/quest-helper-upstream/LICENSE.
+ * BSD 2-Clause License, see engine/NOTICE.json.
  */
 import type { WorldPoint } from "@runelite/api/coords/WorldPoint";
 import { WorldMapPoint } from "@runelite/client/ui/overlay/worldmap/WorldMapPoint";

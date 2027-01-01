@@ -45,7 +45,7 @@ assert.equal(point.getImage()?.width, 32, "rotating while on the map keeps the m
 layoutWorldMapPoint(point, { x: 50, y: 500 }, { x: 0, y: 0, w: 100, h: 100 });
 assert.equal(point.getImage()?.tag, "arrow90", "and the next snap uses the latest angle");
 
-// The bridge's mapPoint passes the response checks; a malformed one is refused.
+// The evaluator's mapPoint passes the response checks; a malformed one is refused.
 const response = (mapPoint: unknown) => ({ type: "result", protocol: 1, session: "s", sequence: 1, questKey: "q", sourceCommit: "c", status: "active", panels: [], diagnostics: [], sections: [],
     activeStep: { id: "a", text: [], targets: [], requirements: [], dialogueChoices: [], widgets: [], overlays: [], mapPoint } });
 assert.deepEqual((parseHelperResponse(response({ x: 3210, y: 3222, plane: 1 })) as any).activeStep.mapPoint, { x: 3210, y: 3222, plane: 1 });

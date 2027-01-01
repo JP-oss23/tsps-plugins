@@ -421,11 +421,7 @@ export function puzzleView(graph: Graph, path: number[], request: Row, memory: R
     switch (key(n)) {
       case "thecurseofarrav.TilePuzzleSolver":
         if (memory.arravPath && n.pathStep.ref === path[path.length - 1]) {
-          step.markedTiles = memory.arravPath.map((worldPoint: number[], i: number) => {
-            const ref = graph.nodes.length + i;
-            overrides.set(ref, {worldPoint});
-            return {ref};
-          });
+          step.linePoints = memory.arravPath;
         }
         break;
       case "thecurseofarrav.MetalDoorSolver": {
@@ -471,6 +467,7 @@ export function puzzleView(graph: Graph, path: number[], request: Row, memory: R
           const [,worldPoint,area] = search.candidates[0];
           step.definedPoint = {ref:graph.nodes.length};
           overrides.set(step.definedPoint.ref,{worldPoint});
+          step.searchArea = {minX:worldPoint[0]-14,maxX:worldPoint[0]+14,minY:worldPoint[1]-14,maxY:worldPoint[1]+14,minPlane:0,maxPlane:0};
           step.text = [n.goFightTextStart+n.abilityDetail,area];
           step.requirements = [...n.baseRequirements,n.staff];
         } else if (!search.candidates.length) {
@@ -568,11 +565,7 @@ export function puzzleView(graph: Graph, path: number[], request: Row, memory: R
         }
         break;
       case "lunardiplomacy.MemoryChallenge":
-        step.markedTiles = cloudTrail(bits,memory,snapshot.localPlayer).map((worldPoint,i) => {
-          const ref = graph.nodes.length+i;
-          overrides.set(ref,{worldPoint});
-          return {ref};
-        });
+        step.linePoints = cloudTrail(bits,memory,snapshot.localPlayer);
         break;
       case "akingdomdivided.StonePuzzleStep":
         if (path.includes(n.checkPanel.ref)) step.text = [...step.text, "Enter code: " + [..."ROSE"].map(letter => memory.stones[letter]).join("")];
@@ -817,5 +810,17 @@ export function puzzleView(graph: Graph, path: number[], request: Row, memory: R
         break;
     }
   }
-  return { step, overrides, choices, highlights, overlays, rules };
+  const route: Row = {};
+  const tile = ([x,y,plane]:number[]) => ({x,y,plane});
+  if (step.linePoints?.length) {
+    route.linePoints = step.linePoints.map(tile);
+    if (step.worldLinePoints?.length > 1) route.worldLinePoints = step.worldLinePoints.map(tile);
+    if (step.hideMinimapLines) route.hideMinimapLines = true;
+  }
+  if (step.searchArea) route.highlightZones = [step.searchArea];
+  else if (step.highlightZones?.length) route.highlightZones = step.highlightZones.map((r:Ref) => {
+    const {minX,maxX,minY,maxY,minPlane,maxPlane} = graph.nodes[r.ref];
+    return {minX,maxX,minY,maxY,minPlane,maxPlane};
+  });
+  return { step, overrides, choices, highlights, overlays, rules, route };
 }

@@ -31,11 +31,20 @@ async function main(){
         values: new Int32Array(4000), getVarcInt: () => -1, getVarbit: () => 0,
         varbitLoader: { load: (id: number) => id === 4920 ? { baseVar: 10, startBit: 0, endBit: 0 } : undefined },
     });
+    const routes: PluginMessage[] = [];
+    bus.subscribe(PluginMessage, message => { if (message.namespace === "shortestpath") routes.push(message); });
+    plugin.setConfig("useShortestPath", true);
     plugin.selectQuest("cooks_assistant");
     bus.post(new GameTick());
     assert.equal(plugin.getState().result?.status, "active", plugin.getState().status);
     assert.ok(plugin.getState().catalog?.quests.some(q => q.questKey === "cooks_assistant" && q.supported));
     assert.equal(requests.length, 0, "a local guide starts without a server or snapshot traffic");
+    assert.equal(routes[0]?.name, "path");
+    assert.deepEqual(routes[0].data?.target, plugin.getState().result?.activeStep?.mapPoint);
+    bus.post(new GameTick());
+    assert.equal(routes.length, 1, "do not restart the same route each tick");
+    plugin.setConfig("useShortestPath", false);
+    assert.equal(routes.at(-1)?.name, "clear");
     client.widgetManager.meslayerContinueWidget = {parentUid: (219 << 16) | 1, text: "<col=ff00ff>Guthix</col>"};
     plugin.onPostClientTick();
     plugin.onPostClientTick();
@@ -76,7 +85,7 @@ async function main(){
     bus.post(new PluginMessage("quest-helper",{type:"error",protocol:1,session:reused.session,sequence:reused.sequence,code:"QUEST_HELPER_REUSE_STALE",message:"Quest Helper snapshot reuses objects the server does not hold"}));
     assert.equal(plugin.getState().result?.status,"active","a stale reuse keeps the guide shown until the full resend answers");assert.equal(plugin.getState().status,"Guided route active");
     Date.now=()=>nativeNow()+6000;bus.post(new GameTick());Date.now=nativeNow;const resent=requests.filter(x=>x.type==="evaluate").at(-1);assert.deepEqual(resent.snapshot.objects,[],"after an error every section goes in full again");assert.equal(resent.snapshot.reuse,undefined);
-    bus.post(new PluginMessage("quest-helper",{type:"error",protocol:1,session:resent.session,sequence:resent.sequence,code:"QUEST_HELPER_UNAVAILABLE",message:"bridge down"}));assert.equal(plugin.getState().result,null,"any other error still clears the guide");assert.equal(plugin.getState().status,"bridge down");
+    bus.post(new PluginMessage("quest-helper",{type:"error",protocol:1,session:resent.session,sequence:resent.sequence,code:"QUEST_HELPER_UNAVAILABLE",message:"guide unavailable"}));assert.equal(plugin.getState().result,null,"any other error still clears the guide");assert.equal(plugin.getState().status,"guide unavailable");
     plugin.selectQuest("sheep");assert.equal(client.tileHighlightManager.getRenderEntries().length,0);assert.equal(hintArrow.type,0,"switching quests immediately clears navigation");bus.post(new PluginMessage("quest-helper",response));assert.equal(plugin.getState().result,null);assert.equal(hintArrow.type,0,"stale responses cannot restore an arrow");
     assert.equal(config.getConfiguration("questhelper","selectedQuest"),"sheep");
     // QuestManager.handleVarbitChanged -> shutDownQuest: a quest finished while helped closes and the list comes back.

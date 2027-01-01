@@ -146,7 +146,7 @@ assert.equal(lunar({varbits:{...handed,2437:1}}).requirements.length,8);
 const clouds = puzzle("lunar_diplomacy","MemoryChallenge");
 const trail = {};
 const walk = (y:number) => clouds({varbits:{2412:255,2413:0,2414:0,2415:0},localPlayer:{x:1731,y,plane:2}},trail)
-  .targets.filter((t:Row) => t.marked).length;
+  .linePoints?.length ?? 0;
 assert.equal(walk(5106),0);
 assert.equal(walk(5108),1);
 assert.equal(walk(5106),2);

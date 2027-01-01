@@ -89,7 +89,7 @@ assert.equal(maze.run({ varbits: { 15217: 1, 15213: 2 } }).id, maze.n.neStep.ref
 const dungeon = fixture("monkey_madness_ii", "AgilityDungeonSteps");
 const start = dungeon.run({ localPlayer: { x: 2509, y: 9169, plane: 1 } });
 assert.equal(start.id, dungeon.n.traverseDungeonFirstSection.ref);
-assert.ok(start.step.targets.some((t: Row) => t.marked));
+assert.ok(start.step.linePoints.length > 1);
 
 const chest = fixture("the_heart_of_darkness", "LockedChestPuzzle");
 const book = [..."LAWE"].map((letter, i) => ({ id: (392 << 16) + 43 + i, text: "<col=FAF9F6>" + letter }));

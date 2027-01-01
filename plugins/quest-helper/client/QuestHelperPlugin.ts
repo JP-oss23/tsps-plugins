@@ -45,7 +45,7 @@ import { collectQuestHelperGeometry, type HelperTerrain } from "./QuestHelperGeo
 import { QuestHelperSceneCache } from "./QuestHelperSceneCache";
 import { SnapshotReuse } from "./QuestHelperReuse";
 import {questDirection} from "./QuestHelperNavigation";
-import {MAX_RENDER_SIZE,QuestHelperMinimapArrowOverlay,QuestHelperWorldArrowOverlay} from "./QuestHelperArrows";
+import {drawQuestMapRoute,MAX_RENDER_SIZE,QuestHelperMinimapArrowOverlay,QuestHelperWorldArrowOverlay} from "./QuestHelperArrows";
 /** QuestHelperConfig.QUEST_BACKGROUND_GROUP: per-profile state the sidebar keeps. */
 const BACKGROUND_GROUP = "questhelpervars";
 /** SpriteID.SideiconsInterface.QUESTS. */
@@ -70,7 +70,6 @@ export class QuestHelperPlugin extends Plugin {
     private questImage: HTMLCanvasElement | null = null;
     private readonly mapImages = new QuestHelperMapImages(() => this.questImage ??= this.loadQuestImage());
     /** Whether the engine last asked Shortest Path for a route (so stopping can clear it). */
-    private routeShown = false;
     /** The route last shown, replayed when Shortest Path starts after the step posted it. */
     private lastRoute?: HelperPluginMessage;
     /** QuestBankTab: the "quest-helper" bank tab. */
@@ -168,6 +167,8 @@ export class QuestHelperPlugin extends Plugin {
     }
     /** DetailedQuestStep.renderMapArrows: with the minimap arrow on, the edge arrow points at the step. */
     drawWorldMap(context: WorldMapOverlayContext): void {
+        if (this.overlaySource.active() && this.getConfig().showWorldLines)
+            drawQuestMapRoute(context, this.overlaySource.step(), this.getConfig().targetOverlayColor);
         if (!this.mapPoint || !this.getConfig().showMiniMapArrow) return;
         const point = this.mapPoint.getWorldPoint();
         const rotation = worldMapArrowRotation(context.bounds, context.worldToScreen(point.x, point.y, point.plane));
@@ -264,6 +265,7 @@ export class QuestHelperPlugin extends Plugin {
         this.session.wantsBankTab = () => !this.bankTab.isHidden() || !this.grandExchange.notAtGE();
         const config = this.configManager.getConfig(QuestHelperConfig);
         this.session.select(config.selectedQuest(), config.helperVariant() || undefined);
+        if (this.localGuide()) this.updateLocalRoute();
         this.nav = createQuestHelperNavigationButton(this);
         this.toolbar.addNavigation(this.nav);
         this.cleanup.push(this.session.subscribe(() => {this.refreshHighlights();}));
@@ -365,27 +367,36 @@ export class QuestHelperPlugin extends Plugin {
             return undefined;
         }
     }
-    /**
-     * DetailedQuestStep's PluginMessage("shortestpath", "path" | "clear"): the engine runs upstream's
-     * steps and returns what they posted, which goes to the Shortest Path plugin here.
-     */
-    private forwardPluginMessages(): void {
-        for (const message of this.getState().result?.pluginMessages ?? []) {
-            this.eventBus.post(new PluginMessage(message.namespace, message.name, message.data));
-            this.routeShown = message.name === "path";
-            this.lastRoute = message.name === "path" ? message : undefined;
+    private updateLocalRoute(): void {
+        const step = this.getState().result?.activeStep;
+        const target = step?.mapPoint;
+        const player = this.snapshot?.localPlayer;
+        // A puzzle with its own route must not be replaced by a walk to its final tile.
+        if (!this.getConfig().useShortestPath || !target || !player || step?.linePoints?.length) {
+            this.clearRoute();
+            return;
         }
+        const last = this.lastRoute?.data.target;
+        if (last && last.x === target.x && last.y === target.y && last.plane === target.plane) return;
+        const { x, y, plane } = player;
+        this.postRoute({ namespace: "shortestpath", name: "path", data: { start: { x, y, plane }, target } });
+    }
+    private postRoute(message: HelperPluginMessage): void {
+        this.eventBus.post(new PluginMessage(message.namespace, message.name, message.data));
+        this.lastRoute = message.name === "path" ? message : undefined;
+    }
+    private forwardPluginMessages(): void {
+        for (const message of this.getState().result?.pluginMessages ?? []) this.postRoute(message);
     }
     /** Shortest Path starts (or restarts) after a route was posted: the plugin message was delivered to nobody, so replay it. */
     onPluginChanged(event: PluginChanged): void {
-        if (!event.isEnabled() || !this.routeShown || !this.lastRoute) return;
+        if (!event.isEnabled() || !this.lastRoute) return;
         if (event.getPlugin()?.getName?.() !== "Shortest Path") return;
         this.eventBus.post(new PluginMessage(this.lastRoute.namespace, this.lastRoute.name, this.lastRoute.data));
     }
     /** A route this helper asked for, cleared when its quest is closed (the engine isn't asked again). */
     private clearRoute(): void {
-        if (!this.routeShown) return;
-        this.routeShown = false;
+        if (!this.lastRoute) return;
         this.lastRoute = undefined;
         this.eventBus.post(new PluginMessage("shortestpath", "clear"));
     }
@@ -395,6 +406,7 @@ export class QuestHelperPlugin extends Plugin {
             return;
         const config = this.configManager.getConfig(QuestHelperConfig);
         this.session.select(config.selectedQuest(), config.helperVariant() || undefined);
+        if (this.localGuide()) this.updateLocalRoute();
         this.refreshHighlights();
         this.session.touch();
     }
@@ -449,7 +461,6 @@ export class QuestHelperPlugin extends Plugin {
             else if (data.type === "error") {
                 // Whatever the server held may be gone (a stale reuse, a restart): send full sections next.
                 this.reuse.reset();
-                if (data.code === "QUEST_HELPER_NOT_ENABLED" && (!this.getState().selected || this.localGuide())) return;
                 if (this.session.acceptError(data)) this.encoder?.close();
             }
         }
@@ -623,6 +634,7 @@ export class QuestHelperPlugin extends Plugin {
             const result = evaluate({ ...request, snapshot: { ...(request.snapshot as ReadonlyClientSnapshot), varcInts } }, this.local);
             if (!this.session.accept(result)) throw new Error("Invalid local Quest Helper result");
             this.pendingSince = 0;
+            this.updateLocalRoute();
             if (result?.status === "closed") this.selectQuest("");
             else this.refreshBankTab();
             this.autoStart();

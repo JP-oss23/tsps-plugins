@@ -26,7 +26,7 @@ There are no dates: how fast it goes depends on who [helps](#help-make-it-better
 
 - TSPS from 30 December 2026 (commit `c1ad5cee48`) or newer.
 - The server's own **Bots** plugin switched on, as it is by default. It logs the characters in and out.
-- For quests: the Quest Helper bridge on the server. Run `yarn bridge:setup` once; it needs Java 21 and git. Without it the characters do everything but quests.
+- Quest guidance is built into the TSPS Player SDK.
 
 ## Install
 
@@ -73,7 +73,7 @@ Change them in the server's Plugins panel, or in `world.json` under `pluginConfi
 | Starter coins | `starterCoins` | 5,000 | The coins in the starter set |
 | Name prefix | `namePrefix` | Living | What new names start with: 1 to 8 letters or digits, a letter first |
 | Members content | `members` | on | Off: free-to-play content only |
-| Quests | `quests` | on | They do quests. This needs the Quest Helper bridge. |
+| Quests | `quests` | on | They follow quest guides through the Player SDK. |
 | Try unfinished quests | `unfinishedQuests` | off | They also try the quests they cannot finish yet, and may be stuck in one for hours. |
 | Combat | `combat` | on | Off: they do not fight, and run from whatever attacks them. |
 | Grand Exchange | `grandExchange` | on | They may buy and sell there. |

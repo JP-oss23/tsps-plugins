@@ -1,7 +1,8 @@
 import { sceneScale } from "@runelite/client/ui/overlay/SceneOverlayText";
 import { hintArrow } from "../../HintArrow";
 import type { MinimapGeometry, SceneGeometry, SceneLoc } from "../../scene/SceneGeometry";
-import type { WidgetOverlay, WidgetOverlayDrawContext } from "../ClientPluginManager";
+import { mapRoute, projectRoute, sceneRoute } from "./QuestHelperRoutes";
+import type { WorldMapOverlayContext, WidgetOverlay, WidgetOverlayDrawContext } from "../ClientPluginManager";
 import { argbToRgba, clickbox, locsOf, resolveStepTargets, type OverlaySource } from "./QuestHelperOverlays";
 import type { HelperNpc, HelperStep, HelperTarget, ReadonlyClientSnapshot } from "./QuestHelperProtocol";
 
@@ -14,7 +15,7 @@ export type Line = { x1: number; y1: number; x2: number; y2: number };
 export type ArrowPolygon = { points: Point[]; color: Rgba };
 
 /** The settings the arrows read (QuestHelperConfig). */
-export type ArrowSettings = { targetOverlayColor: number; showMiniMapArrow: boolean; haveMinimapArrowFlash: boolean; showWorldMapPoint: boolean };
+export type ArrowSettings = { showWorldLines?: boolean; targetOverlayColor: number; showMiniMapArrow: boolean; haveMinimapArrowFlash: boolean; showWorldMapPoint: boolean };
 
 /** DetailedQuestStep: currentRender counts game ticks modulo this; arrows show while it is below half. */
 export const MAX_RENDER_SIZE = 4;
@@ -247,6 +248,34 @@ function drawPolygons(context: WidgetOverlayDrawContext, polygons: readonly Arro
     return rects;
 }
 
+export function drawQuestMapRoute(context:WorldMapOverlayContext, step:HelperStep | null | undefined, argb:number) {
+    if (!step?.linePoints?.length) return;
+    const color = argbToRgba(argb);
+    for (const {x1,y1,x2,y2} of mapRoute(context,step))
+        context.renderer.drawPolyline([[x1,y1],[x2,y2]],2,color,false);
+}
+
+// Authored guide paths remain visible on ticks when direction arrows flash off.
+function routeLines(source:OverlaySource, settings:ArrowSettings, mini:boolean):Line[] {
+    const step = source.step(), snapshot = source.snapshot();
+    if (!settings.showWorldLines || !step?.linePoints?.length || !snapshot || !source.active()) return [];
+    const client = source.client();
+    const points = sceneRoute(step,snapshot);
+    if (mini) {
+        const map:MinimapGeometry | undefined = client?.minimapGeometry;
+        if (step.hideMinimapLines || !map || performance.now()-map.drawnAt >= 500) return [];
+        return projectRoute(points, p=>p.plane === map.plane ? map.worldToMinimap(p.x+0.5,p.y+0.5) : undefined);
+    }
+    const geom:SceneGeometry | undefined = client?.sceneGeometry;
+    if (!geom) return [];
+    return projectRoute(points,p=>{
+        if (p.plane !== snapshot.plane || p.x < snapshot.baseX || p.y < snapshot.baseY ||
+            p.x >= snapshot.baseX+SCENE_SIZE || p.y >= snapshot.baseY+SCENE_SIZE) return;
+        const x = p.x+0.5, y = p.y+0.5;
+        return geom.worldToScreen(x,geom.tileHeight(x,y,p.plane),y);
+    });
+}
+
 const signatureOf = (values: unknown[], color: number) => (values.length ? JSON.stringify([values, color]) : "");
 
 /**
@@ -255,6 +284,7 @@ const signatureOf = (values: unknown[], color: number) => (values.length ? JSON.
  */
 export class QuestHelperWorldArrowOverlay implements WidgetOverlay {
     readonly drawBelowWidgets = true;
+    private route?: Line[];
     private tips?: ArrowTip[];
 
     constructor(private readonly source: OverlaySource, private readonly settings: () => ArrowSettings, private readonly render: () => number) {}
@@ -269,15 +299,18 @@ export class QuestHelperWorldArrowOverlay implements WidgetOverlay {
 
     signature(): string {
         this.tips = this.build();
-        return signatureOf(this.tips.map(([x, y, lift]) => [Math.round(x), Math.round(y), lift]), this.settings().targetOverlayColor);
+        this.route = routeLines(this.source,this.settings(),false);
+        return signatureOf(this.route,this.settings().targetOverlayColor) + signatureOf(this.tips.map(([x, y, lift]) => [Math.round(x), Math.round(y), lift]), this.settings().targetOverlayColor);
     }
 
     draw(context: WidgetOverlayDrawContext): Rect[] {
         const tips = this.tips ?? this.build();
         this.tips = undefined;
+        const route = this.route ?? routeLines(this.source,this.settings(),false);
+        this.route = undefined;
         const color = argbToRgba(this.settings().targetOverlayColor);
         const scale = sceneScale(context);
-        return drawPolygons(context, tips.flatMap(([x, y, lift]) => worldArrow(x, y - lift * scale.y, color, scale.x)));
+        return drawPolygons(context, route.map(l=>stroke(l,2*scale.x,color)).concat(tips.flatMap(([x, y, lift]) => worldArrow(x, y - lift * scale.y, color, scale.x))));
     }
 }
 
@@ -286,6 +319,7 @@ export class QuestHelperWorldArrowOverlay implements WidgetOverlay {
  * round the player when it is far. It flashes with the world arrow unless haveMinimapArrowFlash is off.
  */
 export class QuestHelperMinimapArrowOverlay implements WidgetOverlay {
+    private route?: Line[];
     private lines?: Line[];
 
     constructor(private readonly source: OverlaySource, private readonly settings: () => ArrowSettings, private readonly render: () => number) {}
@@ -302,14 +336,17 @@ export class QuestHelperMinimapArrowOverlay implements WidgetOverlay {
 
     signature(): string {
         this.lines = this.build();
-        return signatureOf(this.lines.map((l) => [l.x1, l.y1, l.x2, l.y2].map(Math.round)), this.settings().targetOverlayColor);
+        this.route = routeLines(this.source,this.settings(),true);
+        return signatureOf(this.route,this.settings().targetOverlayColor) + signatureOf(this.lines.map((l) => [l.x1, l.y1, l.x2, l.y2].map(Math.round)), this.settings().targetOverlayColor);
     }
 
     draw(context: WidgetOverlayDrawContext): Rect[] {
         const lines = this.lines ?? this.build();
         this.lines = undefined;
+        const route = this.route ?? routeLines(this.source,this.settings(),true);
+        this.route = undefined;
         const color = argbToRgba(this.settings().targetOverlayColor);
         const scale = this.source.client()?.minimapGeometry?.scale ?? 1;
-        return drawPolygons(context, lines.flatMap((line) => minimapArrow(line, color, scale)));
+        return drawPolygons(context, route.map(l=>stroke(l,2*scale,color)).concat(lines.flatMap((line) => minimapArrow(line, color, scale))));
     }
 }

@@ -4,10 +4,10 @@ import type { HelperGeometry } from "./QuestHelperProtocol";
 import { encodeBase64 } from "../../../common/network/ChunkedPluginMessages";
 import { digest } from "./QuestHelperReuse";
 
-/** The terrain parts of HelperGeometry, packed as the bridge reads them. */
+/** The terrain parts of HelperGeometry, packed as the evaluator reads them. */
 export type PackedTerrain = Required<Pick<HelperGeometry, "loadedTilesPacked" | "tileHeightsPacked" | "tileSettingsPacked">>;
 
-/** The scene's terrain, sampled once; packed only when the bridge doesn't already hold it. */
+/** The scene's terrain, sampled once; packed only when the evaluator doesn't already hold it. */
 export type HelperTerrain = {
     /** Changes with the terrain; the server is told it by name once, then by digest. */
     digest: string;
@@ -38,7 +38,7 @@ export function collectQuestHelperGeometry(client: OsrsClient, scene: {baseX:num
 /**
  * The scene's heights and tile flags for upstream's Perspective. A tile whose map square the
  * client hasn't built (low-end devices only build squares near the player) is reported unloaded
- * rather than aborting the snapshot: the bridge's scene then lacks that tile, as the client's
+ * rather than aborting the snapshot: the evaluator's scene then lacks that tile, as the client's
  * does. Nothing is fabricated for a loaded tile, and a scene with no terrain at all still fails.
  */
 export function collectQuestHelperTerrain(client: OsrsClient, scene: {baseX:number;baseY:number}): HelperTerrain {
