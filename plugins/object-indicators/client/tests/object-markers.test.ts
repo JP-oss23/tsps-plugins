@@ -268,6 +268,12 @@ async function main(): Promise<void> {
     assert.ok(!plugin.shouldDraw(gateMark()), "now an \"Opened gate\"");
     gateForm = GATE;
 
+    // With two objects under the mouse, each has its own option.
+    const at = (loc: SceneLoc, targetName: string) => ({ option: "Examine", opcode: 1002, targetId: loc.id, targetType: MenuTargetType.LOC, targetName,
+        mapX: loc.tileX - ClientState.baseX, mapY: loc.tileY - ClientState.baseY });
+    const both = worldEntriesToSimple([at(door, "Door"), at(booth, "Bank booth")]).filter((e) => e.option === UNMARK || e.option === "Examine");
+    assert.deepEqual(both.map((e) => `${e.option} ${e.target}`), [`${UNMARK} <col=ffff>Bank booth`, "Examine <col=ffff>Bank booth", `${UNMARK} <col=ffff>Door`, "Examine <col=ffff>Door"]);
+
     // Unmark removes it and the saved point; another plane isn't drawn.
     menu = examine(booth, "Bank booth");
     press(menu, UNMARK);
