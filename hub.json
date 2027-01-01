@@ -377,12 +377,12 @@
             "id": "idle-notifier",
             "name": "Idle Notifier",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Send a notification when going idle, or when HP/Prayer reaches a threshold",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {

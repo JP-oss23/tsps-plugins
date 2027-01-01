@@ -1,7 +1,17 @@
 import type { Actor, Client, NPC, Player, WorldPoint } from "@runelite/api/Client";
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged, NpcChanged, GameTick } from "@runelite/api/events";
+import type {
+    AnimationChanged,
+    GameStateChanged,
+    GameTick,
+    GraphicChanged,
+    HitsplatApplied,
+    InteractingChanged,
+    NpcChanged,
+    VarbitChanged,
+} from "@runelite/api/events";
 import * as AnimationID from "@runelite/api/gameval/AnimationID";
+import * as SpotanimID from "@runelite/api/gameval/SpotanimID";
 import * as VarbitID from "@runelite/api/gameval/VarbitID";
 import * as VarPlayerID from "@runelite/api/gameval/VarPlayerID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -10,7 +20,6 @@ import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { SkillId } from "../../../rs/skill/skills";
-import type { HitsplatEventPayload } from "../../GameRenderer";
 import type { OsrsClient } from "../../OsrsClient";
 import { IdleNotifierConfig } from "./IdleNotifierConfig";
 import { IDLE_NOTIFIER_ANIMATIONS } from "./idleAnimations";
@@ -18,16 +27,13 @@ import { IDLE_NOTIFIER_ANIMATIONS } from "./idleAnimations";
 /** Except Scarab Mage, but they are with other monsters. */
 const HIGHEST_MONSTER_ATTACK_SPEED = 8;
 const FISHING_SPOT = "Fishing spot";
+const BUFF_BAR_NOT_DISPLAYED = -1;
 
 type NotifyClient = { notify(message: string): void };
 
 /**
  * RuneLite 1.13.5 Idle Notifier: a notification when you stop skilling, leave combat or stop
  * moving, and when hitpoints, prayer, run energy, oxygen or special attack cross a threshold.
- *
- * RuneLite reacts to AnimationChanged and InteractingChanged; this client has neither event, so
- * the local player's animation and interaction target are read every game tick and the same
- * handlers run when they change.
  */
 export class IdleNotifierPlugin extends Plugin {
     static descriptor: PluginDescriptor = {
@@ -40,17 +46,27 @@ export class IdleNotifierPlugin extends Plugin {
 
     static config = IdleNotifierConfig;
 
+    static subscribe = {
+        onAnimationChanged: {},
+        onInteractingChanged: {},
+        onHitsplatApplied: {},
+        onGraphicChanged: {},
+        onVarbitChanged: {},
+    };
+
     readonly config = inject(ConfigManager).getConfig(IdleNotifierConfig);
     private readonly client: Client;
     private readonly notifier: NotifyClient;
-    private readonly osrsClient: OsrsClient | undefined;
     /** Overridable wall clock (RuneLite's Instant.now). */
     now: () => number = () => Date.now();
 
     private lastAnimating: number | null = null;
     private lastAnimation = -1;
     private lastInteracting: number | null = null;
-    /** The interaction key of the NPC last interacted with (RuneLite keeps the Actor). */
+    /**
+     * The interaction key of the NPC last interacted with. RuneLite keeps the Actor, but here an NPC
+     * the server turns into another type becomes a new one in the same slot.
+     */
     private lastInteract: number | null = null;
     private lastMoving = 0;
     private lastPosition: WorldPoint | null = null;
@@ -64,36 +80,41 @@ export class IdleNotifierPlugin extends Plugin {
     private lastCombatCountdown = 0;
     private lastInteractWasCombat = false;
     private ready = false;
-    /** What the polled AnimationChanged / InteractingChanged last saw. */
-    private seenAnimation: number | null = null;
-    private seenInteracting: number | null = null;
+    private gatheringInGroup = false;
 
     constructor(client?: Client, notifier?: NotifyClient) {
         super();
-        if (client) {
-            this.client = client;
-        } else {
-            this.osrsClient = inject<OsrsClient>(CLIENT_TOKEN);
-            this.client = new ClientImpl(this.osrsClient);
-        }
-        this.notifier = notifier ?? new Notifier(this.osrsClient!);
+        const osrsClient = client && notifier ? undefined : inject<OsrsClient>(CLIENT_TOKEN);
+        this.client = client ?? new ClientImpl(osrsClient!);
+        this.notifier = notifier ?? new Notifier(osrsClient!);
     }
 
+    /**
+     * What you are already doing counts when the plugin is turned on. RuneLite hears it when the
+     * server sends the animation or target again; here only a change posts an event.
+     */
     protected async startUp(): Promise<void> {
-        this.seenAnimation = null;
-        this.seenInteracting = null;
+        const local = this.client.getLocalPlayer();
+        if (!local || this.client.getGameState() !== GameState.LOGGED_IN) return;
+        this.checkAnimation(local);
+        this.checkInteraction(local.getInteracting());
     }
 
-    /** RuneLite's onAnimationChanged for the local player. */
-    onAnimationChanged(animation: number): void {
+    onAnimationChanged(event: AnimationChanged): void {
         if (this.client.getGameState() !== GameState.LOGGED_IN) return;
-        if (IDLE_NOTIFIER_ANIMATIONS.has(animation)) {
+        const local = this.client.getLocalPlayer();
+        if (local && event.getActor() === local) this.checkAnimation(local);
+    }
+
+    private checkAnimation(local: Player): void {
+        const animation = local.getAnimation();
+        const bakingPie = animation === AnimationID.LUNAR_HUMAN_MAGIC_SUMMON2
+            && local.getGraphic() === SpotanimID.QUEST_LUNAR_BAKEPIE_SPOTANIM;
+        if (bakingPie || IDLE_NOTIFIER_ANIMATIONS.has(animation)) {
             this.resetTimers();
             this.lastAnimation = animation;
             this.lastAnimating = this.now();
         } else if (animation === -1 || animation === AnimationID.LUNAR_HUMAN_MAGIC_SUMMON2) {
-            // RuneLite counts Summon2 as busy only with the Bake Pie spotanim, which this client
-            // can't read back; otherwise it falls through to -1.
             this.lastAnimating = this.now();
         } else {
             // On unknown animation simply assume the animation is invalid and dont throw notification
@@ -102,8 +123,11 @@ export class IdleNotifierPlugin extends Plugin {
         }
     }
 
-    /** RuneLite's onInteractingChanged for the local player. */
-    onInteractingChanged(target: Actor | null): void {
+    onInteractingChanged(event: InteractingChanged): void {
+        if (event.getSource() === this.client.getLocalPlayer()) this.checkInteraction(event.getTarget());
+    }
+
+    private checkInteraction(target: Actor | null): void {
         if (target) {
             this.lastInteract = null;
         } else {
@@ -139,18 +163,37 @@ export class IdleNotifierPlugin extends Plugin {
         }
     }
 
-    /** RuneLite's onHitsplatApplied: a hitsplat on the local player. */
-    onHitsplat(event: HitsplatEventPayload): void {
-        if (!this.isStarted()) return;
-        const local = this.osrsClient?.controlledPlayerServerId;
-        if (event.targetType === "player" && local !== undefined && event.targetId === local) {
+    onHitsplatApplied(event: HitsplatApplied): void {
+        if (event.getActor() === this.client.getLocalPlayer() && event.getHitsplat().isMine()) {
             this.lastCombatCountdown = HIGHEST_MONSTER_ATTACK_SPEED;
+        }
+    }
+
+    /** A spell that splashes on you shows no hitsplat. */
+    onGraphicChanged(event: GraphicChanged): void {
+        const actor = event.getActor();
+        if (actor === this.client.getLocalPlayer() && actor.getGraphic() === SpotanimID.FAILEDSPELL_IMPACT) {
+            this.lastCombatCountdown = HIGHEST_MONSTER_ATTACK_SPEED;
+        }
+    }
+
+    /**
+     * The group gathering buff ran out: idle from now on, unless you go on. The server also sends
+     * -1 after each login, which ends nothing.
+     */
+    onVarbitChanged(event: VarbitChanged): void {
+        if (event.getVarpId() !== VarPlayerID.GROUP_GATHERING_ACTIVE_BUFF) return;
+        const wasGathering = this.gatheringInGroup;
+        this.gatheringInGroup = event.getValue() > 0;
+        if (wasGathering && event.getValue() === BUFF_BAR_NOT_DISPLAYED) {
+            this.resetTimers();
+            this.lastAnimation = AnimationID.HUMAN_WOODCUTTING_RUNE_AXE;
+            this.lastAnimating = this.now();
         }
     }
 
     onGameTick(_event?: GameTick): void {
         const local = this.client.getLocalPlayer();
-        if (local) this.pollActorEvents(local);
         const waitDuration = Number(this.config.getIdleNotificationDelay()) || 0;
         this.lastCombatCountdown = Math.max(this.lastCombatCountdown - 1, 0);
 
@@ -193,20 +236,6 @@ export class IdleNotifierPlugin extends Plugin {
         }
         if (this.checkFullSpecEnergy()) {
             this.notify(this.config.getSpecNotification(), "You have restored spec energy!");
-        }
-    }
-
-    private pollActorEvents(local: Player): void {
-        const animation = local.getAnimation();
-        if (animation !== this.seenAnimation) {
-            this.seenAnimation = animation;
-            this.onAnimationChanged(animation);
-        }
-        const target = local.getInteracting();
-        const key = target ? target.getInteractionKey() : -1;
-        if (key !== this.seenInteracting) {
-            this.seenInteracting = key;
-            this.onInteractingChanged(target);
         }
     }
 
