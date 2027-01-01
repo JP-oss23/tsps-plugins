@@ -10,6 +10,8 @@ const { apart, nearest, hash, me, wait, until, pack, worn, locs, npcs, walk, use
 const GUARDS = 5;
 /** Ticks that one click on an orb is given before the next. */
 const PULL = 6;
+/** Ticks without progress after which it tries something else, and the activity below which it makes a barrier. */
+const PATIENCE = 14, LOW = 55;
 const PEOPLE = { yellow: /^Wizard Vief$/, green: /^Wizard Acantha$/ };
 
 const teamOf = (ctx) => (worn(ctx, /^(Yellow|Green) (attractor|repeller)$/) ?? pack(ctx, /^(Yellow|Green) (attractor|repeller)$/)[0])?.name.split(" ")[0].toLowerCase() ?? null;
@@ -23,15 +25,26 @@ function middle(ctx) {
   const row = from && ALTARS.find(({ altar }) => altar[0] >> 6 === from.x >> 6 && altar[1] >> 6 === from.y >> 6);
   return row ? { x: row.altar[0] + here.x - from.x + 1, y: row.altar[1] + here.y - from.y + 1 } : null;
 }
-/** Where to stand: an orb comes towards who attracts it, so its altar has to lie between them, and a repelled one goes the other way. */
-function stand(orb, altar, far) {
-  const dx = Math.sign(orb.x - altar.x), dy = Math.sign(orb.y - altar.y), side = far ? -2 : 2;
+/** Where to stand: an orb comes towards who attracts it, so its altar has to lie between them, and a repelled one goes the other way. `turn` stands a quarter aside, for an orb that is held up by a pillar. */
+function stand(orb, altar, far, turn = 0) {
+  const x = Math.sign(orb.x - altar.x), y = Math.sign(orb.y - altar.y), side = far ? -2 : 2;
+  const [dx, dy] = turn === 1 ? [-y, x] : turn === 2 ? [y, -x] : [x, y];
   const place = { x: altar.x + side * dx, y: altar.y + side * dy };
   if (!far || apart(place, orb) <= WAND.range) return place;
   // Too far off for the wand: first it is led closer, from a place between the two.
   const step = WAND.range - 1, gone = Math.max(Math.abs(orb.x - altar.x), Math.abs(orb.y - altar.y));
-  return { x: Math.round(orb.x - (orb.x - altar.x) * step / gone), y: Math.round(orb.y - (orb.y - altar.y) * step / gone) };
+  return { x: Math.round(orb.x - (orb.x - altar.x) * step / gone) + (turn ? dx : 0), y: Math.round(orb.y - (orb.y - altar.y) * step / gone) + (turn ? dy : 0) };
 }
+/** Keeps whether an orb gets anywhere: after a while in which it came no nearer to the altar, it is pulled from another side, and other orbs go first. */
+function follow({ sdk, state }, orb, altar) {
+  const now = sdk.client.read.tick(), orbs = state.orbs ??= new Map(), gone = apart(orb, altar);
+  const seen = orbs.get(orb.index) ?? orbs.set(orb.index, { nearest: gone, since: now, turn: 0 }).get(orb.index);
+  if (gone < seen.nearest) Object.assign(seen, { nearest: gone, since: now });
+  else if (now - seen.since > PATIENCE) Object.assign(seen, { nearest: gone, since: now, turn: seen.turn + 1 });
+  return seen.turn;
+}
+/** How busy the game says it is, in percent. */
+const activity = ({ sdk }) => Number(/(\d+)%/.exec(sdk.client.read.getWidgetText(Windows.BUSY) ?? "")?.[1] ?? 100);
 
 const tasks = [
   pageOf(Windows.RESULT),
@@ -45,6 +58,7 @@ const tasks = [
       await wait(ctx, 1 + ctx.state.number % 2);
       const gate = portal(ctx), from = me(ctx);
       if (!gate) return;
+      ctx.state.orbs = null;
       ctx.sdk.client.write.interactNpc(gate.index, "Enter");
       await until(ctx, () => apart(me(ctx), from) > 20 && !portal(ctx), 15);
     },
@@ -58,11 +72,12 @@ const tasks = [
     async run(ctx) {
       const { sdk, state } = ctx, team = teamOf(ctx), rival = team === "yellow" ? "green" : "yellow", altar = middle(ctx);
       const guards = state.number % GUARDS === GUARDS - 1 && orbs(ctx, rival).length > 0, all = orbs(ctx, guards ? rival : team).sort((a, b) => apart(a, altar) - apart(b, altar));
-      const orb = all.find(({ index }) => index === state.orb) ?? all[state.number % all.length];
+      const turns = (one) => state.orbs?.get(one.index)?.turn ?? 0, least = Math.min(...all.map(turns)), fresh = all.filter((one) => turns(one) === least);
+      const orb = fresh.find(({ index }) => index === state.orb) ?? fresh[state.number % fresh.length];
       state.orb = orb.index;
-      const place = stand(orb, altar, !guards);
+      const place = stand(orb, altar, !guards, guards ? 0 : follow(ctx, orb, altar) % 3);
       if (apart(me(ctx), place) > 1) await walk(ctx, place, { ticks: 8, until: () => !npcs(ctx, / orb$/).some(({ index }) => index === orb.index) });
-      if (guards && Math.random() < 0.15 && use(ctx, / barrier generator$/, "Make-barrier")) return wait(ctx, 2);
+      if ((activity(ctx) < LOW || guards && Math.random() < 0.15) && use(ctx, / barrier generator$/, "Make-barrier")) await wait(ctx, 3);
       sdk.client.write.interactNpc(orb.index, guards ? "Repel" : "Attract");
       await until(ctx, () => !npcs(ctx, / orb$/).some(({ index }) => index === orb.index), PULL);
     },

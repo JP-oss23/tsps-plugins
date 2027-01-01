@@ -75,19 +75,23 @@ function rivals({ sdk }) {
 async function playOn(ctx) {
   const { sdk, state } = ctx, { read, write } = sdk.client, here = me(ctx);
   if (state.game === undefined) {
-    Object.assign(state, { game: read.tick(), home: { x: here.x, y: here.y }, shunned: new Set(), made: 0, armed: false });
+    Object.assign(state, { game: read.tick(), home: { x: here.x, y: here.y }, shunned: new Set(), made: 0 });
     return wait(ctx, 1 + state.number % 9);
   }
   if (here.hitpoints < here.maxHitpoints * 0.5 && use(ctx, /^Food \(class \d\)$/, "Eat")) return wait(ctx, 2);
   const fighter = state.number % FIGHTERS === FIGHTERS - 1;
-  if (fighter && state.armed && worn(ctx, /^Scimitar/)) {
+  // A fighter dresses before it looks for a fight.
+  const gear = fighter ? pack(ctx, /^(Scimitar|Helm|Platebody|Platelegs) \(class \d\)$/).find((item) => {
+    const [, name, kind] = /^(\w+) .*(\d)/.exec(item.name);
+    return !worn(ctx, new RegExp(`^${name}\\b`)) && level(ctx, name === "Scimitar" ? "ATTACK" : "DEFENCE") >= levelFor(Number(kind));
+  }) : null;
+  if (gear) {
+    write.useItem(gear.slot, /^Scimitar/.test(gear.name) ? "Wield" : "Wear");
+    return wait(ctx, 2);
+  }
+  if (fighter && worn(ctx, /^Scimitar/)) {
     const foe = nearest(here, rivals(ctx));
     if (foe) { if (here.targetIndex !== foe.index) write.interactPlayer(foe.index, "Attack"); return wait(ctx, 3); }
-  }
-  for (const thing of fighter ? [/^(Scimitar|Helm|Platebody|Platelegs) \(class \d\)$/] : []) for (const item of pack(ctx, thing)) if (!worn(ctx, new RegExp(`^${item.name.split(" ")[0]}`))) {
-    write.useItem(item.slot, item.options.find((one) => /^We?i?e?[al]/.test(one ?? "")) ?? "Wear");
-    state.armed = true;
-    return wait(ctx, 2);
   }
   // Enough made, or tools that better ones replaced: to the base with it. The best tool of each kind stays in the pack there.
   const next = climb(ctx), mine = clays(ctx), best = Math.max(0, ...mine), made = pack(ctx, /\(class \d\)$/).filter((item) => !CLAY.test(item.name)).length - TOOLS.filter((tool) => toolOf(ctx, tool)).length;

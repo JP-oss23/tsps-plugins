@@ -84,3 +84,11 @@ test("every plan runs a script of this plugin, with parameters that it has, unde
     for (const [name, value] of Object.entries(params)) assert.ok(scripts.get(script).params[name].choices.includes(value));
   }
 });
+
+test("a wizard stands with the altar between itself and the orb, and goes aside when that doesn't help", () => {
+  server();
+  const { stand } = require("../src/bots/OrbProject.js"), altar = { x: 50, y: 50 }, orb = { x: 54, y: 50 };
+  assert.deepEqual(stand(orb, altar, true), { x: 48, y: 50 });
+  assert.deepEqual([1, 2].map((turn) => stand(orb, altar, true, turn)), [{ x: 50, y: 48 }, { x: 50, y: 52 }]);
+  assert.deepEqual(stand(orb, altar, false), { x: 52, y: 50 });
+});

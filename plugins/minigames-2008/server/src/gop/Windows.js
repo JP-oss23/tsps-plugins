@@ -56,4 +56,4 @@ function result(player, team, winners, tokens) {
   write(player, RESULT, ROW.tokens, `You receive ${tokens} Runecrafting guild tokens.`);
 }
 
-module.exports = { start, draw, result, hide: hideHud, HUD, RESULT };
+module.exports = { start, draw, result, hide: hideHud, HUD, RESULT, BUSY: HUD << 16 | AT.activity };

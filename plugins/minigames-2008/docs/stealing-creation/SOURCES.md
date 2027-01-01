@@ -31,7 +31,7 @@ The changes that the wiki and the news list up to 20 November 2012.
 | 9 Nov 2009 | Giving to others goes by *Accept aid* | You give to a team-mate by using the thing on them |
 | 29 Mar 2010 | Repairing a barrier takes the right number of pieces | Yes |
 | 12 Oct 2010 | Teams are kept equal | Yes: you can't join the stronger team |
-| 7 Dec 2010 | Magic potions give 5 levels | Yes |
+| 7 Dec 2010 | Magic potions give 5 levels | 4 levels: potions work like Old School's of the same name |
 | 1 Feb 2011 | From the Wilderness to the Gamers' Grotto; stiles don't slide you | See CHOICES |
 | 4 Apr 2011 | Nothing out of a familiar while you hide in fog | Yes |
 | 23 Aug 2011 | Sacred clay shields | Yes |

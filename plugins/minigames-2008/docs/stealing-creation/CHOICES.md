@@ -16,6 +16,7 @@ What was decided where the sources differ or Old School needs something else.
 | Points for the base | W11: 30 to 60 for each class; Tip.It: 15 and 30 | W11 and Darkan |
 | The sacred clay bow | One wiki page has the numbers of a yew longbow, another of a yew shortbow | Longbow |
 | Taking from the base | | Only with a score above 0, so that nobody can empty it on arrival (D) |
+| Magic potion | Since 7 December 2010 5 levels; Old School's gives 4 | 4, as every potion here works like Old School's of the same name |
 | Leaving and losing the connection | | Both count as leaving |
 
 ## Estimates
