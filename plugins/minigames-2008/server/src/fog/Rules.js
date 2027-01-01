@@ -26,5 +26,12 @@ function tokens({ won, own, totalLevel, marks }) {
 const rating = (won, own, other) => (won ? 1 : -1) * Math.min(RATING.most, RATING.change + Math.floor(Math.abs(own - other) / RATING.margin));
 /** What the player who stays gets when the other leaves. */
 const compensation = ({ score, hadTurn, hunted }) => Math.min(CHARGE.most, !hadTurn ? Math.max(score, LEFT.unseen) : hunted ? score + LEFT.middle : score);
+/** One line of the scoreboard. */
+function report(a, b, winner, quitter, name) {
+  if (quitter) return `${name(winner)} defeated ${name(quitter)}, who forfeited`;
+  if (!winner) return `${name(a)} drew with ${name(b)} (${a.score} each)`;
+  const loser = winner === a ? b : a;
+  return `${name(winner)} (${winner.score}) defeated ${name(loser)} (${loser.score})`;
+}
 
-module.exports = { fromCentre, rate, inArena, toll, doorway, houseAt, stoneFor, victor, tokens, rating, compensation, FORFEIT: RATING.forfeit, MARKS: TOKENS.marks };
+module.exports = { fromCentre, rate, inArena, toll, doorway, houseAt, stoneFor, victor, tokens, rating, compensation, report, FORFEIT: RATING.forfeit, MARKS: TOKENS.marks };

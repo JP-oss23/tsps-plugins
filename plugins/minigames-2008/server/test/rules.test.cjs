@@ -44,6 +44,12 @@ test("Stealing Creation: a better tool is never slower", () => {
   }
 });
 
+test("Fist of Guthix: the scoreboard names the winner first", () => {
+  const a = { score: 800, who: "Ann" }, b = { score: 1240, who: "Bob" }, name = (side) => side.who;
+  assert.equal(Fog.report(a, b, b, null, name), "Bob (1240) defeated Ann (800)");
+  assert.equal(Fog.report(a, b, b, a, name), "Bob defeated Ann, who forfeited");
+  assert.equal(Fog.report(a, { ...b, score: 800 }, null, null, name), "Ann drew with Bob (800 each)");
+});
 test("Stealing Creation: the winner gets a tenth more", () => {
   const score = { ...Sc.newScore(0, "a"), gathering: 1000 };
   assert.equal(Sc.total(score), 1000);

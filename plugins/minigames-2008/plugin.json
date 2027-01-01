@@ -15,6 +15,7 @@
       "gop-shop": "interface",
       "fog-hud": "interface",
       "fog-result": "interface",
+      "fog-scores": "interface",
       "fog-shop": "interface",
       "fog-waiting": "interface",
       "sc-hud": "interface",

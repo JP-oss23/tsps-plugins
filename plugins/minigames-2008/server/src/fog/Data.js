@@ -22,7 +22,7 @@ const WAITING = { minX: old(1605, 0).x, maxX: old(1656, 0).x, minY: old(0, 5583)
 const LOBBY = {
   minX: 3168, maxX: 3197, minY: 10021, maxY: 10032, plane: 0, arrive: { x: 3175, y: 10026, z: 0 },
   passage: { x: 3198, y: 10025, z: 0, face: 1 }, return: { x: 3196, y: 10025, z: 0 },
-  scores: [{ x: 3176, y: 10021, z: 0, face: 2 }, { x: 3184, y: 10021, z: 0, face: 2 }],
+  scores: [{ x: 3176, y: 10021, z: 0, face: 2 }, { x: 3184, y: 10021, z: 0, face: 2 }, { x: 3192, y: 10024, z: 0, face: 2 }],
 };
 /** The rocks that kept everyone out: [object, x, y]. */
 const ROCKS = [[14454, 3168, 10026], [14452, 3169, 10026], [31570, 3171, 10027]];

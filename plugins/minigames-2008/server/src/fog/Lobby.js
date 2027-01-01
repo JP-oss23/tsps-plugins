@@ -11,7 +11,6 @@ const Windows = require("./Windows.js");
 const { Match, MATCH_ITEMS, SUPPLY_SLOTS, matches, supply, sideOf, message, listen } = require("./Match.js");
 
 const RATING = "fog_rating", MARKS = "fog_marks", MET = "fog_met", PLAYED = "fog_played", WON = "fog_won";
-const BOARD_LINES = Windows.LINES;
 const waiting = new Set(), results = [];
 const settings = { least: QUEUE.least, some: QUEUE.some };
 let countdown = 0, running = false;
@@ -81,8 +80,8 @@ function pair() {
 /** The end of a match: what each side gets, and the page that says so. */
 function paid(match, winner, quitter) {
   const [a, b] = match.sides, pages = new Map();
-  results.unshift(quitter ? `${name(quitter.player)} forfeited against ${name(winner.player)}` : `${name(a.player)} ${a.score} - ${b.score} ${name(b.player)}${winner ? ` (${name(winner.player)} won)` : " (tie)"}`);
-  results.length = Math.min(results.length, BOARD_LINES - 1);
+  results.unshift(Rules.report(a, b, winner, quitter, ({ player }) => name(player)));
+  results.length = Math.min(results.length, Windows.GAMES);
   for (const side of match.sides) {
     const { player } = side, rest = match.other(side), won = side === winner, left = side === quitter, marks = number(player, MARKS);
     const tokens = left ? 0 : Rules.tokens({ won, own: side.score, totalLevel: player.getSkillManager().getTotalLevel(), marks });
@@ -101,7 +100,7 @@ function paid(match, winner, quitter) {
   return (side) => { if (Kit.here(side.player) && !sideOf(side.player)) Windows.page(side.player, ...pages.get(side)); };
 }
 function scoreboard(player) {
-  Windows.page(player, "Latest matches", [`Your rating: ${rating(player)}   Played: ${number(player, PLAYED)}   Won: ${number(player, WON)}`, ...(results.length ? results : ["No matches have been fought yet."])]);
+  Windows.scoreboard(player, results.length ? results : ["No games have taken place yet."], `Your rating: ${rating(player)}   Played: ${number(player, PLAYED)}   Won: ${number(player, WON)}`);
 }
 
 const start = () => listen(paid);

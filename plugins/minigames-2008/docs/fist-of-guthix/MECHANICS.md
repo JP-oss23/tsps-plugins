@@ -61,7 +61,7 @@ Every 5 ticks while you wield the stone, by your distance from the middle of the
 
 - Rating: 10 up or down, and 1 more for each 500 between you, 20 at most. Forfeiting costs 20 (D; W11 says only that it goes by the difference).
 - If the other leaves, you win with your charge; at least 500 if you were not hunted yet, or 150 more if you are hunted now (D).
-- The scoreboard has the latest matches and your rating.
+- A scoreboard lists the last fifty games on the world since it started, as in 2008 (V, J). Below them it has your own rating.
 
 ## Reggie's shop
 

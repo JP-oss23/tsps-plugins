@@ -9,7 +9,7 @@ In 2008 the way in was in level 7 Wilderness, and from 1 February 2011 in the Ga
 - The cave keeps its shape and walls. Its boulders, stalagmites, wrecked table and broken shelves go.
 - The shop, the druids, 19 stacks of crates and the spears stand as they did in 2008, closer together: the cave is smaller. 2008 had 18 stacks.
 - The floor is the ground and pebbles of 2008.
-- There are two scoreboards. In 2008 there were three, but the cave has only two bays for them.
+- The three scoreboards of 2008 stand along the southern wall, eight tiles apart as they did then. The cave has bays for two of them; the third stands against the wall near Fiara.
 - The banker with the bank on their back walks around, as in 2008 ([wiki](https://runescape.wiki/w/Banker_(Maximillian_Sackville))). Guides only say "near Fiara".
 - Fiara stands in the bay in the north-east, beside the passageway. That is the alcove of 2008: Void and 2009scape both have them at `1714,5602`, with the passageway at `1719,5598`.
 - The passageway is in the eastern wall, as in 2008. It is made of two pieces of Old School's own cave wall with the mouth of 2008 in it.
