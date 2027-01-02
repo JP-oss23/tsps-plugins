@@ -123,18 +123,17 @@ const build = (id: number) => {
     return vm.intStack[0] === 0 ? null : vm.stringStack[0];
 };
 assert.deepEqual(ids.map(build), [null, null, "Nothing interesting happens. (3)"]);
-// Counted by the text another plugin has given the line, as that is what the chatbox asks about.
-for (const change of ["setValue", "setRuneLiteFormatMessage"] as const) {
-    const text = `The same by ${change}.`;
-    const changing = bus.subscribe(ChatMessage, (event) => event.getMessageNode()[change](text));
-    const changed = ["One.", "Two."].map((sent) => history.addMessage(GAME, sent));
+// Counted by the line's own text, as another plugin left it: the chatbox asks about that, and not about a format.
+for (const [change, sent] of [["setValue", ["One.", "Two."]], ["setRuneLiteFormatMessage", ["Three.", "Three."]]] as const) {
+    const changing = bus.subscribe(ChatMessage, (event) => event.getMessageNode()[change](`Changed by ${change}.`));
+    const changed = sent.map((message) => history.addMessage(GAME, message));
     changing();
     const shown = changed.map((id) => {
-        const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: [text], stringStackSize: 1 };
+        const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: [history.getByUid(id)!.text], stringStackSize: 1 };
         callback("chatFilterCheck", vm);
         return vm.intStack[0] === 0 ? null : vm.stringStack[0];
     });
-    assert.deepEqual(shown, [null, `${text} (2)`]);
+    assert.deepEqual(shown, [null, `${change === "setValue" ? "Changed by setValue." : "Three."} (2)`]);
 }
 // A client from before 0.1.328 sends the event without the line: nothing to count.
 plugin.onChatMessage(Object.assign(new ChatMessage(GAME, "", "Nothing interesting happens.", null, null as never, 0), { getMessageNode: undefined }));
