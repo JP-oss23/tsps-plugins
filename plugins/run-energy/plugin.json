@@ -1,7 +1,7 @@
 {
   "id": "run-energy",
   "name": "Run Energy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "TSPS",
   "description": "Show various information related to run energy",
   "client": {

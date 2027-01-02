@@ -8,6 +8,7 @@ import { ChatFilterConfig, ChatFilterType } from "../game/plugins/chatfilter/Cha
 import { CENSOR_MESSAGE, ChatFilterPlugin } from "../game/plugins/chatfilter/ChatFilterPlugin";
 import { escapeJagex, sanitize, stripAccents, unescapeJagex } from "../game/plugins/chatfilter/chatFilterText";
 import { ChatHistoryStore } from "../rs/cs2/ChatHistory";
+import { bindChatEvents } from "../runelite/impl/ChatEventSource";
 
 // --- Config: RuneLite's group, keys, section and defaults ---------------------------------------
 assert.equal(ChatFilterConfig.group, "chatfilter");
@@ -40,6 +41,7 @@ const plugin = new ChatFilterPlugin({
     isClanChatMember: (name) => clanMembers.has(name),
 }, history);
 const bus = new EventBus();
+bindChatEvents(history, (event) => bus.post(event));
 const callback = (name: string, vm: any) => {
     stacks = vm;
     bus.post(new ScriptCallbackEvent(null as any, name));
@@ -121,15 +123,21 @@ const build = (id: number) => {
     return vm.intStack[0] === 0 ? null : vm.stringStack[0];
 };
 assert.deepEqual(ids.map(build), [null, null, "Nothing interesting happens. (3)"]);
-// An API event must not overwrite the real history entry's duplicate identity.
+// Counted by the text another plugin has given the line, as that is what the chatbox asks about.
 {
-    const id = history.addMessage(GAME, "undefined");
-    bus.post(new ChatMessage(GAME, "", "undefined", null));
-    const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: ["undefined"], stringStackSize: 1 };
-    callback("chatFilterCheck", vm);
-    assert.equal(vm.intStack[0], 1, "a real line remains visible after both chat producers run");
-    assert.equal(vm.stringStack[0], "undefined");
+    const changing = bus.subscribe(ChatMessage, (event) => event.getMessageNode().setValue("The same."));
+    const changed = ["One.", "Two."].map((text) => history.addMessage(GAME, text));
+    changing();
+    const shown = changed.map((id) => {
+        const vm: any = { intStack: [1, GAME, id], intStackSize: 3, stringStack: ["The same."], stringStackSize: 1 };
+        callback("chatFilterCheck", vm);
+        return vm.intStack[0] === 0 ? null : vm.stringStack[0];
+    });
+    assert.deepEqual(shown, [null, "The same. (2)"]);
 }
+// A client from before 0.1.328 sends the event without the line: nothing to count.
+plugin.onChatMessage(Object.assign(new ChatMessage(GAME, "", "Nothing interesting happens.", null, null as never, 0), { getMessageNode: undefined }));
+assert.equal(build(ids[2]), "Nothing interesting happens. (3)");
 set("collapsePlayerChat", true);
 set("maxRepeatedPublicChats", 2);
 const spamIds = [1, 2, 3].map(() => history.addMessage(PUBLIC, "buy gf", "Stranger"));
@@ -152,9 +160,9 @@ assert.equal(plugin.overheadChatText({ name: "Stranger", text: "a goblin" }), " 
 refreshes = 0;
 plugin.onConfigChanged({ getGroup: () => "chatfilter" } as any);
 assert.equal(refreshes, 1, "a settings change rebuilds the chatbox");
+bus.unregister(plugin);
 void plugin.stop();
 assert.equal(check(PUBLIC, "goblin", "Stranger"), "goblin", "stopped: nothing filtered");
 assert.equal(plugin.overheadChatText({ name: "Stranger", text: "goblin" }), undefined);
-assert.equal(history.beforeInsertListeners.size, 0, "shutDown stops counting duplicates");
 
 console.log("Chat Filter plugin tests passed");

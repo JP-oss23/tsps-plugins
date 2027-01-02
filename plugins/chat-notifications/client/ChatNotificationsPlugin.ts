@@ -1,12 +1,12 @@
 import type { Client } from "@runelite/api/Client";
+import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged } from "@runelite/api/events";
+import type { ChatMessage, ConfigChanged, GameStateChanged } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Notifier } from "@runelite/client/Notifier";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
-import { chatHistory, type ChatMessage, type ChatHistoryStore } from "../../../rs/cs2/ChatHistory";
 import type { OsrsClient } from "../../OsrsClient";
 import { fromCSV } from "../banktags/bankTagText";
 import { ChatNotificationsConfig } from "./ChatNotificationsConfig";
@@ -39,10 +39,6 @@ type NotifyClient = { notify(message: string): void };
 /**
  * RuneLite 1.13.5 Chat Notifications: highlights your name and chosen words or regexes in chat,
  * and notifies on mentions, highlights, trades, duels, broadcasts and private messages.
- *
- * RuneLite edits the MessageNode from onChatMessage; here the plugin rewrites a line's
- * RuneLite-format text just before the chat history stores it, which is what the chatbox
- * scripts read.
  */
 export class ChatNotificationsPlugin extends Plugin {
     static descriptor: PluginDescriptor = {
@@ -58,14 +54,12 @@ export class ChatNotificationsPlugin extends Plugin {
     readonly config = inject(ConfigManager).getConfig(ChatNotificationsConfig);
     private readonly client: Client;
     private readonly notifier: NotifyClient;
-    private readonly history: ChatHistoryStore;
     private usernameMatcher: RegExp | null = null;
     private readonly highlightPatterns: RegExp[] = [];
     /** Set while a notification is written to chat, so it isn't matched itself. */
     private notifying = false;
-    private readonly listener = (message: ChatMessage) => this.handleChatMessage(message);
 
-    constructor(client?: Client, notifier?: NotifyClient, history: ChatHistoryStore = chatHistory) {
+    constructor(client?: Client, notifier?: NotifyClient) {
         super();
         let osrsClient: OsrsClient | undefined;
         if (client) {
@@ -75,16 +69,13 @@ export class ChatNotificationsPlugin extends Plugin {
             this.client = new ClientImpl(osrsClient);
         }
         this.notifier = notifier ?? new Notifier(osrsClient!);
-        this.history = history;
     }
 
     protected async startUp(): Promise<void> {
         this.updateHighlights();
-        this.history.beforeInsertListeners.add(this.listener);
     }
 
     protected async shutDown(): Promise<void> {
-        this.history.beforeInsertListeners.delete(this.listener);
         this.usernameMatcher = null;
         this.highlightPatterns.length = 0;
     }
@@ -125,25 +116,26 @@ export class ChatNotificationsPlugin extends Plugin {
         }
     }
 
-    /** Handle the history node before insertion, rather than the API EventBus payload. */
-    private handleChatMessage(message: ChatMessage): void {
-        if (this.notifying) return;
-        const name = message.from ?? "";
-        switch (message.type) {
+    onChatMessage(event: ChatMessage): void {
+        const node = event.getMessageNode?.();
+        // Before web client 0.1.328 the event has no line to change.
+        if (this.notifying || !node) return;
+        const name = event.getName(), message = event.getMessage(), type = channelOf(event.getType());
+        switch (type) {
             case TRADEREQ:
-                if (message.text.includes("wishes to trade with you.")) {
-                    this.notify(this.config.notifyOnTrade(), unescapeJagex(message.text));
+                if (message.includes("wishes to trade with you.")) {
+                    this.notify(this.config.notifyOnTrade(), unescapeJagex(message));
                 }
                 break;
             case CHALREQ_TRADE:
-                if (message.text.includes("wishes to duel with you.")) {
-                    this.notify(this.config.notifyOnDuel(), unescapeJagex(message.text));
+                if (message.includes("wishes to duel with you.")) {
+                    this.notify(this.config.notifyOnDuel(), unescapeJagex(message));
                 }
                 break;
             case BROADCAST: {
                 // Some broadcasts have links attached, notated by `|` followed by a number, while others contain color tags.
                 // We don't want to see either in the printed notification.
-                let broadcast = message.text;
+                let broadcast = message;
                 const urlTokenIndex = broadcast.lastIndexOf("|");
                 if (urlTokenIndex !== -1) broadcast = broadcast.substring(0, urlTokenIndex);
                 this.notify(this.config.notifyOnBroadcast(), unescapeJagex(broadcast));
@@ -151,7 +143,7 @@ export class ChatNotificationsPlugin extends Plugin {
             }
             case PRIVATECHAT:
             case MODPRIVATECHAT:
-                this.notify(this.config.notifyOnPM(), unescapeJagex(`${name}: ${message.text}`));
+                this.notify(this.config.notifyOnPM(), unescapeJagex(`${name}: ${message}`));
                 break;
             case PRIVATECHATOUT:
             case DIALOG:
@@ -159,7 +151,7 @@ export class ChatNotificationsPlugin extends Plugin {
                 return;
         }
         const localName = this.client.getLocalPlayer()?.getName() || null;
-        if (PLAYER_CHAT_TYPES.has(message.type) && localName !== null && toJagexName(removeTags(name)) === localName) {
+        if (PLAYER_CHAT_TYPES.has(type) && localName !== null && toJagexName(removeTags(name)) === localName) {
             return;
         }
 
@@ -171,11 +163,11 @@ export class ChatNotificationsPlugin extends Plugin {
         }
 
         let update = false;
-        let nodeValue = message.runeLiteFormatMessage ?? message.text;
+        let nodeValue = node.getRuneLiteFormatMessage() ?? node.getValue();
         // RuneLite writes <colHIGHLIGHT> and <colNORMAL> for ChatMessageManager to resolve; this
         // client has no such pass, so they are resolved here.
-        const highlight = highlightTag(this.client, message.type);
-        const normal = normalTag(this.client, message.type);
+        const highlight = highlightTag(this.client, type);
+        const normal = normalTag(this.client, type);
         if (this.config.highlightOwnName() === true && this.usernameMatcher !== null && localName !== null) {
             const matcher = this.usernameMatcher;
             matcher.lastIndex = 0;
@@ -186,8 +178,8 @@ export class ChatNotificationsPlugin extends Plugin {
                     return `${highlight}<u>${localName}</u>${closeColor === CLOSE_TAG ? normal : closeColor}`;
                 });
                 update = true;
-                if (OWN_NAME_NOTIFY_TYPES.has(message.type)) {
-                    this.sendNotification(this.config.notifyOnOwnName(), message);
+                if (OWN_NAME_NOTIFY_TYPES.has(type)) {
+                    this.sendNotification(this.config.notifyOnOwnName(), event);
                 }
             }
         }
@@ -212,22 +204,22 @@ export class ChatNotificationsPlugin extends Plugin {
             matchesHighlight = true;
         }
 
-        if (matchesHighlight) this.sendNotification(this.config.notifyOnHighlight(), message);
+        if (matchesHighlight) this.sendNotification(this.config.notifyOnHighlight(), event);
         if (update) {
             // RuneLite's messageNode.setValue, then setRuneLiteFormatMessage: the chatbox reads
             // lines both by uid (the text) and by line (the RuneLite format).
-            message.text = nodeValue;
-            message.runeLiteFormatMessage = nodeValue;
+            node.setValue(nodeValue);
+            node.setRuneLiteFormatMessage(nodeValue);
         }
     }
 
-    private sendNotification(enabled: unknown, message: ChatMessage): void {
-        const name = unescapeJagex(message.from ?? "");
-        const sender = message.prefix;
+    private sendNotification(enabled: unknown, event: ChatMessage): void {
+        const name = unescapeJagex(event.getName());
+        const sender = event.getSender();
         let text = "";
         if (sender) text += `[${sender}] `;
         if (name) text += `${name}: `;
-        text += unescapeJagex(message.text);
+        text += unescapeJagex(event.getMessage());
         this.notify(enabled, text);
     }
 
@@ -240,6 +232,12 @@ export class ChatNotificationsPlugin extends Plugin {
             this.notifying = false;
         }
     }
+}
+
+/** Group Ironman chat counts as clan chat, and has its colours. */
+function channelOf(type: number): number {
+    if (type === ChatMessageType.CLAN_GIM_CHAT) return CLAN_CHAT;
+    return type === ChatMessageType.CLAN_GIM_MESSAGE ? ChatMessageType.CLAN_MESSAGE : type;
 }
 
 /** Java's Pattern.quote. */
