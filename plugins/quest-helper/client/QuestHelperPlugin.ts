@@ -2,7 +2,11 @@ import { subscribeSpot } from "../../../network/serverConnection/subscriptions/a
 import { attribution, evaluate, guideFor, guides, progressOf, progressVarbits, sourceCommit, type Session } from "./engine/Guide";
 import { parseHelperCatalog, type HelperCatalog } from "./QuestHelperProtocol";
 import { createElement, type ReactNode } from "react";
+import type {
+    GrandExchangeSearched, MenuEntryAdded, MenuOptionClicked, ScriptCallbackEvent, ScriptPostFired, ScriptPreFired,
+} from "@runelite/api/events";
 import { ChatMessage, ConfigChanged, GameStateChanged, PluginChanged, PluginMessage } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
 import { GameState } from "@runelite/api/GameState";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { EventBus } from "@runelite/client/eventbus/EventBus";
@@ -17,17 +21,14 @@ import type { OsrsClient } from "../../OsrsClient";
 import { ClientState } from "../../ClientState";
 import type { HelperPluginMessage, OrderedClientEvent, ReadonlyClientSnapshot, WorldTile } from "./QuestHelperProtocol";
 import { ENGINE_CONFIG_KEYS, LEGACY_CONFIG_KEYS, QuestHelperConfig } from "./QuestHelperConfig";
-import type { LocOutline, NpcOutline, ScriptCallbackEvent, WidgetOverlay, WorldMapOverlayContext } from "../ClientPluginManager";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
-import type { WidgetActionEvent } from "../../widgets/widgetActionPayload";
+import type { LocOutline, NpcOutline, WidgetOverlay, WorldMapOverlayContext } from "../ClientPluginManager";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { osrsBankTagsClient } from "../banktags/bankClient";
 import { QuestHelperBankTab } from "./QuestHelperBankTab";
 import { QuestHelperGrandExchange, SEARCHBOX_LOADED } from "./QuestHelperGrandExchange";
 import { MESLAYERINPUT } from "@runelite/api/gameval/VarClientID";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { applyChoiceRules, QuestHelperItemOverlay, QuestHelperPanelOverlay, QuestHelperSceneOverlay, questLocOutlines, questNpcOutlines, type OverlaySettings, type OverlaySource, QuestHelperWidgetHintOverlay } from "./QuestHelperOverlays";
-import { questListMenuEntries, QUEST_LIST_GROUP } from "./QuestHelperMenus";
+import { questListOptions, QUEST_LIST_GROUP } from "./QuestHelperMenus";
 import { QuestHelperMapImages, QuestHelperWorldMapPoint, worldMapArrowRotation, trimToSubImage } from "./QuestHelperWorldMapPoint";
 import { WorldMapPointManager } from "@runelite/client/ui/overlay/worldmap/WorldMapPointManager";
 import { WorldPoint } from "@runelite/api/coords/WorldPoint";
@@ -60,7 +61,11 @@ export class QuestHelperPlugin extends Plugin {
     static readonly attribution = attribution;
     static descriptor: PluginDescriptor = { name: "Quest Helper", description: "Read-only guided quest steps, requirements and highlights from the local Quest Helper engine.", tags: ["quests", "guide", "offline"], enabledByDefault: false, configKey: "questhelperplugin" };
     static config = QuestHelperConfig;
+    static subscribe = {
+        onScriptPreFired: {}, onScriptPostFired: {}, onScriptCallbackEvent: {}, onMenuEntryAdded: {}, onMenuOptionClicked: {}, onGrandExchangeSearched: {},
+    };
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
+    private readonly runeLite = new ClientImpl(this.client);
     private readonly configManager = inject(ConfigManager);
     private readonly eventBus = inject(EventBus);
     private readonly toolbar = inject(ClientToolbar);
@@ -90,9 +95,6 @@ export class QuestHelperPlugin extends Plugin {
             return tile ? { x: tile.tileX, y: tile.tileY, plane: ClientState.plane } : undefined;
         },
     });
-    private readonly onItemSearch = () => (this.isStarted() && this.isEnabled() ? this.guardBankTab(() => this.grandExchangeSearched()) ?? false : false);
-    private scriptVm?: Cs2Vm;
-    private readonly onScriptPre = (id: number) => { if (this.isStarted() && this.isEnabled()) this.guardBankTab(() => this.bankTab.onScriptPreFired(id)); };
     private local: Session = {};
     private remoteCatalog?: HelperCatalog;
     private readonly session = new QuestHelperSession(data => this.signal(data));
@@ -149,7 +151,6 @@ export class QuestHelperPlugin extends Plugin {
         if (choice && choice !== this.lastChoice && choice.parentUid === ((219 << 16) | 1) && choice.text && this.localGuide())
             this.record({ type: "dialogueChoice", tick: this.tick, text: choice.text.replace(/<[^>]*>/g, "") });
         this.lastChoice = choice ?? undefined;
-        this.listenForScripts();
         const config=this.getConfig();
         const step=this.overlaySource.active()?this.getState().result?.activeStep:undefined;
         const mouse=this.client.inputManager?{x:this.client.inputManager.mouseX,y:this.client.inputManager.mouseY}:undefined;
@@ -189,10 +190,15 @@ export class QuestHelperPlugin extends Plugin {
     npcOutlines(): NpcOutline[] { return questNpcOutlines(this.overlaySource); }
     locOutlines(): LocOutline[] { return questLocOutlines(this.overlaySource); }
     /** QuestMenuHandler: Start/Stop Quest Helper on a quest of the quest list. */
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || !this.isEnabled() || context.surface !== "widget" || !context.menu || (context.widgetId >>> 16) !== QUEST_LIST_GROUP) return entries;
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        if (event.getOption() !== "Read journal:" || event.getActionParam1() >>> 16 !== QUEST_LIST_GROUP) return;
         const state = this.getState();
-        return questListMenuEntries(entries, state.catalog?.quests ?? [], state.selected, state.variant, (key, variant) => this.selectQuest(key, variant));
+        const options = questListOptions(event.getTarget(), state.catalog?.quests ?? [], state.selected, state.variant, (key, variant) => this.selectQuest(key, variant));
+        const menu = this.runeLite.getMenu();
+        // Each just below "Read journal:", the entry added last.
+        const below = menu.getMenuEntries().length - 1;
+        for (const { option, target, onClick } of options)
+            menu.createMenuEntry(below).setType(MenuAction.RUNELITE).setOption(option).setTarget(target).onClick(() => onClick());
     }
     /** Marks a sidebar section complete or incomplete (QuestStepPanel's lock box). */
     lockSection(section: number, locked: boolean): void { this.session.lockSection(section, locked); }
@@ -275,9 +281,6 @@ export class QuestHelperPlugin extends Plugin {
         this.clearRoute();
         this.bankTab.destroy();
         this.grandExchange.destroy();
-        this.scriptVm?.scriptPreListeners.delete(this.onScriptPre);
-        this.scriptVm?.itemSearchListeners.delete(this.onItemSearch);
-        this.scriptVm = undefined;
         this.session.close();
         this.clearRuntime();
         for (const cleanup of this.cleanup)
@@ -315,39 +318,32 @@ export class QuestHelperPlugin extends Plugin {
         if (!state.selected) return null;
         return state.result?.overview?.name ?? state.catalog?.quests.find(q => q.questKey === state.selected)?.name ?? state.selected;
     }
-    /** QuestBankTab.onGrandExchangeSearched: "quest-helper" searches list the quest's items. */
-    private grandExchangeSearched(): boolean {
-        const vm = this.scriptVm;
-        if (!vm) return false;
+    /** QuestBankTab: "quest-helper" searches list the quest's items. */
+    onGrandExchangeSearched(event: GrandExchangeSearched): void {
         const input = String(this.client.varManager.getVarcString?.(MESLAYERINPUT) ?? "");
         const results = this.grandExchange.searchResults(input, id => this.client.objTypeLoader?.load?.(id)?.isTradable === true);
-        if (!results) return false;
-        vm.itemSearchIndex = 0;
-        vm.itemSearchCount = results.length;
-        vm.itemSearchResults = results;
-        return true;
+        if (!results) return;
+        event.consume();
+        this.runeLite.setGeSearchResultIndex(0);
+        this.runeLite.setGeSearchResultCount(results.length);
+        this.runeLite.setGeSearchResultIds(results);
     }
-    /** ScriptPreFired on the client's current VM (it builds its VM after plugins start). */
-    private listenForScripts(): void {
-        const vm = (this.client as any).cs2Vm as Cs2Vm | undefined;
-        if (!vm || vm === this.scriptVm) return;
-        this.scriptVm?.scriptPreListeners.delete(this.onScriptPre);
-        this.scriptVm?.itemSearchListeners.delete(this.onItemSearch);
-        vm.scriptPreListeners.add(this.onScriptPre);
-        vm.itemSearchListeners.add(this.onItemSearch);
-        this.scriptVm = vm;
+    onScriptPreFired(event: ScriptPreFired): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a number.
+        if (typeof event === "number") return;
+        this.guardBankTab(() => this.bankTab.onScriptPreFired(event.getScriptId()));
     }
-    onScriptFinished(scriptId: number): void {
-        if (!this.isStarted() || !this.isEnabled()) return;
-        this.guardBankTab(() => this.bankTab.onScriptPostFired(scriptId));
-        if (scriptId === SEARCHBOX_LOADED) this.guardBankTab(() => this.grandExchange.init());
+    onScriptPostFired(event: ScriptPostFired): void {
+        this.guardBankTab(() => this.bankTab.onScriptPostFired(event.getScriptId()));
+        if (event.getScriptId() === SEARCHBOX_LOADED) this.guardBankTab(() => this.grandExchange.init());
     }
-    onScriptCallback(event: ScriptCallbackEvent): void {
-        if (this.isStarted() && this.isEnabled()) this.guardBankTab(() => this.bankTab.onScriptCallback(event.eventName));
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        this.guardBankTab(() => this.bankTab.onScriptCallback(event.getEventName()));
     }
-    handleWidgetAction(event: WidgetActionEvent): boolean {
-        if (!this.isStarted() || !this.isEnabled()) return false;
-        return this.guardBankTab(() => this.bankTab.onMenuOptionClicked(event)) ?? false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        this.guardBankTab(() => this.bankTab.onMenuOptionClicked(event));
     }
     /** QuestHelperPlugin.refreshBank: the tab is laid out again when the quest's items change. */
     private refreshBankTab(): void {

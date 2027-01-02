@@ -137,14 +137,12 @@ const prices: BankPrices = {
     revision: () => revision,
 };
 const chatbox: any = { getCurrentInput: () => undefined, close: () => {} };
-const bankTags = new BankTagsPlugin(undefined, { client, configManager: config, chatboxPanelManager: chatbox });
+const bankTags = new BankTagsPlugin(undefined, { client, configManager: config, chatboxPanelManager: chatbox, runeLite: {} as any });
 const plugin = new BankPlugin(undefined, { client, configManager: config, prices });
-// The client binds its script events before any plugin starts, so Bank reads the bank's own layout
-// before Bank Tags rearranges the tab in its listener.
+// Bank Tags hears each script first here, yet Bank reads the bank's own layout before Bank Tags
+// rearranges the tab.
 const bus = new EventBus();
 bindScriptEvents(vm, () => manager, bus);
-vm.scriptCallbackListeners.add((_s: unknown, eventName: string) => bankTags.onScriptCallback({ eventName, vm }));
-vm.scriptPostListeners.add((id: number) => bankTags.onScriptFinished(id));
 /** As PluginManager: a plugin hears events once it has started, and no more when it stops. */
 const turnOn = async () => {
     await plugin.start();
@@ -158,6 +156,7 @@ const turnOff = async () => {
 
 async function main(): Promise<void> {
     await bankTags.start();
+    bus.register(bankTags);
     await turnOn();
     for (const root of manager.getAllGroupRoots(12)) manager.triggerOnLoad(root);
     const items = manager.getWidgetByUid(Bankmain.ITEMS)!;
