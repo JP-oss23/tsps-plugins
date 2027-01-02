@@ -21,6 +21,7 @@ import { getWorldResources } from "../../../../render/webgpu/overlays/rendererAc
 import type { WebGPUSceneFrameTargets } from "../../../../render/webgpu/sceneExtension";
 import { HdGroundMaterial } from "../HdGroundMaterials";
 import type { HdSceneAreaMask } from "../HdSceneArea";
+import { HD_SKY_FLOATS } from "../HdSky";
 import { HD_CLUTTER_WGSL } from "./hd-clutter.wgsl";
 
 const FLOATS_PER_VERTEX = 12; // root(3) + offset(3) + phase/tip/rank(3) + colour(3)
@@ -37,7 +38,8 @@ const DENSE_DISTANCE = 10;
 const THIN_DISTANCE = 30;
 const FAR_DENSITY = 0.2;
 const SHRINK_END = 36;
-const LIGHT_FLOATS = 28;
+const LIGHT_VECTORS = 8;
+const LIGHT_FLOATS = LIGHT_VECTORS * 4 + HD_SKY_FLOATS;
 
 /** Blades are a little darker than the ground's cache colour, like 117 HD's grass texture over it. */
 const BLADE_TINT = [0.6, 0.68, 0.45];
@@ -172,7 +174,7 @@ export class HdClutterLayer {
         this.device = device;
     }
 
-    /** The HD lighting the blades share with the ground: linear ambient/sun colours, sun direction, fog, mist. */
+    /** The HD lighting the blades share with the ground: linear ambient/sun colours, sun direction, fog, mist, ground fog, sky. */
     setLight(
         ambient: ArrayLike<number>,
         directional: ArrayLike<number>,
@@ -181,10 +183,13 @@ export class HdClutterLayer {
         fog: ArrayLike<number>,
         mist: ArrayLike<number>,
         fogBounds: ArrayLike<number>,
+        groundFog: ArrayLike<number>,
+        sky: ArrayLike<number>,
     ): void {
-        [ambient, directional, lightDirection, fogColor, fog, mist, fogBounds].forEach((values, slot) => {
+        [ambient, directional, lightDirection, fogColor, fog, mist, fogBounds, groundFog].forEach((values, slot) => {
             for (let i = 0; i < 4; i++) this.light[slot * 4 + i] = values[i] ?? 0;
         });
+        for (let i = 0; i < HD_SKY_FLOATS; i++) this.light[LIGHT_VECTORS * 4 + i] = sky[i] ?? 0;
     }
 
     /**
