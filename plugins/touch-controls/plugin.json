@@ -1,7 +1,7 @@
 {
   "id": "touch-controls",
   "name": "Touch Controls",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "TSPS",
   "description": "On-screen joystick and action button for touch screens.",
   "client": {

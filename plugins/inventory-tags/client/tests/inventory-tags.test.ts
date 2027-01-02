@@ -5,7 +5,6 @@ import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientState } from "../game/ClientState";
 import { InventoryTagsConfig, clampFillOpacity } from "../game/plugins/inventorytags/InventoryTagsConfig";
 import { InventoryTagsPlugin } from "../game/plugins/inventorytags/InventoryTagsPlugin";
-import { MenuSwapperPlugin } from "../game/plugins/menuswapper/MenuSwapperPlugin";
 import {
     INVENTORY_TAG_OPTION,
     canonicalItemId,
@@ -17,7 +16,7 @@ import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
 import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
 import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
-import { setMenuTransform, type MenuTransformContext } from "../ui/menu/menuTransforms";
+import { setMenuTransform } from "../ui/menu/menuTransforms";
 import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const SHIFT = 81;
@@ -97,12 +96,6 @@ const client: any = {
 
 async function pluginChecks(): Promise<void> {
     const config = inject(ConfigManager);
-    // Menu Swapper leaves other interfaces' item menus alone.
-    const swapper = new MenuSwapperPlugin();
-    const worn: MenuTransformContext = { surface: "widget", menu: true, widgetId: platebody.uid, childIndex: -1, itemId: 1127 };
-    const base: SimpleMenuEntry[] = [{ option: "Remove", target: "Rune platebody" }, { option: "Cancel", target: "" }];
-    assert.equal(swapper.transformMenuEntries(base, worn), base, "menu swapper ignores worn items");
-
     const bus = new EventBus();
     client.runeLite = { menus: new MenuEventSource(client, bus) };
     setMenuEventHooks(client.runeLite.menus);

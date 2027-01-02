@@ -1,5 +1,4 @@
-import { MenuTargetType } from "../../../rs/MenuEntry";
-import { asLeftClickEntry, type SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
+import type { MenuEntry } from "@runelite/api/Menu";
 import {
     ArdougneCloakMode,
     DesertAmuletMode,
@@ -214,48 +213,20 @@ swap("climb", "climb-down", (s, shift) => stairs(s, shift) === StairsMode.CLIMB_
 const plain = (text: string | undefined) => String(text ?? "").replace(/<[^>]*>/g, "").toLowerCase();
 
 /**
- * RuneLite's built-in swaps, on a menu in display order (top first). RuneLite walks its entries
- * bottom up; on an entry whose option has swaps, the first enabled one whose option is below it
- * on the same target (the nearest one) trades places with it. Only an NPC with the hint arrow
- * (it usually needs Talk-to for a clue) is left as it is.
+ * RuneLite's built-in swap of the entry at `index` (bottom first): the first one for its option that is
+ * enabled and whose other option is below it on the same target. Returns that one's place (the
+ * nearest), or -1.
  */
-export function applyBuiltInSwaps(
-    entries: SimpleMenuEntry[],
-    settings: BuiltInSwapSettings,
-    shift: boolean,
-    hintArrowNpc?: number,
-    /**
-     * The player's own swap, checked first for each entry as RuneLite's swapMenuEntry does; it may
-     * rearrange `out` and returns true when the entry's built-in swaps are to be skipped.
-     */
-    custom?: (out: SimpleMenuEntry[], index: number) => boolean,
-): SimpleMenuEntry[] {
-    const out = entries.slice();
-    for (let index = out.length - 1; index >= 0; index--) {
-        if (custom?.(out, index)) continue;
-        const entry = out[index];
-        const swaps = SWAPS.get(plain(entry.option));
-        if (!swaps) continue;
-        if (hintArrowNpc !== undefined && entry.targetType === MenuTargetType.NPC && entry.npcServerId === hintArrowNpc) continue;
-        const target = plain(entry.target);
-        for (const rule of swaps) {
-            if (!rule.target(target) || !rule.enabled(settings, shift)) continue;
-            const found = findBelow(out, index, rule.swapped, target, rule.strict);
-            if (found < 0) continue;
-            // Item op4/op5 are low priority (right-click only); RuneLite makes both normal ops.
-            out[index] = asLeftClickEntry(out[found]);
-            out[found] = asLeftClickEntry(entry);
-            break;
+export function builtInSwap(entries: readonly MenuEntry[], index: number, settings: BuiltInSwapSettings, shift: boolean): number {
+    const swaps = SWAPS.get(plain(entries[index].getOption()));
+    if (!swaps) return -1;
+    const target = plain(entries[index].getTarget());
+    for (const rule of swaps) {
+        if (!rule.target(target) || !rule.enabled(settings, shift)) continue;
+        for (let i = index - 1; i >= 0; i--) {
+            const option = plain(entries[i].getOption());
+            if ((rule.strict ? option === rule.swapped : option.includes(rule.swapped)) && plain(entries[i].getTarget()) === target) return i;
         }
-    }
-    return out;
-}
-
-/** The nearest entry below `index` with the option (strict) or containing it, on the same target. */
-function findBelow(entries: SimpleMenuEntry[], index: number, option: string, target: string, strict: boolean): number {
-    for (let i = index + 1; i < entries.length; i++) {
-        const entryOption = plain(entries[i].option);
-        if ((strict ? entryOption === option : entryOption.includes(option)) && plain(entries[i].target) === target) return i;
     }
     return -1;
 }
