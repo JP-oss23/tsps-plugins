@@ -5,21 +5,26 @@
 const spot = (x, y) => ({ x, y, z: 0 });
 const box = (minX, maxX, minY, maxY) => ({ minX, maxX, minY, maxY, plane: 0 });
 /** The mystics' camp: the southern cave of the dungeon under Ferox Enclave, where Old School has its ruins. */
-const CAMP = { ...box(3142, 3198, 9988, 10021), arrive: spot(3165, 9997), deposit: spot(3171, 10008) };
-/** The blue and the red team wait where two of the ruins stood; the gate is a stile, and the gap in the ruined wall. */
+const CAMP = { ...box(3142, 3198, 9988, 10021), arrive: spot(3165, 10005), deposit: spot(3171, 10013) };
+/**
+ * The camp of 2008, turned half round: there you walked north between the pens of the two teams to the portal, here south. So blue waits on the
+ * left of who walks to the portal and red on the right. Red's pen and the portal stand on ruins of theirs. `gate` is the column of the stile.
+ */
 const PENS = [
-  { ...box(3145, 3149, 10011, 10015), stile: spot(3149, 10013), enter: spot(3148, 10013), out: spot(3151, 10013), stiles: ["l39508"] },
-  { ...box(3158, 3161, 10006, 10009), stile: spot(3161, 10007), enter: spot(3160, 10007), out: spot(3163, 10007), stiles: ["l39510"] },
+  { ...box(3170, 3173, 10007, 10010), gate: 3169, stile: spot(3170, 10008), enter: spot(3171, 10008), out: spot(3168, 10008), stiles: ["l39508"] },
+  { ...box(3158, 3161, 10007, 10010), gate: 3162, stile: spot(3161, 10008), enter: spot(3160, 10008), out: spot(3163, 10008), stiles: ["l39510"] },
 ];
-/** The third ruin is the mystics' hut again, with its door in the gap of the wall: two tiles, this one and the one north of it. */
+/** The mystics' hut, where its ruin stood, with its door in the gap of the wall: two tiles, this one and the one north of it. */
 const HUT = { ...box(3186, 3191, 9999, 10005), door: spot(3185, 10001) };
-/** The tent of today stands where the reward shop was: in the hut east of the portal. */
-const SHOP = { ...box(3169, 3172, 10002, 10005), door: spot(3168, 10003) };
+/** The hut of the reward shop, east of the portal and behind blue's pen. */
+const SHOP = { ...box(3172, 3175, 10001, 10004), door: spot(3171, 10002) };
+/** Two more things of today that go: the tent, and a broken pen on the ledge, where the mystics keep their stores. */
+const TENT = box(3168, 3173, 10001, 10008), YARD = box(3145, 3149, 10011, 10015);
 /** The platform with crates on it was the portal that players come out of after a game; this is its middle. */
 const PORTAL = { ...box(3164, 3166, 10000, 10002), middle: spot(3165, 10001) };
 /** The rocks between the torches, that kept everyone out. */
 const ROCKS = [[14450, 3168, 10024]];
-const PEOPLE = [["head-mystic", spot(3165, 10011)], ["rewards-mystic", spot(3171, 10003)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3154, 10010)], ["mystic-5", spot(3157, 10011)], ["mystic-2", spot(3184, 10003)]];
+const PEOPLE = [["head-mystic", spot(3166, 10011)], ["rewards-mystic", spot(3174, 10002)], ["mystic-1", spot(3167, 10020)], ["mystic-3", spot(3162, 10013)], ["mystic-5", spot(3153, 10012)], ["mystic-2", spot(3184, 10003)]];
 
 /** The square that holds one of each plot, copied to a free square too. */
 const TEMPLATE = { x: 18 * 64, y: 90 * 64, chunkX: 18 * 8, chunkY: 90 * 8 };
@@ -86,4 +91,4 @@ const SKILLS = {
   combat: ["ATTACK", "STRENGTH", "DEFENCE", "HITPOINTS", "RANGED", "MAGIC", "PRAYER"],
 };
 
-module.exports = { CAMP, PENS, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS, HUT, SHOP, PORTAL, ROCKS };
+module.exports = { CAMP, PENS, PEOPLE, TEMPLATE, SIZE, PLOT, RESERVED, SKILL_PLOTS, OBSTACLES, SHARE, CLAY_LEFT, LOOK_FULL, TEAMS, CLOCK, LEAST, GATHER, FRAGMENTS, PICK_UP, DIFFICULTY, TOOL, LEAST_DELAY, levelFor, TABLES, POTIONS, KILN, WIELD, SCORE, BARRIER, KILN_SHELTER, PICKPOCKET, AGILITY, FOOD, FAMILIARS, ELEMENTAL, CATALYTIC, SKILLS, HUT, SHOP, TENT, YARD, PORTAL, ROCKS };

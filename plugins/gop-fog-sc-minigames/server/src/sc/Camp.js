@@ -1,12 +1,12 @@
 "use strict";
 
 // Mends the ruined lobby of Stealing Creation in the dungeon under Ferox Enclave. What stands there is made of the pieces of the mystics'
-// camp as it was in the Gamers' Grotto, put where the ruined walls are. Rows are [object, x, y, plane, shape, turn].
+// camp as it was in the Gamers' Grotto, in the order that it had there. Rows are [object, x, y, plane, shape, turn].
 
-const { CAMP, PENS, HUT, SHOP, PORTAL, ROCKS } = require("./Data.js");
+const { CAMP, PENS, HUT, SHOP, TENT, YARD, PORTAL, ROCKS } = require("./Data.js");
 const Dungeon = require("../Dungeon.js");
 
-const WALL = 0, CORNER = 2, POST = 3, PLAIN = 10, TILTED = 11, TURNS = { west: 0, north: 1, east: 2, south: 3 };
+const WALL = 0, CORNER = 2, POST = 3, HUNG = 5, PLAIN = 10, TILTED = 11, TURNS = { west: 0, north: 1, east: 2, south: 3 };
 const SLOPE = 12, ROOF_CORNER = 16, FLAT = 17, EAVES = 18;
 const own = (alias) => `stealing-creation:${alias}`;
 const around = ({ minX, maxX, minY, maxY }) => ({ minX: minX - 1, maxX: maxX + 1, minY: minY - 1, maxY: maxY + 1 });
@@ -30,68 +30,92 @@ function ring(area, post, piece) {
 }
 
 function pen(area, team) {
-  const { stile } = area, gate = stile.x + 1, look = ["l39734", "l39733"][team], statues = [["l39735", "l39738"], ["l39736", "l39737"]][team];
+  const { stile, gate } = area, out = Math.sign(gate - stile.x), turn = out > 0 ? 3 : 1, before = gate + out;
+  const look = ["l39734", "l39733"][team], statues = [["l39735", "l39738"], ["l39736", "l39737"]][team];
   const fence = ring(area, "l39728", (side, x, y, index, length) => x === gate && y === stile.y ? null : [index === 0 ? "l39731" : index === length - 1 ? "l39732" : "l39728"]);
-  return [...fence, [own(area.stiles[0]), stile.x, stile.y, 0, PLAIN, 3],
-    [own(look), gate, stile.y + 1, 0, PLAIN, 3], [own("l39761"), gate, stile.y - 1, 0, PLAIN, 3],
-    [own(statues[0]), gate + 1, area.maxY, 0, PLAIN, 3], [own(statues[1]), gate + 1, area.minY, 0, PLAIN, 1]];
+  return [...fence, [own(area.stiles[0]), Math.min(gate, stile.x), stile.y, 0, PLAIN, turn],
+    [own(look), gate, stile.y + 1, 0, PLAIN, turn], [own("l39761"), gate, stile.y - 1, 0, PLAIN, turn],
+    [own(statues[0]), before, area.maxY, 0, PLAIN, turn], [own(statues[1]), before, area.minY, 0, PLAIN, 1]];
 }
 
+/** What hangs on the walls inside a hut, by side and place on the side. */
+const HANGINGS = { west: { 0: "l39758", last: "l39758" }, north: { 1: "l39760", last: "l39756" }, east: { 0: "l39756", last: "l39757" }, south: { 0: "l39757", last: "l39760" } };
 function hut(area, inside) {
   const { door, minX, maxX, minY, maxY } = area, frame = new Map([[door.y + 2, ["l39742"]], [door.y + 1, ["l39744", POST]], [door.y, ["l39743", POST]], [door.y - 1, ["l39741"]]]);
   const walls = ring(area, "l39739", (_side, x, y) => x === door.x ? frame.get(y) ?? ["l39739"] : ["l39739"]);
-  const beside = new Map([[door.y + 2, "l39749"], [door.y - 1, "l39750"]]);
+  const beside = new Map([[door.y + 2, "l39749"], [door.y - 1, "l39750"]]), open = (side, y) => side === "west" && (y === door.y || y === door.y + 1);
   const lining = sides(area).flatMap(([side, tiles]) => tiles.slice(1, -1).map(([x, y], index) => {
-    if (side === "west" && (y === door.y || y === door.y + 1)) return null;
+    if (open(side, y)) return null;
     return [own(side === "west" && beside.get(y) || ["l39745", "l39746"][index & 1]), x, y, 0, WALL, TURNS[side]];
   }).filter(Boolean));
+  const hung = sides(area).flatMap(([side, all]) => {
+    const tiles = all.slice(1, -1).filter(([, y]) => !open(side, y)), { last, ...rest } = HANGINGS[side];
+    const row = new Map([...Object.entries(rest).map(([index, alias]) => [Number(index), alias]), [tiles.length - 1, last]]);
+    return tiles.flatMap(([x, y], index) => row.has(index) ? [[own(row.get(index)), x, y, 0, HUNG, TURNS[side]]] : []);
+  });
   const bones = corners(area).map(([side, x, y]) => [own("l39745"), x, y, 0, CORNER, TURNS[side]]);
-  const roof = (x, y, shape, turn) => [own("l39751"), x, y, 1, shape, turn];
+  const posts = [door.y - 1, door.y + 2].map((y) => [own("l39761"), door.x, y, 0, PLAIN, 1]);
+  const roof = (x, y, shape, turn, alias = "l39751") => [own(alias), x, y, 1, shape, turn];
+  /** The awning over the door. */
+  const over = (side, y) => side !== "west" ? undefined : y === door.y + 1 ? "l39754" : y === door.y ? "l39755" : undefined;
   const cover = [
     ...sides(area).flatMap(([side, tiles]) => [
-      ...tiles.slice(1, -1).map(([x, y]) => roof(x, y, SLOPE, TURNS[side] + 2 & 3)),
-      ...tiles.slice(1, -1).map(([x, y]) => roof(x + STEP[side][0], y + STEP[side][1], EAVES, TURNS[side] + 2 & 3)),
+      ...tiles.slice(1, -1).map(([x, y]) => roof(x, y, SLOPE, TURNS[side] + 2 & 3, over(side, y))),
+      ...tiles.map(([x, y], index) => roof(x + STEP[side][0], y + STEP[side][1], EAVES, TURNS[side] + 2 & 3, index === 0 ? "l39753" : index === tiles.length - 1 ? "l39752" : over(side, y))),
     ]),
     ...corners(area).map(([side, x, y]) => roof(x, y, ROOF_CORNER, TURNS[side] + 2 & 3)),
     ...range(minX + 1, maxX - 1).flatMap((x) => range(minY + 1, maxY - 1).map((y) => roof(x, y, FLAT, 0))),
   ];
-  return [...walls, ...lining, ...bones, ...inside.map(([alias, x, y, turn]) => [own(alias), x, y, 0, PLAIN, turn]), ...cover];
+  return [...walls, ...lining, ...hung, ...bones, ...posts, ...inside.map(([alias, x, y, turn]) => [own(alias), x, y, 0, PLAIN, turn]), ...cover];
 }
 
-const BEDS = [["l39530", 3188, 10004, 0], ["l39530", 3189, 10004, 0], ["l39530", 3190, 10004, 0], ["l39532", 3191, 10000, 1], ["l39532", 3190, 9999, 0], ["l39531", 3188, 9999, 1], ["l39531", 3187, 9999, 0]];
-const STORES = [["l39532", 3172, 10005, 2], ["l39532", 3172, 10004, 1], ["l39531", 3171, 10005, 3], ["l39531", 3172, 10002, 1], ["l39532", 3171, 10002, 0]];
+const BEDS = [["l39530", 3188, 10004, 0], ["l39530", 3189, 10004, 0], ["l39530", 3190, 10004, 0], ["l39532", 3191, 10000, 1], ["l39532", 3190, 9999, 0], ["l39531", 3188, 9999, 1], ["l39531", 3187, 9999, 0], ["l39763", 3191, 10004, 0], ["l39763", 3191, 10001, 2]];
+const STORES = [["l39532", 3175, 10004, 2], ["l39532", 3175, 10003, 1], ["l39531", 3174, 10004, 3], ["l39531", 3175, 10001, 1], ["l39532", 3174, 10001, 0], ["l39763", 3173, 10004, 0]];
 
-/** The portal on its platform, as far from the middle as in 2008. The platform is a raised floor: what stands under it is one plane lower than it. */
+/** The palisade that stood around the camp, here around the mystics' stores on the ledge. It is open to the east. */
+function yard() {
+  const stakes = ["l39727", "l39726", "l39722", "l39725", "l39724", "l39723", "l39721"];
+  const fence = ring(YARD, "l39721", (side, x, y) => side === "east" ? null : [stakes[(x * 3 + y * 5) % stakes.length]]);
+  const inside = [["l39531", 3145, 10015, 2], ["l39532", 3146, 10015, 2], ["l39532", 3145, 10014, 1], ["l39531", 3145, 10011, 0], ["l39532", 3146, 10011, 1], ["l39532", 3148, 10015, 3], ["l39763", 3149, 10011, 0], ["l39763", 3149, 10015, 0]];
+  return [...fence, ...inside.map(([alias, x, y, turn]) => [own(alias), x, y, 0, PLAIN, turn])];
+}
+
+/** Torches on both sides of the way to the portal. */
+const torches = () => [10004, 10012, 10015].flatMap((y) => [PENS[1].out.x, PENS[0].out.x].map((x) => [own("l39763"), x, y, 0, PLAIN, 0]));
+
+/**
+ * The portal on its platform. Its steps are on the side of the pens and the entrance, as in 2008, and where the ruin has them. These are the
+ * tiles of the original; all of it is turned half round with the camp. The platform is a raised floor: what stands under it is one plane lower than it.
+ */
 function portal() {
-  const { middle: { x, y } } = PORTAL, under = -1, post = "l39762", torch = "l39763";
+  const { middle: { x, y } } = PORTAL, under = -1, post = "l39762";
   return [
-    ["l39515", -1, 0, 0, PLAIN, 0], ["l39516", 0, -2, 0, PLAIN, 0], ["l39518", 0, 0, under, PLAIN, 0], ["l39518", 1, 0, under, PLAIN, 0], ["l39518", 1, -1, under, PLAIN, 0],
+    ["l39515", 1, 1, 0, PLAIN, 0], ["l39516", 0, -2, 0, PLAIN, 0], ["l39518", 0, 0, under, PLAIN, 0], ["l39518", 1, 0, under, PLAIN, 0], ["l39518", 1, -1, under, PLAIN, 0],
     ["l39520", 0, 1, under, PLAIN, 0], ["l39520", 1, 1, under, PLAIN, 0], ["l39521", -1, 0, under, PLAIN, 0], ["l39523", -1, -1, under, PLAIN, 0], ["l39523", 0, -1, under, PLAIN, 0], ["l39524", -1, 1, under, PLAIN, 0],
     [post, -2, -1, 0, TILTED, 0], [post, -2, 0, 0, PLAIN, 1], [post, -2, 1, 0, PLAIN, 1], [post, -2, 2, 0, TILTED, 1], [post, -1, 2, 0, PLAIN, 2], [post, 0, 2, 0, PLAIN, 2], [post, 1, 2, 0, PLAIN, 2],
     [post, 2, 2, 0, TILTED, 2], [post, 2, 1, 0, PLAIN, 3], [post, 2, 0, 0, PLAIN, 3], [post, 2, -1, 0, TILTED, 3], [post, -1, -2, 0, PLAIN, 0], [post, 1, -2, 0, PLAIN, 0],
-    [torch, -1, -3, 0, PLAIN, 0], [torch, 3, -3, 0, PLAIN, 0],
-  ].map(([alias, east, north, ...rest]) => [own(alias), x + east, y + north, ...rest]);
+  ].map(([alias, east, north, plane, shape, turn]) => [own(alias), x - east, y - north, plane, shape, turn + 2 & 3]);
 }
 
-/** Blue's pen leans against the cave's wall in one corner: no post fits there. */
-const TAKEN = (x, y) => x === 3144 && y === 10010;
-const objects = () => [...PENS.flatMap(pen), ...hut(HUT, BEDS), ...hut(SHOP, STORES), ...portal()].filter(([, x, y]) => !TAKEN(x, y));
+/** The yard and red's pen lean against the cave's wall in one corner: no post fits there. */
+const TAKEN = (x, y) => x === 3144 && y === 10010 || x === 3157 && y === 10011;
+const objects = () => [...PENS.flatMap(pen), ...hut(HUT, BEDS), ...hut(SHOP, STORES), ...portal(), ...torches(), ...yard()].filter(([, x, y]) => !TAKEN(x, y));
 /** The tent goes with its roof and the crates behind it. */
-const tent = { ...around(SHOP), maxY: 10008, roof: true };
+const tent = { ...TENT, roof: true };
 /** The roofs of 2008 lie low: the plane above the huts is hardly higher than the ground. */
 const low = () => [HUT, SHOP].map(around).flatMap(({ minX, maxX, minY, maxY }) => range(minX, maxX + 1).flatMap((x) => range(minY, maxY + 1).map((y) => [x, y, 1, { height: 1 }])));
-const roofs = () => range(HUT.minX, HUT.maxX).flatMap((x) => range(HUT.minY, HUT.maxY).map((y) => [x, y]));
+const roofs = () => [HUT, SHOP].flatMap(({ minX, maxX, minY, maxY }) => range(minX, maxX).flatMap((x) => range(minY, maxY).map((y) => [x, y])));
 
 /**
  * The ground of the camp, as in 2008: brown dirt, darker along the rock, with worn grey stone between the portal, the pens and the huts. It is all ground that
  * the client blends, so a path has no hard edge; it is wider than it looks.
  */
-const DIRT = 63, LIGHT = 64, DARK = 35, STONE = 171;
+const DIRT = 63, LIGHT = 64, DARK = 35, STONE = 171, BLACK = 42;
 const WORN = 2.6, FRAY = 1;
 const PATHS = [
-  [[3166, 10021], [3164, 10015], [3165, 10011], [3165, 9996]], [[3165, 10007], [3162, 10007]], [[3165, 10011], [3172, 10010]], [[3162, 10004], [3168, 10004]],
-  [[3164, 9998], [3161, 10000], [3161, 10002], [3154, 10002]], [[3154, 10002], [3150, 10005], [3151, 10009], [3151, 10013]],
-  [[3154, 10002], [3154, 9996], [3160, 9990], [3172, 9990], [3182, 9995], [3184, 10002]],
+  [[3166, 10021], [3164, 10015], [3165.5, 10011], [3165.5, 10004]], [[3163, 10008], [3168, 10008]], [[3166, 10004], [3170, 10002]], [[3166, 10012], [3177, 10012], [3179, 10008], [3181, 10002], [3184, 10002]],
+  [[3164, 10004], [3161, 10002], [3154, 10002]], [[3154, 10002], [3151, 10007], [3151, 10013]],
+  [[3154, 10002], [3154, 9996], [3160, 9990], [3172, 9990], [3182, 9995], [3181, 10002]],
 ];
 function toPath(x, y) {
   const far = ([[ax, ay], [bx, by]]) => {
@@ -106,13 +130,15 @@ function paint(x, y, { rock, overlay }) {
   if (rock) return { underlay: DARK, beneath: DIRT };
   const patch = Dungeon.chance(x >> 1, y >> 1), pen = PENS.some((one) => on(one, x, y));
   if (pen) return { overlay: 0, shape: 0, turn: 0, beneath: DIRT, underlay: patch > 0.6 ? LIGHT : DIRT };
-  if (!overlay && toPath(x, y) < WORN + (patch - 0.5) * FRAY) return { underlay: STONE, beneath: DIRT };
-  return { underlay: DIRT, beneath: DIRT };
+  // Worn floors of the ruins lay before the hut and where the pens were.
+  const bare = overlay && overlay !== BLACK && !on(HUT, x, y) ? { overlay: 0, shape: 0, turn: 0 } : {};
+  if (overlay !== BLACK && !on(HUT, x, y) && toPath(x, y) < WORN + (patch - 0.5) * FRAY) return { ...bare, underlay: STONE, beneath: DIRT };
+  return { ...bare, underlay: DIRT, beneath: DIRT };
 }
 
 /** Only a little rubble is left on the ground, away from the paths. */
 const sweep = (x, y) => on(CAMP, x, y) && (toPath(x, y) < 1.5 || Dungeon.chance(x, y, 3) < 0.6);
 
-const lay = (api, Maps) => Dungeon.mend(api, Maps, { sweep, rocks: ROCKS, open: [CAMP], cleared: [...[...PENS, HUT, PORTAL].map(around), tent], added: objects(), roofs: roofs(), ground: low(), paint });
+const lay = (api, Maps) => Dungeon.mend(api, Maps, { sweep, rocks: ROCKS, open: [CAMP], cleared: [...[...PENS, HUT, SHOP, PORTAL, YARD].map(around), tent], added: objects(), roofs: roofs(), ground: low(), paint });
 
 module.exports = { lay, objects };

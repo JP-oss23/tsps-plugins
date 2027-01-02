@@ -46,7 +46,7 @@ test("nobody walks or climbs into a wall: the gates of the pens are open, and no
   assert.equal(new Set(walls).size, walls.length);
   for (const pen of sc.PENS) {
     assert.ok(inside(pen.enter, pen) && !inside(pen.out, pen) && inside(pen.out, sc.CAMP));
-    assert.ok(!walls.includes(`${pen.stile.x + 1},${pen.stile.y}`));
+    assert.ok(!walls.includes(`${pen.gate},${pen.stile.y}`));
     const solid = rows.filter(([object, , , , shape]) => shape === 10 && !object.endsWith(pen.stiles[0])).map(([, x, y]) => `${x},${y}`);
     for (const { x, y } of [pen.enter, pen.out]) assert.ok(!solid.includes(`${x},${y}`));
   }

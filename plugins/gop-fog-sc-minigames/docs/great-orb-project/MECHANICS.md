@@ -8,6 +8,7 @@ Times are in ticks of 0.6 seconds. The letters are in [SOURCES.md](SOURCES.md). 
 | --- | --- |
 | Level 50 Runecrafting and Rune Mysteries; without them the portal says why | W11, V |
 | The portal stood upstairs in the Wizards' Tower in 2008 | W11, C |
+| Leaving the guild puts you at `3106,3160`, on the side of the stairs with your back to the portal; entering puts you right before the portal in the guild, facing north, with your back to that one | Darkan (the tile in the tower), Void (both tiles and ways of facing) |
 | Old School's own portal in the basement leads to Guardians of the Rift only, and this plugin leaves it alone | |
 | Head, hand and two places in the pack must be free: a team hat, an attractor, a repeller and a barrier generator go there | V, W11 |
 | Two to five players in a team; nobody can join the larger team | W11, V |

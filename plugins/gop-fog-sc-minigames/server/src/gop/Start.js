@@ -19,14 +19,15 @@ function enterGuild(player) {
   const say = (text) => Talk.start(server(), player, id("elriss"), [Talk.note(text)]);
   if (real(player, "RUNECRAFTING") < LEVEL) return say("You must have level 50 Runecrafting to go through this portal.");
   if (!quest.complete && !isAdmin(player)) return say("You need to have completed Rune Mysteries to go through this portal.");
-  travel(player, TILES.arrive, () => {
+  travel(player, TILES.arrive, [0, 1], () => {
     if (player.getAttribute(WELCOMED) === true) return;
     player.setAttribute(WELCOMED, true);
     later(3, () => Talk.start(server(), player, id("elriss"), [Talk.npc("Welcome to the Runecrafting Guild!")]));
   });
 }
 const travelling = new WeakSet();
-function travel(player, place, after) {
+/** `look` is the way that someone faces there, in tiles east and north. */
+function travel(player, place, look, after) {
   if (travelling.has(player)) return;
   travelling.add(player);
   player.getMovementQueue().reset();
@@ -36,14 +37,15 @@ function travel(player, place, after) {
     travelling.delete(player);
     if (player.isRegistered?.() === false) return;
     player.moveTo(tile(place));
+    player.setPositionToFace?.(tile({ ...place, x: place.x + look[0], y: place.y + look[1] }));
     animate(player, `animations/${Project.ANIMATION.land}`);
     graphic(player, `graphics/${Project.GRAPHIC.land}`);
     after?.();
   });
 }
-/** Out of the guild: back to the portal upstairs. Someone in a team is asked first. */
+/** Out of the guild: on the side of the stairs, with the back to the portal upstairs. Someone in a team is asked first. */
 function exitGuild(player) {
-  const go = () => travel(player, { x: TOWER.x, y: TOWER.y - 1, z: TOWER.z });
+  const go = () => travel(player, { x: TOWER.x - 1, y: TOWER.y, z: TOWER.z }, [-1, 0]);
   if (!Project.memberOf(player)) return go();
   Talk.start(server(), player, id("elriss"), [Talk.note("If you return to the Wizards' Tower you will be removed from your Great Orb Project team."), Talk.choose(["Leave", [Talk.run(() => { Project.leave(player); go(); })]], ["Stay"])]);
 }

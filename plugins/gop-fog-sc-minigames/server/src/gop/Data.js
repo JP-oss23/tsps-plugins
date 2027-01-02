@@ -38,7 +38,7 @@ const ALTARS = [
 const GUILD = { x: 18 << 6, y: 78 << 6, from: [26 << 6, 85 << 6], plane: 2 };
 const guild = (x, y) => ({ x: x - GUILD.from[0] + GUILD.x, y: y - GUILD.from[1] + GUILD.y, z: GUILD.plane });
 
-const TILES = { arrive: guild(1696, 5461), back: guild(1696, 5464), portal: guild(1696, 5473), map: guild(1694, 5466) };
+const TILES = { arrive: guild(1696, 5460), back: guild(1696, 5464), portal: guild(1696, 5473), map: guild(1694, 5466) };
 const PEOPLE = [["korvak", 1701, 5474], ["vief", 1701, 5465], ["acantha", 1692, 5471], ["elriss", 1692, 5465], ["wizard-1", 1700, 5463], ["wizard-2", 1703, 5467], ["wizard-3", 1692, 5475], ["wizard-4", 1690, 5467]];
 /** The portal upstairs in the Wizards' Tower, where it stood in 2008. */
 const TOWER = { x: 3107, y: 3160, z: 1 };
