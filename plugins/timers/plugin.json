@@ -1,7 +1,7 @@
 {
   "id": "timers",
   "name": "Timers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Attack, poison, freeze, antifire, teleblock, stamina and vengeance timers.",
   "client": {
@@ -38,5 +38,11 @@
     ],
     "hasConfig": true,
     "icon": false
+  },
+  "category": "Combat",
+  "server": {
+    "name": "Timers",
+    "category": "Combat",
+    "source": "server/plugins/interface/Timers.entry.js"
   }
 }

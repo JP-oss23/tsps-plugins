@@ -92,6 +92,20 @@ fn hdMistAmount(position: vec3<f32>) -> f32 {
 `;
 }
 
+/**
+ * The area's ground fog (as hdGroundFogAmount in ../hd-lighting.glsl) from its start height, end height and
+ * opacity in `fog`; shared by the scene and the grass so both stand in the same fog. Needs `scene`.
+ */
+export function hdGroundFogWgsl(fog: string, camera: string): string {
+    return `
+fn hdGroundFogAmount(position: vec3<f32>) -> f32 {
+    let height = clamp((position.y - ${fog}.x) / min(-0.001, ${fog}.y - ${fog}.x), 0.0, 1.0);
+    let range = clamp(distance(position, ${camera}) / 11.71875, 0.0, 1.0);
+    return (1.0 - height) * range * ${fog}.z * sceneFogHeight(position.y);
+}
+`;
+}
+
 export const HD_ATMOSPHERIC_FOG_WGSL = `
 fn hdAtmosphericFog(delta: vec3<f32>, drawDistance: f32, density: f32) -> f32 {
     if (density <= 0.0) { return 0.0; }
@@ -148,6 +162,7 @@ ${HD_PARALLAX_WGSL}
 ${HD_SKY_WGSL}
 ${HD_ATMOSPHERIC_FOG_WGSL}
 
+${hdGroundFogWgsl("hd.u_hdGroundFog", "hd.u_hdInverseView[3].xyz")}
 fn hdFogAmount(position: vec3<f32>) -> f32 {
     if (hd.u_hdFog.z <= 0.0 || hd.u_hdFog.y <= 0.0) { return 0.0; }
     if (scene.u_fogHeight > 0.0) {

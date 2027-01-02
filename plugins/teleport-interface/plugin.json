@@ -1,0 +1,13 @@
+{
+  "id": "teleport-interface",
+  "name": "Teleport Interface",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Browse destinations with ::teleports and use the world’s teleport rules.",
+  "category": "Interfaces",
+  "server": {
+    "name": "TeleportInterface",
+    "category": "Interfaces",
+    "source": "server/plugins/interface/TeleportInterface.entry.js"
+  }
+}

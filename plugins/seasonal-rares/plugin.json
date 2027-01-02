@@ -1,0 +1,13 @@
+{
+  "id": "seasonal-rares",
+  "name": "Seasonal Rares",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Run seasonal item claims with ::rares. Existing claims stay in data/saves/seasonal-rares.json.",
+  "category": "Events",
+  "server": {
+    "name": "SeasonalRares",
+    "category": "Events",
+    "source": "server/plugins/events/SeasonalRares.entry.js"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "custom-shops",
+  "name": "Custom Shops",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Open the world’s configured shops with ::shops. Uses data/definitions/custom-shops.json and respects area restrictions.",
+  "category": "Interfaces",
+  "server": {
+    "name": "CustomShops",
+    "category": "Interfaces",
+    "source": "server/plugins/interface/CustomShops.entry.js"
+  }
+}
