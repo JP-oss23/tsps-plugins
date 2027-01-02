@@ -69,6 +69,8 @@ jobs:
         run: node --test plugins/randomizer/server/test/*.test.cjs
       - name: Test Voice Chat, Real Weather, Distant World and WASD Camera
         run: node --test plugins/{voice-chat,real-weather,distant-world,wasd-camera}/server/test/*.test.cjs
+      - name: Test timer feeds and admin map visibility
+        run: node --test plugins/{timers,world-map-players}/server/test/*.test.cjs
       - name: Test Summoning
         run: node --test plugins/summoning/server/test/*.test.cjs
       - name: Test the TSPS Studio loader
