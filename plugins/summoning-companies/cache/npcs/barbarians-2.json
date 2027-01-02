@@ -1,0 +1,1 @@
+{"copyFrom":3056,"fields":{"name":"Barbarian","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:barbarians-head"],"desc":"Loud, and proud of it."}}

@@ -19,7 +19,7 @@ Click **Summoning** in the skills tab for the list of everything you unlock.
 
 ## Installation and testing
 
-Install Summoning from the server Plugin Hub and restart the world. The client loads the visual assets automatically. No separate client plugin is needed.
+Install Summoning from the server Plugin Hub and restart the world. The client loads the visual assets automatically. The base skill works on its own. Mounts and Companies also require the Summoning client plugin, which their server manifests request automatically.
 
 Run `yarn plugin:test summoning` from the Hub checkout with `TSPS_ROOT` pointing to a built TSPS checkout.
 
@@ -79,6 +79,9 @@ Another plugin can add familiars without changing this one. Listen with `api.onC
 |---|---|---|
 | `summoning:familiars` `{ rows }` | Once, at `cache:ready` | Add rows as in `server/src/summoning/familiars.json`. The windows, the guide and the shops take them along. Names are `"<your plugin's id>:<thing>"` |
 | `summoning:services` `{ services }` | After `cache:ready` | Use the selected operations for familiars, items, layouts and special moves. |
+| `summoning:companion-ready` `{ player }` | The client plugin starts or restarts | Send current state through `services.Companion.send(player, data)` |
+| `summoning:companion-gone` `{ player }` | The client plugin stops or changes to an incompatible version | Stop actions that require it |
+| `summoning:companion-order` `{ player, parts }` | The client plugin sends an order | Check the player's permissions and validate the command arguments before acting |
 | `summoning:tabs` `{ groups }` | A player logs in | Add the numbers of your own interfaces, which then open in the summoning tab |
 | `summoning:special` `{ player, familiar, target }` | A special move is cast | Do it and set `done`, or say why not and set `refused` |
 | `summoning:familiar-option` `{ player, npc, familiar, clickType }` | A click on your own familiar | Do it and set `handled` |

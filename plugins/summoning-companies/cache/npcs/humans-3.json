@@ -1,0 +1,1 @@
+{"copyFrom":3260,"fields":{"name":"Human","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"desc":"A bit of everything, best at nothing."}}

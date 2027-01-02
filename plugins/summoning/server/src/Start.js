@@ -34,6 +34,7 @@ module.exports = {
   start(api) {
     const { core } = api;
     const skill = summoning(core);
+    require("./summoning/Companion.Summoning.js").start(api);
     Items.start(api);
     Familiars.start(api);
     Potion.start(api);

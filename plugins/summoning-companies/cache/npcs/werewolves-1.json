@@ -1,0 +1,1 @@
+{"copyFrom":2593,"fields":{"name":"Werewolf","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:werewolves-head"],"desc":"Good dog. Good dog!"}}

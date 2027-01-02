@@ -1,0 +1,1 @@
+{"fields":{"examine":"Vampyres drink from an area and share it with you.","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"groundActions":[null,null,"Take",null,null],"isTradable":true,"ambient":25,"name":"Blood feast scroll","model":"models:vampyres-scroll","inventoryActions":["Cast",null,null,null,"Drop"],"stackability":1},"stats":{"value":306}}

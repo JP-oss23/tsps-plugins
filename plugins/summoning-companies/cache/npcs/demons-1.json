@@ -1,0 +1,1 @@
+{"copyFrom":2005,"fields":{"name":"Demon","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:demons-head"],"desc":"It says it works for you."}}

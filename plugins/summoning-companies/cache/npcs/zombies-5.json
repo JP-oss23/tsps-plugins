@@ -1,0 +1,1 @@
+{"copyFrom":30,"fields":{"name":"Zombie","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:zombies-head"],"desc":"Stand upwind."}}

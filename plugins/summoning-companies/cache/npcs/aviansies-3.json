@@ -1,0 +1,1 @@
+{"copyFrom":3171,"fields":{"name":"Aviansie","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:aviansies-head"],"desc":"They would rather be flying."}}

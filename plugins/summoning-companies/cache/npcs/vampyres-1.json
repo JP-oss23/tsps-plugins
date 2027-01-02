@@ -1,0 +1,1 @@
+{"copyFrom":3234,"fields":{"name":"Vampyre","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:vampyres-head"],"desc":"They have been looking at your neck."}}
