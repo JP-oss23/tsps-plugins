@@ -457,9 +457,7 @@ function shade(skip: string, wireframe: boolean): string {
         }
         ${wireframe ? `let edge = smoothstep(vec3<f32>(0.0), hdEdgeWidth, input.v_hdTriangleCorner);
         surface *= min(min(edge.x, edge.y), edge.z);` : ""}
-        let groundFog = smoothstep(0.0, 1.0, (input.v_hdPosition.y - hd.u_hdGroundFog.x) / min(-0.001, hd.u_hdGroundFog.y - hd.u_hdGroundFog.x)) *
-            hd.u_hdGroundFog.z * sceneFogHeight(input.v_hdPosition.y);
-        fog = 1.0 - (1.0 - max(fog, hdDistanceFog)) * (1.0 - clamp(groundFog, 0.0, 1.0));
+        fog = 1.0 - (1.0 - max(fog, hdDistanceFog)) * (1.0 - hdGroundFogAmount(input.v_hdPosition));
         fogColor = mix(hd.u_hdFogColor.rgb, vec3<f32>(0.25), min(hd.u_hdSky[11].w, 1.0));
         if (hd.u_hdFogColor.w <= 0.5 && fog > 0.0001 && hd.u_hdSky[0].w > 0.5) {
             let ray = normalize(input.v_hdPosition - hd.u_hdInverseView[3].xyz);

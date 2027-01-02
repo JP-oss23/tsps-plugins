@@ -88,6 +88,14 @@ float hdFogAmount(vec3 position) {
     return max(hdSceneEdgeFog(position.xz, minEdge, maxEdge), hdAtmosphericFog(delta));
 }
 
+// 117 HD's ground fog (scene_frag.glsl): full below its start height, gone above its end (y grows
+// downwards), and thinner within 1500 units (11.7 tiles) of the camera. Mirrored in hd-lighting.wgsl.ts.
+float hdGroundFogAmount(vec3 position) {
+    float height = clamp((position.y - u_hdGroundFog.x) / min(-0.001, u_hdGroundFog.y - u_hdGroundFog.x), 0.0, 1.0);
+    float range = clamp(distance(position, hdCameraPosition()) / 11.71875, 0.0, 1.0);
+    return (1.0 - height) * range * u_hdGroundFog.z * sceneFogHeight(position.y);
+}
+
 float hdMistHash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
