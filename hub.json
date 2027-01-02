@@ -347,12 +347,12 @@
             "id": "ground-items",
             "name": "Ground Items",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Highlight ground items and/or show price information",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -853,12 +853,12 @@
             "id": "shader-fx",
             "name": "Shader Effects",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Optional screen shaders for hits, magic, ranged and more. Works on every renderer.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {

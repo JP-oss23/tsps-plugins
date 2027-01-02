@@ -1,6 +1,8 @@
-import type { Client } from "@runelite/api/Client";
+import type { Client, NPC } from "@runelite/api/Client";
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged } from "@runelite/api/events";
+import type { GameStateChanged, GraphicChanged, HitsplatApplied, ItemSpawned, MenuOptionClicked } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { WorldPoint } from "@runelite/api/coords/WorldPoint";
 import { INV, WORN } from "@runelite/api/gameval/InventoryID";
 import { SA_ENERGY } from "@runelite/api/gameval/VarPlayerID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -10,13 +12,8 @@ import type { ProjectileLaunch } from "../../../common/projectiles/ProjectileLau
 import { subscribeProjectiles } from "../../../network/ServerConnection";
 import { getCurrentTick } from "../../../network/serverConnection/timing";
 import { SkillId } from "../../../rs/skill/skills";
-import { type ActorGraphicUpdate, subscribeActorGraphics, subscribeActorHitsplats } from "../../ActorEventHooks";
-import type { HitsplatEventPayload } from "../../GameRenderer";
 import type { OsrsClient } from "../../OsrsClient";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
-import type { GroundItemMutation } from "../../data/ground/GroundItemStore";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
-import { MenuOpcode } from "../../../ui/menu/MenuState";
 import { ShaderFxConfig } from "./ShaderFxConfig";
 import { PRAYER_AURA_COLORS, type PlayerScreen, type ShaderFxRuntime, type ShaderFxSettings, ShaderFxState } from "./ShaderFxState";
 
@@ -34,19 +31,17 @@ const RANGED_WEAPON_TYPES: ReadonlySet<number> = new Set([3, 5, 6, 7, 8, 19]);
  * is not a spell; anything else is a cast.
  */
 const PROJECTILE_GRAPHIC_WINDOW_MS = 300;
-/** A menu opcode at or past this is a deprioritised copy of opcode - 2000 (MenuAction's offset). */
-const DEPRIORITIZED_OPCODE = 2000;
 /**
  * How long a clicked cast waits for its projectile. A spell with none (Ice Barrage) or a cast the server refused
  * leaves nothing to clear the click, and an auto-retaliated shot after it is no spell.
  */
 const MANUAL_CAST_WAIT_MS = 10_000;
 /** Clicks that start a new action in the world (loc, NPC, player and ground item ops, Walk here), ending a cast on its way. */
-const WORLD_OPCODES: ReadonlySet<number> = new Set([
-    ...Array.from({ length: MenuOpcode.WalkHere }, (_, i) => i + 1),
-    MenuOpcode.GameObjectFifthOption,
-    MenuOpcode.PlayerFirstOption, MenuOpcode.PlayerSecondOption, MenuOpcode.PlayerThirdOption, MenuOpcode.PlayerFourthOption,
-    MenuOpcode.PlayerFifthOption, MenuOpcode.PlayerSixthOption, MenuOpcode.PlayerSeventhOption, MenuOpcode.PlayerEighthOption,
+const WORLD_ACTIONS: ReadonlySet<number> = new Set([
+    ...Array.from({ length: MenuAction.WALK }, (_, i) => i + 1),
+    MenuAction.GAME_OBJECT_FIFTH_OPTION,
+    MenuAction.PLAYER_FIRST_OPTION, MenuAction.PLAYER_SECOND_OPTION, MenuAction.PLAYER_THIRD_OPTION, MenuAction.PLAYER_FOURTH_OPTION,
+    MenuAction.PLAYER_FIFTH_OPTION, MenuAction.PLAYER_SIXTH_OPTION, MenuAction.PLAYER_SEVENTH_OPTION, MenuAction.PLAYER_EIGHTH_OPTION,
 ]);
 
 /** Ice spell graphics (Rush, Burst, Blitz, Barrage) that play on a frozen target. */
@@ -64,11 +59,9 @@ const TELEPORT_TILES = 6;
 /** Ground item ownership values for a drop that is yours (TileItem.OWNERSHIP_SELF, OWNERSHIP_GROUP). */
 const OWNERSHIP_SELF = 1;
 const OWNERSHIP_GROUP = 3;
-/** A ground item store snapshot removes a stack and puts it back at once: that is not a drop. */
-const SNAPSHOT_REPLAY_MS = 100;
 /**
- * A drop shows up with its creation tick. One older than this when it arrives was not just dropped:
- * a region snapshot brought it back, or you walked up to a stack you left.
+ * A stack older than this when it comes into the scene was not just dropped: you walked up to one
+ * you left, or the scene was loaded again.
  */
 const FRESH_DROP_TICKS = 3;
 /**
@@ -119,8 +112,8 @@ export interface ShaderFxDeps {
     playerScreen?(): PlayerScreen | undefined;
     /** The server tick the client is on, to tell a fresh drop from an old stack. Absent: ages are not checked. */
     currentTick?(): number;
-    /** Calls `listener` for each ground item change; returns how to stop. Absent: no loot flash. */
-    subscribeGroundItems?(listener: (event: GroundItemMutation) => void): () => void;
+    /** The server tick the newest stack of an item on a tile was made on. */
+    createdTick?(tile: WorldPoint, itemId: number): number | undefined;
 }
 
 /**
@@ -138,12 +131,15 @@ export class ShaderFxPlugin extends Plugin {
     };
 
     static config = ShaderFxConfig;
+    static subscribe = { onGraphicChanged: {}, onHitsplatApplied: {}, onItemSpawned: {}, onMenuOptionClicked: {} };
 
     private readonly config = inject(ConfigManager).getConfig(ShaderFxConfig);
     private readonly deps: ShaderFxDeps;
     private readonly state = new ShaderFxState();
     private settings: ShaderFxSettings;
-    private unsubscribers: Array<() => void> = [];
+    private stopProjectiles?: () => void;
+    /** The graphics playing on the local player at the last change, each by its id and the cycle it starts. */
+    private graphics = new Set<string>();
     private lastProjectileAt = -1e9;
     /** When a spell cast on an NPC or player was clicked whose projectile has not left yet. */
     private manualCastAt = -1e9;
@@ -156,8 +152,6 @@ export class ShaderFxPlugin extends Plugin {
     /** How many of each item the inventory and worn items held at each of the last few ticks, newest first. */
     private readonly inventoryHistory: Map<number, number>[] = Array.from({ length: INVENTORY_HISTORY_TICKS }, () => new Map());
     private lastY = -1;
-    /** When each ground stack last despawned, to tell a snapshot's re-add from a real drop. */
-    private readonly despawnedAt = new Map<number, number>();
 
     private readonly runtime: ShaderFxRuntime = {
         fill: (out) => {
@@ -181,11 +175,9 @@ export class ShaderFxPlugin extends Plugin {
                 now: () => performance.now(),
                 playerScreen: () => playerScreenOf(osrs),
                 currentTick: () => getCurrentTick(),
-                subscribeGroundItems: (listener) => {
-                    const store = osrs.groundItems;
-                    store?.mutationListeners.add(listener);
-                    return () => store?.mutationListeners.delete(listener);
-                },
+                createdTick: (tile, itemId) => osrs.groundItems?.getStacksAt(tile.getX(), tile.getY(), tile.getPlane())
+                    .filter((stack) => stack.itemId === itemId)
+                    .reduce<number | undefined>((newest, { createdTick }) => Math.max(newest ?? -1, createdTick ?? -1), undefined),
             };
         }
         this.settings = this.readConfig();
@@ -197,19 +189,14 @@ export class ShaderFxPlugin extends Plugin {
         this.resetBaselines();
         // A baseline for the first drop, so dropping an item the moment the plugin turns on is not loot.
         this.recordInventory();
-        this.unsubscribers = [
-            subscribeActorGraphics((event) => this.onGraphic(event)),
-            subscribeActorHitsplats((event) => this.handleHitsplat(event)),
-            subscribeProjectiles((launch) => this.onProjectile(launch)),
-        ];
-        const stopLoot = this.deps.subscribeGroundItems?.((event) => this.onGroundItem(event));
-        if (stopLoot) this.unsubscribers.push(stopLoot);
+        this.newGraphics();
+        // ProjectileMoved only comes once a projectile flies, too late to tell its shooter's graphic from a spell's.
+        this.stopProjectiles = subscribeProjectiles((launch) => this.onProjectile(launch));
     }
 
     protected override async shutDown(): Promise<void> {
-        for (const unsubscribe of this.unsubscribers) unsubscribe();
-        this.unsubscribers = [];
-        this.despawnedAt.clear();
+        this.stopProjectiles?.();
+        this.stopProjectiles = undefined;
         this.pendingLoot.length = 0;
         for (const counts of this.inventoryHistory) counts.clear();
         this.state.reset();
@@ -231,15 +218,13 @@ export class ShaderFxPlugin extends Plugin {
         this.resetBaselines();
     }
 
-    /** From the actor hitsplat feed: the engine's onHitsplat hook only sees hits on players. */
-    handleHitsplat(event: HitsplatEventPayload): void {
-        if (!this.isEnabled()) return;
+    onHitsplatApplied(event: HitsplatApplied): void {
+        const actor = event.getActor();
+        const damage = event.getHitsplat().getAmount();
         const now = this.deps.now();
-        const local = this.deps.localPlayerId();
-        const mine = event.targetType === "player" && local >= 0 && event.targetId === local;
-        if (mine) this.state.hitTaken(event.damage, this.settings.bigHitDamage, now);
-        // Hitsplats do not say who dealt them, so any hit on an NPC counts as one you landed.
-        else if (event.targetType === "npc") this.state.hitDealt(event.damage, this.settings.dealMinDamage, now);
+        if (actor === this.deps.client.getLocalPlayer()) this.state.hitTaken(damage, this.settings.bigHitDamage, now);
+        // Any hit on an NPC counts as one you landed.
+        else if (typeof (actor as NPC).getComposition === "function") this.state.hitDealt(damage, this.settings.dealMinDamage, now);
     }
 
     /** Polls what has no event: hitpoints, special energy, poison and levels. */
@@ -297,32 +282,19 @@ export class ShaderFxPlugin extends Plugin {
         this.lastY = y;
     }
 
-    /** From the ground item store: a new stack of yours worth the threshold starts the loot flash. */
-    private onGroundItem(event: GroundItemMutation): void {
-        if (!this.isEnabled()) return;
-        const { stack } = event;
-        const now = this.deps.now();
-        if (event.kind === "despawn") {
-            this.despawnedAt.set(stack.id, now);
-            if (this.despawnedAt.size > 256) {
-                for (const [id, at] of this.despawnedAt) if (now - at > SNAPSHOT_REPLAY_MS) this.despawnedAt.delete(id);
-            }
-            return;
-        }
-        if (event.kind !== "spawn") return;
-        const replayed = now - (this.despawnedAt.get(stack.id) ?? -1e9) < SNAPSHOT_REPLAY_MS;
-        if (replayed) return;
-        if (stack.ownership !== OWNERSHIP_SELF && stack.ownership !== OWNERSHIP_GROUP) return;
-        // A stack that was not just created came back with a region snapshot or was left behind. The
-        // tick is 0 until the first tick message arrives, and the login snapshot comes before it, so
+    /** A new stack of yours worth the threshold starts the loot flash. */
+    onItemSpawned(event: ItemSpawned): void {
+        const item = event.getItem();
+        if (item.getOwnership() !== OWNERSHIP_SELF && item.getOwnership() !== OWNERSHIP_GROUP) return;
+        // The tick is 0 until the first tick message arrives, and the login's stacks come before it, so
         // nothing that arrives then can be told from a drop and none of it counts.
         const tick = this.deps.currentTick?.();
         if (tick !== undefined && !(tick > 0)) return;
-        if (tick !== undefined && stack.createdTick !== undefined && tick - stack.createdTick > FRESH_DROP_TICKS) return;
-        const quantity = Math.max(1, stack.quantity);
-        if (this.pendingLoot.length < 32) {
-            this.pendingLoot.push({ itemId: stack.itemId, quantity, value: stack.gePrice * quantity, ticks: 0 });
-        }
+        const created = this.deps.createdTick?.(event.getTile().getWorldLocation(), item.getId()) ?? -1;
+        if (tick !== undefined && created >= 0 && tick - created > FRESH_DROP_TICKS) return;
+        const quantity = item.getQuantity();
+        const price = this.deps.client.getItemDefinition(item.getId())?.getPrice() ?? 0;
+        if (this.pendingLoot.length < 32) this.pendingLoot.push({ itemId: item.getId(), quantity, value: price * quantity, ticks: 0 });
     }
 
     /**
@@ -365,25 +337,41 @@ export class ShaderFxPlugin extends Plugin {
         }
     }
 
-    private onGraphic(event: ActorGraphicUpdate): void {
-        if (!this.isEnabled() || event.graphic < 0) return;
-        const local = this.deps.localPlayerId();
-        if (event.type !== "player" || local < 0 || event.serverId !== local) return;
-        const now = this.deps.now();
-        // The target-side graphics of freezing and rooting spells are statuses, not casts.
-        if (ICE_GRAPHICS.has(event.graphic)) return this.state.frozen(now);
-        if (ENTANGLE_GRAPHICS.has(event.graphic)) return this.state.entangled(now);
-        if (TELEPORT_GRAPHICS.has(event.graphic)) return this.state.teleportStarted(now);
-        // A ranged weapon's draw-back plays right with its projectile: not a spell, unless that was a manual cast's.
-        if (this.rangedWeapon() && !this.manualCast(now) && now - this.lastProjectileAt < PROJECTILE_GRAPHIC_WINDOW_MS) return;
-        this.state.cast(event.graphic, now, this.settings);
+    /** The graphics that came onto the local player since the last call. */
+    private newGraphics(): number[] {
+        // Web clients before 0.1.322 have no getSpotAnims.
+        const playing = this.deps.client.getLocalPlayer()?.getSpotAnims?.() ?? [];
+        const key = (graphic: (typeof playing)[number]) => `${graphic.getId()}:${graphic.getStartCycle()}`;
+        const fresh = playing.filter((graphic) => !this.graphics.has(key(graphic)));
+        this.graphics = new Set(playing.map(key));
+        return fresh.map((graphic) => graphic.getId());
     }
 
-    private onProjectile(launch: ProjectileLaunch): void {
-        if (!this.isEnabled()) return;
-        const actor = launch.source.actor;
-        const local = this.deps.localPlayerId();
-        if (!actor || actor.kind !== "player" || local < 0 || actor.serverId !== local) return;
+    onGraphicChanged(event: GraphicChanged): void {
+        if (event.getActor() === this.deps.client.getLocalPlayer()) for (const graphic of this.newGraphics()) this.graphicStarted(graphic);
+    }
+
+    private graphicStarted(graphic: number): void {
+        const now = this.deps.now();
+        // The target-side graphics of freezing and rooting spells are statuses, not casts.
+        if (ICE_GRAPHICS.has(graphic)) return this.state.frozen(now);
+        if (ENTANGLE_GRAPHICS.has(graphic)) return this.state.entangled(now);
+        if (TELEPORT_GRAPHICS.has(graphic)) return this.state.teleportStarted(now);
+        // A ranged weapon's draw-back plays right with its projectile: not a spell, unless that was a manual cast's.
+        if (this.rangedWeapon() && !this.manualCast(now) && now - this.lastProjectileAt < PROJECTILE_GRAPHIC_WINDOW_MS) return;
+        this.state.cast(graphic, now, this.settings);
+    }
+
+    private onProjectile({ source, target }: ProjectileLaunch): void {
+        // The server only names a shooter that is an NPC or seated: a standing player's shot starts on their tile.
+        // So does a spell that falls on them, a Barrage say.
+        const id = this.deps.localPlayerId();
+        const point = this.deps.client.getLocalPlayer()?.getWorldLocation();
+        const isMine = source.actor
+            ? source.actor.kind === "player" && source.actor.serverId === id
+            : source.tileX === point?.getX() && source.tileY === point.getY() && source.plane === point.getPlane()
+                && !(target.actor?.kind === "player" && target.actor.serverId === id);
+        if (!isMine) return;
         const now = this.deps.now();
         // A spell cast by hand while wielding a bow sends the spell's projectile, not a shot.
         if (this.manualCastPending(now)) {
@@ -400,14 +388,14 @@ export class ShaderFxPlugin extends Plugin {
 
     /**
      * "Cast" on an NPC or player marks the next projectile, within MANUAL_CAST_WAIT_MS, as the spell's;
-     * any other click in the world gives the cast up. Never consumes the click.
+     * any other click in the world gives the cast up.
      */
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        if (!this.isEnabled()) return false;
-        const opcode = action.opcode >= DEPRIORITIZED_OPCODE ? action.opcode - DEPRIORITIZED_OPCODE : action.opcode;
-        if (opcode === MenuOpcode.WidgetTargetOnNpc || opcode === MenuOpcode.WidgetTargetOnPlayer) this.manualCastAt = this.deps.now();
-        else if (WORLD_OPCODES.has(opcode)) this.manualCastAt = -1e9;
-        return false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        const action = event.getMenuAction();
+        if (action === MenuAction.WIDGET_TARGET_ON_NPC || action === MenuAction.WIDGET_TARGET_ON_PLAYER) this.manualCastAt = this.deps.now();
+        else if (WORLD_ACTIONS.has(action)) this.manualCastAt = -1e9;
     }
 
     /** Whether a graphic now belongs to a manual cast: one is on its way, or its projectile just left. */

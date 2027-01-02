@@ -99,8 +99,8 @@ export type GroundItem = {
     spawnTick?: number;
 };
 
-export const stackGePrice = (item: GroundItem) => item.gePrice * item.quantity;
-export const stackHaPrice = (item: GroundItem) => item.haPrice * item.quantity;
+export const stackGePrice = (item: Pick<GroundItem, "gePrice" | "quantity">) => item.gePrice * item.quantity;
+export const stackHaPrice = (item: Pick<GroundItem, "haPrice" | "quantity">) => item.haPrice * item.quantity;
 
 /** Settings the rules read (a snapshot of the config). */
 export type RuleSettings = {
