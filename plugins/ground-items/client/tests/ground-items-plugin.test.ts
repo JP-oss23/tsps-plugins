@@ -1,17 +1,24 @@
 import { strict as assert } from "node:assert";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { ClientTick } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientState } from "../game/ClientState";
 import { GroundItemStore } from "../game/data/ground/GroundItemStore";
 import { GroundItemsConfig } from "../game/plugins/grounditems/GroundItemsConfig";
-import { GroundItemsPlugin, collapse } from "../game/plugins/grounditems/GroundItemsPlugin";
+import { GroundItemsPlugin } from "../game/plugins/grounditems/GroundItemsPlugin";
 import { RECTANGLE_SIZE, STRING_GAP, TIMER_OVERLAY_DIAMETER } from "../game/plugins/grounditems/GroundItemsOverlay";
 import { FontType } from "@runelite/client/config/FontType";
 import { RuneLiteConfig } from "@runelite/client/config/RuneLiteConfig";
 import { bindOverlayFonts } from "@runelite/client/ui/overlay/OverlayFonts";
 import { FONT_PLAIN_11 } from "../ui/fonts";
 import { MenuTargetType } from "../rs/MenuEntry";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { SceneEventSource } from "../runelite/impl/SceneEventSource";
+import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
 import { guidePrice, loadItemPrices } from "../network/serverConnection/domain/itemPrices";
 import { state } from "../network/serverConnection/state";
 
@@ -32,13 +39,11 @@ const messages: string[] = [];
 const browserNotifications: string[] = [];
 const notificationDocument = { hidden: false, focused: false, hasFocus() { return this.focused; } };
 Object.defineProperties(globalThis, {
-    Notification: { value: class { static permission = "granted"; }, configurable: true },
+    Notification: { value: class {
+        static permission = "granted";
+        constructor(_title: string, options: { body: string }) { browserNotifications.push(options.body); }
+    }, configurable: true },
     document: { value: notificationDocument, configurable: true },
-    navigator: { value: { serviceWorker: { getRegistration: async () => ({
-        showNotification: async (_title: string, options: { body: string }) => {
-            browserNotifications.push(options.body);
-        },
-    }) } }, configurable: true },
 });
 const spawned: any[] = [];
 const killed: number[] = [];
@@ -63,19 +68,37 @@ const client: any = {
     getLocalAccountType: () => 0,
 };
 
+// The client's own sources of the item and menu events.
+Object.assign(ClientState, { baseX: 3150, baseY: 3150, plane: 0, scenePositionReady: true });
+const bus = new EventBus();
+client.runeLite = { menus: new MenuEventSource(client, bus) };
+setMenuEventHooks(client.runeLite.menus);
+new SceneEventSource(client, bus).tick();
+const update = (payload: object) => {
+    store.update(payload as any);
+    bus.post(new ClientTick());
+};
+
 let stackId = 1;
 const stack = (itemId: number, quantity: number, x = 3201, y = 3201, extra: object = {}) =>
     ({ id: stackId++, itemId, quantity, tile: { x, y, level: 0 }, ...extra });
-const world = { surface: "world", menu: true } as const;
-const objMenu = (itemId: number, option: string, actionIndex: number | undefined, name: string, x = 3201, y = 3201): SimpleMenuEntry => ({
+const objMenu = (itemId: number, option: string, actionIndex: number | undefined, name: string, x = 3201, y = 3201) => ({
     option,
-    target: `<col=ff9040>${name}`,
+    targetName: name,
     targetType: MenuTargetType.OBJ,
     targetId: itemId,
+    targetLevel: -1,
     mapX: x - ClientState.baseX,
     mapY: y - ClientState.baseY,
     actionIndex,
 });
+/** The menu of these options, top first, as the scene builds it each frame. */
+const hovered = (options: ReturnType<typeof objMenu>[]): SimpleMenuEntry[] => worldEntriesToSimple([
+    { option: "Cancel", targetId: -1, targetType: MenuTargetType.NONE, targetName: "", targetLevel: -1 }, ...[...options].reverse(),
+]);
+/** The same, opened with a right-click. Without its Cancel. */
+const opened = (options: ReturnType<typeof objMenu>[]) => openPluginMenu(hovered(options)).filter((row) => row.option !== "Cancel");
+const click = (row: SimpleMenuEntry) => clickMenuEntry(row, () => row.onClick?.());
 
 async function main(): Promise<void> {
     const config = inject(ConfigManager);
@@ -89,10 +112,11 @@ async function main(): Promise<void> {
     set("notifyHighlightedDrops", true);
     set("highlightedItems", "Rune scimitar");
     await plugin.start();
+    bus.register(plugin);
     changed();
 
     // --- Merging and prices ------------------------------------------------------------------
-    store.update({ kind: "snapshot", serial: 1, stacks: [
+    update({ kind: "snapshot", serial: 1, stacks: [
         stack(COINS, 300, 3201, 3201, { expiresTick: 200, createdTick: 0 }),
         stack(COINS, 200, 3201, 3201, { expiresTick: 150 }),
         stack(WHIP_NOTE, 2, 3202, 3202),
@@ -147,7 +171,7 @@ async function main(): Promise<void> {
     assert.equal(overlay.labels.get(coins)?.text, "Coins (501)", "a changed quantity reformats");
     coins.quantity = 500;
 
-    store.update({ kind: "delta", serial: 2, upserts: [stack(SCIM, 1, 3201, 3201)], removes: [] } as any);
+    update({ kind: "delta", serial: 2, upserts: [stack(SCIM, 1, 3201, 3201)], removes: [] } as any);
     frame = JSON.parse(plugin.widgetOverlay.signature());
     texts = frame[1];
     const coinY = texts.find((t) => t[0].startsWith("Coins"))![2];
@@ -223,7 +247,7 @@ async function main(): Promise<void> {
 
     // Timers: TICKS in green while private.
     set("groundItemTimers", "TICKS");
-    store.update({ kind: "delta", serial: 3, upserts: [stack(SCIM, 1, 3205, 3205, { expiresTick: 1_000_000, isPrivate: true })], removes: [] } as any);
+    update({ kind: "delta", serial: 3, upserts: [stack(SCIM, 1, 3205, 3205, { expiresTick: 1_000_000, isPrivate: true })], removes: [] } as any);
     frame = JSON.parse(plugin.widgetOverlay.signature());
     const timers = (frame[1] as any[]).filter((t) => String(t[0]).startsWith(" - "));
     assert.equal(timers.length, 2, "timers only for items with a known despawn");
@@ -322,7 +346,8 @@ async function main(): Promise<void> {
     changed();
 
     // Double tap hides everything until the next press.
-    let now = 1000;
+    // Past any press above, which the real clock timed.
+    let now = 1e9;
     (plugin.input as any).now = () => now;
     plugin.input.keyPressed({ keyCode: 18, altKey: true });
     plugin.input.keyReleased({ keyCode: 18 });
@@ -338,22 +363,22 @@ async function main(): Promise<void> {
 
     // --- Menus ---------------------------------------------------------------------------------
     ClientState.setKeybindState(SHIFT, false);
-    let menu = plugin.transformMenuEntries([
+    let menu = opened([
         objMenu(WHIP_NOTE, "Take", 2, "Abyssal whip", 3202, 3202),
         objMenu(WHIP_NOTE, "Examine", undefined, "Abyssal whip", 3202, 3202),
         objMenu(COINS, "Take", 2, "Coins"),
-    ], world);
+    ]);
     assert.equal(menu[0].target, "<col=ff9600>Abyssal whip (2)", "NAME mode: the name in the tier colour, stack quantity");
     assert.equal(menu[0].option, "Take");
-    assert.equal(menu[1].target, "<col=ff9040>Abyssal whip", "only Take is changed");
-    assert.equal(menu[2].target, "<col=ff9040>Coins (500)", "hidden: not recoloured unless asked");
+    assert.equal(menu[2].target, "<col=ff9040>Abyssal whip", "only Take is changed");
+    assert.equal(menu[1].target, "<col=ff9040>Coins (500)", "hidden: not recoloured unless asked");
     set("menuHighlightMode", "BOTH");
     set("recolorMenuHiddenItems", true);
-    menu = plugin.transformMenuEntries([objMenu(COINS, "Take", 2, "Coins")], world);
+    menu = opened([objMenu(COINS, "Take", 2, "Coins")]);
     assert.equal(menu[0].option, "<col=808080>Take");
     assert.equal(menu[0].target, "<col=808080>Coins (500)");
     set("showMenuItemQuantities", false);
-    menu = plugin.transformMenuEntries([objMenu(COINS, "Take", 2, "Coins")], world);
+    menu = opened([objMenu(COINS, "Take", 2, "Coins")]);
     assert.equal(menu[0].target, "<col=808080>Coins");
     set("showMenuItemQuantities", true);
     set("recolorMenuHiddenItems", false);
@@ -363,24 +388,53 @@ async function main(): Promise<void> {
     assert.equal(plugin.deprioritizeGroundItem(store.getAllStacks().find((s) => s.itemId === SCIM)!), false);
     set("deprioritizeHiddenItems", false);
 
-    // Collapse identical entries.
-    const dup = [objMenu(BONES, "Take", 2, "Bones"), objMenu(BONES, "Take", 2, "Bones"), objMenu(SCIM, "Take", 2, "Rune scimitar")];
-    assert.deepEqual(collapse(dup).map((e) => e.target), ["<col=ff9040>Bones x 2", "<col=ff9040>Rune scimitar"]);
+    // Two stacks of an item that doesn't stack are one label, but two options.
+    update({ kind: "delta", upserts: [stack(BONES, 1, 3206, 3206), stack(BONES, 1, 3206, 3206)], removes: [] });
+    assert.equal(plugin.groundItemAt(3206, 3206, 0, BONES)!.quantity, 2);
+    assert.equal(opened([objMenu(BONES, "Take", 2, "Bones", 3206, 3206)])[0].target, "<col=ff9040>Bones");
+
+    // Telekinetic Grab: only the item's name and the option change colour.
+    const cast = (spell: string) => ({ ...objMenu(SCIM, "Cast", undefined, `${spell} -> Rune scimitar`), spellCast: { spellName: spell } });
+    menu = opened([cast("Telekinetic Grab")]);
+    assert.deepEqual([menu[0].option, menu[0].target?.split(" -> ")[1]], ["<col=aa00ff>Cast", "<col=aa00ff>Rune scimitar"]);
+    assert.match(menu[0].target!, /^<col=[0-9a-f]+>Telekinetic Grab<\/col>/);
+    for (const row of [cast("Ice Barrage"), objMenu(SCIM, "Use", undefined, "Tinderbox -> Rune scimitar")]) {
+        menu = opened([row]);
+        assert.deepEqual([menu[0].option, menu[0].target], [row.option, hovered([row])[0].target]);
+        assert.ok(!menu[0].target!.includes("aa00ff"), "anything else used on it keeps its colours");
+    }
+
+    // Identical entries collapse once the menu is open, each option on its own.
+    const two = [
+        objMenu(BONES, "Take", 2, "Bones", 3203, 3203), objMenu(BONES, "Take", 2, "Bones", 3203, 3203), objMenu(SCIM, "Take", 2, "Rune scimitar"),
+        objMenu(BONES, "Examine", undefined, "Bones", 3203, 3203), objMenu(BONES, "Examine", undefined, "Bones", 3203, 3203),
+        objMenu(BONES, "Examine", undefined, "Bones", 3204, 3203),
+    ];
+    const names = (rows: SimpleMenuEntry[]) => rows.map((e) => `${e.option} ${e.target ?? ""}`.replace(/<[^>]*>/g, ""));
+    set("collapseEntries", true);
+    assert.deepEqual(names(opened(two)), ["Take Bones x 2", "Take Rune scimitar", "Examine Bones x 2", "Examine Bones"]);
+    assert.equal(hovered(two).length, 7, "not for the left click");
+    ClientState.setKeybindState(SHIFT, true);
+    assert.deepEqual(names(opened(two)), ["Take Bones x 2", "Take Rune scimitar", "Color Bones x 2", "Examine Bones x 2", "Examine Bones"],
+        "one Color for both");
+    set("collapseEntries", false);
+    assert.equal(opened(two).length, 8);
 
     // Shift + Examine: the Color submenu, saved per item.
     ClientState.setKeybindState(SHIFT, true);
-    menu = plugin.transformMenuEntries([objMenu(SCIM, "Take", 2, "Rune scimitar"), objMenu(SCIM, "Examine", undefined, "Rune scimitar")], world);
+    menu = opened([objMenu(SCIM, "Take", 2, "Rune scimitar"), objMenu(SCIM, "Examine", undefined, "Rune scimitar")]);
     assert.deepEqual(menu.map((e) => e.option), ["<col=aa00ff>Take", "Color", "Examine"]);
+    assert.deepEqual(names(hovered([objMenu(SCIM, "Examine", undefined, "Rune scimitar")])), ["Examine Rune scimitar", "Cancel "], "only in an open menu");
     assert.deepEqual(menu[1].subEntries!.map((e) => e.option),
         ["Pick", "<col=ff0000>Color", "<col=00ff00>Color", "<col=0000ff>Color", "<col=ffff00>Color", "<col=ff00ff>Color"]);
-    menu[1].subEntries![2].onClick!();
+    click(menu[1].subEntries![2]);
     assert.equal(config.getConfiguration("grounditems", `highlight_${SCIM}`), "#ff00ff00");
     changed();
-    menu = plugin.transformMenuEntries([objMenu(SCIM, "Take", 2, "Rune scimitar"), objMenu(SCIM, "Examine", undefined, "Rune scimitar")], world);
+    menu = opened([objMenu(SCIM, "Take", 2, "Rune scimitar"), objMenu(SCIM, "Examine", undefined, "Rune scimitar")]);
     assert.equal(menu[0].option, "<col=00ff00>Take", "the per-item colour wins");
     assert.equal(menu[1].subEntries![0].option, "Reset");
     assert.equal(menu[1].subEntries![2].option, "<col=00ff00>Color", "colours in use first");
-    menu[1].subEntries![0].onClick!();
+    click(menu[1].subEntries![0]);
     assert.equal(config.getConfiguration("grounditems", `highlight_${SCIM}`), undefined);
     changed();
     ClientState.setKeybindState(SHIFT, false);
@@ -392,14 +446,14 @@ async function main(): Promise<void> {
     messages.length = 0;
     set("notifyHighlightedDrops", false);
     set("notifyTier", "MEDIUM");
-    store.update({ kind: "delta", serial: 4, upserts: [stack(WHIP, 1, 3210, 3210)], removes: [] } as any);
+    update({ kind: "delta", serial: 4, upserts: [stack(WHIP, 1, 3210, 3210)], removes: [] } as any);
     assert.deepEqual(messages, ["<col=ff0000>You received a valuable drop: Abyssal whip</col>"]);
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.deepEqual(browserNotifications, ["You received a valuable drop: Abyssal whip"],
         "a real qualifying Ground Items mutation reaches the browser while visible but unfocused");
     set("hiddenItems", "Abyssal whip");
     changed();
-    store.update({ kind: "delta", serial: 5, upserts: [stack(WHIP, 1, 3211, 3211)], removes: [] } as any);
+    update({ kind: "delta", serial: 5, upserts: [stack(WHIP, 1, 3211, 3211)], removes: [] } as any);
     assert.equal(messages.length, 1, "hidden: no tier notification");
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(browserNotifications.length, 1, "a hidden-listed item sends no browser notification");
@@ -408,16 +462,16 @@ async function main(): Promise<void> {
     set("notifyHighlightedDrops", true);
     changed();
     notificationDocument.focused = true;
-    store.update({ kind: "delta", upserts: [stack(SCIM, 1, 3212, 3212)], removes: [] } as any);
+    update({ kind: "delta", upserts: [stack(SCIM, 1, 3212, 3212)], removes: [] } as any);
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(browserNotifications.length, 1, "a highlighted drop in the focused game stays in chat");
     notificationDocument.focused = false;
-    store.update({ kind: "delta", upserts: [stack(SCIM, 1, 3213, 3213)], removes: [] } as any);
+    update({ kind: "delta", upserts: [stack(SCIM, 1, 3213, 3213)], removes: [] } as any);
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(browserNotifications.at(-1), "You received a highlighted drop: Rune scimitar",
         "the highlighted-list path also delivers from an unfocused game");
     const delivered = browserNotifications.length;
-    store.update({ kind: "snapshot", stacks: store.getAllStacks() } as any);
+    update({ kind: "snapshot", stacks: store.getAllStacks() } as any);
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(browserNotifications.length, delivered, "replaying existing stacks is not a new drop");
     set("notifyHighlightedDrops", false);
@@ -428,6 +482,18 @@ async function main(): Promise<void> {
     assert.equal(beamAt(3202, 3202)?.color, 0xffff9600, "1.5M whip stack over the HIGH tier: high colour beam");
     assert.equal(beamAt(3201, 3201), undefined, "nothing valuable");
     assert.ok(spawned.length > 0 && spawned.every((e) => e.loop === true));
+    // One whip is worth as much as the tier, no more; two are above it.
+    const whips = stack(WHIP_NOTE, 1, 3215, 3215);
+    const beamPrice = plugin.config.highValuePrice();
+    set("highValuePrice", 1_500_000);
+    changed();
+    update({ kind: "delta", upserts: [whips], removes: [] });
+    assert.equal(beamAt(3215, 3215), undefined);
+    update({ kind: "delta", upserts: [{ ...whips, quantity: 2 }], removes: [] });
+    assert.equal(beamAt(3215, 3215)?.color, 0xffff9600, "a stack that grew");
+    set("highValuePrice", beamPrice);
+    update({ kind: "delta", upserts: [], removes: [whips.id] });
+    changed();
     set("showLootbeamForHighlighted", true);
     changed();
     assert.equal(beamAt(3201, 3201)?.color, 0xffaa00ff, "a highlighted item's beam");
@@ -435,7 +501,7 @@ async function main(): Promise<void> {
     changed();
     assert.equal(beamAt(3201, 3201)?.style, "LIGHT");
     const scimStacks = store.getAllStacks().filter((s) => s.itemId === SCIM && s.tile.x === 3201);
-    store.update({ kind: "delta", serial: 6, upserts: [], removes: scimStacks.map((s) => s.id) } as any);
+    update({ kind: "delta", serial: 6, upserts: [], removes: scimStacks.map((s) => s.id) } as any);
     assert.equal(beamAt(3201, 3201), undefined, "taken: beam removed");
     assert.ok(killed.length > 0);
 
@@ -452,7 +518,7 @@ async function main(): Promise<void> {
         set("valueCalculationMode", "GE");
         changed();
         const loading = loadItemPrices();
-        store.update({ kind: "snapshot", serial: 7, stacks: [stack(WHIP, 1), stack(WHIP_NOTE, 2, 3202, 3202)] } as any);
+        update({ kind: "snapshot", serial: 7, stacks: [stack(WHIP, 1), stack(WHIP_NOTE, 2, 3202, 3202)] } as any);
         assert.equal(plugin.groundItemAt(3201, 3201, 0, WHIP)!.gePrice, 120_001, "loading uses the store value instead of stale facts");
         assert.equal(beamAt(3201, 3201), undefined);
         quote({ [WHIP]: 2_000_000 });
@@ -475,13 +541,14 @@ async function main(): Promise<void> {
         assert.equal(cheap.gePrice, 42, "a new price table invalidates previously resolved facts");
         assert.equal(plugin.evaluate(cheap).color, 0xffffffff, "tier evaluations follow the new price");
         assert.equal(beamAt(3202, 3202), undefined, "noted-item beams follow the new quote too");
-        store.update({ kind: "delta", serial: 8, upserts: [stack(WHIP, 1, 3204, 3204)], removes: [] } as any);
+        update({ kind: "delta", serial: 8, upserts: [stack(WHIP, 1, 3204, 3204)], removes: [] } as any);
         assert.equal(plugin.groundItemAt(3204, 3204, 0, WHIP)!.gePrice, 42, "fresh drops cannot reuse a prior login's price");
     } finally {
         state.socket = previousSocket;
         state.webRtcConfig = previousWebRtc;
     }
 
+    bus.unregister(plugin);
     await plugin.stop();
     assert.equal([...plugin.lootbeams.keys()].length, 0, "shut down: no beams");
     assert.equal(filter, undefined, "input released");
