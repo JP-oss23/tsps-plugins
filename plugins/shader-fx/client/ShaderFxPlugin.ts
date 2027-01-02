@@ -339,7 +339,8 @@ export class ShaderFxPlugin extends Plugin {
 
     /** The graphics that came onto the local player since the last call. */
     private newGraphics(): number[] {
-        const playing = this.deps.client.getLocalPlayer()?.getSpotAnims() ?? [];
+        // Web clients before 0.1.322 have no getSpotAnims.
+        const playing = this.deps.client.getLocalPlayer()?.getSpotAnims?.() ?? [];
         const key = (graphic: (typeof playing)[number]) => `${graphic.getId()}:${graphic.getStartCycle()}`;
         const fresh = playing.filter((graphic) => !this.graphics.has(key(graphic)));
         this.graphics = new Set(playing.map(key));
@@ -361,12 +362,15 @@ export class ShaderFxPlugin extends Plugin {
         this.state.cast(graphic, now, this.settings);
     }
 
-    private onProjectile({ source }: ProjectileLaunch): void {
+    private onProjectile({ source, target }: ProjectileLaunch): void {
         // The server only names a shooter that is an NPC or seated: a standing player's shot starts on their tile.
+        // So does a spell that falls on them, a Barrage say.
+        const id = this.deps.localPlayerId();
         const point = this.deps.client.getLocalPlayer()?.getWorldLocation();
         const isMine = source.actor
-            ? source.actor.kind === "player" && source.actor.serverId === this.deps.localPlayerId()
-            : source.tileX === point?.getX() && source.tileY === point.getY();
+            ? source.actor.kind === "player" && source.actor.serverId === id
+            : source.tileX === point?.getX() && source.tileY === point.getY() && source.plane === point.getPlane()
+                && !(target.actor?.kind === "player" && target.actor.serverId === id);
         if (!isMine) return;
         const now = this.deps.now();
         // A spell cast by hand while wielding a bow sends the spell's projectile, not a shot.

@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
-import { ClientTick } from "@runelite/api/events";
+import { ClientTick, GameStateChanged } from "@runelite/api/events";
+import { GameState } from "@runelite/api/GameState";
 import { MenuAction } from "@runelite/api/MenuAction";
 import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
@@ -404,7 +405,7 @@ async function main(): Promise<void> {
         assert.ok(!menu[0].target!.includes("aa00ff"), "anything else used on it keeps its colours");
     }
 
-    // Identical entries collapse once the menu is open, each option on its own.
+    // Identical entries collapse, each option on its own, also in the hover text's count.
     const two = [
         objMenu(BONES, "Take", 2, "Bones", 3203, 3203), objMenu(BONES, "Take", 2, "Bones", 3203, 3203), objMenu(SCIM, "Take", 2, "Rune scimitar"),
         objMenu(BONES, "Examine", undefined, "Bones", 3203, 3203), objMenu(BONES, "Examine", undefined, "Bones", 3203, 3203),
@@ -413,7 +414,7 @@ async function main(): Promise<void> {
     const names = (rows: SimpleMenuEntry[]) => rows.map((e) => `${e.option} ${e.target ?? ""}`.replace(/<[^>]*>/g, ""));
     set("collapseEntries", true);
     assert.deepEqual(names(opened(two)), ["Take Bones x 2", "Take Rune scimitar", "Examine Bones x 2", "Examine Bones"]);
-    assert.equal(hovered(two).length, 7, "not for the left click");
+    assert.equal(hovered(two).length, 5);
     ClientState.setKeybindState(SHIFT, true);
     assert.deepEqual(names(opened(two)), ["Take Bones x 2", "Take Rune scimitar", "Color Bones x 2", "Examine Bones x 2", "Examine Bones"],
         "one Color for both");
@@ -424,7 +425,6 @@ async function main(): Promise<void> {
     ClientState.setKeybindState(SHIFT, true);
     menu = opened([objMenu(SCIM, "Take", 2, "Rune scimitar"), objMenu(SCIM, "Examine", undefined, "Rune scimitar")]);
     assert.deepEqual(menu.map((e) => e.option), ["<col=aa00ff>Take", "Color", "Examine"]);
-    assert.deepEqual(names(hovered([objMenu(SCIM, "Examine", undefined, "Rune scimitar")])), ["Examine Rune scimitar", "Cancel "], "only in an open menu");
     assert.deepEqual(menu[1].subEntries!.map((e) => e.option),
         ["Pick", "<col=ff0000>Color", "<col=00ff00>Color", "<col=0000ff>Color", "<col=ffff00>Color", "<col=ff00ff>Color"]);
     click(menu[1].subEntries![2]);
@@ -504,6 +504,11 @@ async function main(): Promise<void> {
     update({ kind: "delta", serial: 6, upserts: [], removes: scimStacks.map((s) => s.id) } as any);
     assert.equal(beamAt(3201, 3201), undefined, "taken: beam removed");
     assert.ok(killed.length > 0);
+
+    // Logging out empties the scene without an event; the beams go with it.
+    assert.ok([...plugin.lootbeams.keys()].length > 0);
+    bus.post(new GameStateChanged(GameState.LOGIN_SCREEN));
+    assert.equal([...plugin.lootbeams.keys()].length, 0);
 
     // Price-table readiness and login reloads update every derived view without a store mutation.
     const previousSocket = state.socket, previousWebRtc = state.webRtcConfig;

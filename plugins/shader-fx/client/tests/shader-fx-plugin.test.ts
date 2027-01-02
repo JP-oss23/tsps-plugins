@@ -234,7 +234,7 @@ let prayerVarbits: Record<number, number> = {};
 let graphics: { getId(): number; getStartCycle(): number }[] = [];
 let cycle = 0;
 const me = {
-    getWorldLocation: () => ({ getX: () => playerX, getY: () => 3200 }),
+    getWorldLocation: () => ({ getX: () => playerX, getY: () => 3200, getPlane: () => 0 }),
     getSpotAnims: () => graphics,
 } as unknown as Player;
 const other = { getSpotAnims: () => graphics } as unknown as Player;
@@ -316,13 +316,14 @@ assert.equal(runtime.fill(out), false, "antipoison immunity is not poison");
 poison = 0;
 
 // Ranged shot vs spell: both send a projectile and a graphic on the player a few ms apart.
-let source: object = { tileX: playerX, tileY: 3200 };
+let source: object = { tileX: playerX, tileY: 3200, plane: 0 };
+let target: object = { actor: { kind: "npc", serverId: 7 } };
 const fire = (order: "projectileFirst" | "graphicFirst", weapon: number, clicks: number[] = []) => {
     now += 10_000;
     weaponType = weapon;
     plugin.state.reset();
     for (const type of clicks) { clickOn(type); now += 600; }
-    const projectile = () => (plugin as any).onProjectile({ source });
+    const projectile = () => (plugin as any).onProjectile({ source, target });
     if (order === "projectileFirst") { projectile(); now += 4; graphic(19); } else { graphic(19); now += 4; projectile(); }
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     runtime.fill(o);
@@ -336,13 +337,29 @@ for (const order of ["projectileFirst", "graphicFirst"] as const) {
 }
 // The server names the shooter only when it is an NPC or seated.
 for (const [from, mine] of [
-    [{ tileX: 1, tileY: 1, actor: { kind: "player", serverId: 7 } }, true], [{ tileX: playerX, tileY: 3200, actor: { kind: "npc", serverId: 7 } }, false],
-    [{ tileX: playerX + 1, tileY: 3200 }, false], [{ tileX: playerX, tileY: 3201 }, false],
+    [{ tileX: 1, tileY: 1, actor: { kind: "player", serverId: 7 } }, true], [{ tileX: playerX, tileY: 3200, actor: { kind: "player", serverId: 9 } }, false],
+    [{ tileX: playerX, tileY: 3200, actor: { kind: "npc", serverId: 7 } }, false],
+    [{ tileX: playerX + 1, tileY: 3200, plane: 0 }, false], [{ tileX: playerX, tileY: 3201, plane: 0 }, false],
+    [{ tileX: playerX, tileY: 3200, plane: 1 }, false],
 ] as const) {
     source = from;
     assert.equal(fire("graphicFirst", 3).ranged > 0, mine, JSON.stringify(from));
 }
-source = { tileX: playerX, tileY: 3200 };
+source = { tileX: playerX, tileY: 3200, plane: 0 };
+// A Barrage on you starts on your tile too. It isn't your shot, and doesn't take the place of a spell you just cast.
+target = { actor: { kind: "player", serverId: 7 } };
+assert.equal(fire("graphicFirst", 3).ranged, 0);
+clickOn(MenuAction.WIDGET_TARGET_ON_NPC);
+(plugin as any).onProjectile({ source, target });
+target = { actor: { kind: "npc", serverId: 7 } };
+plugin.state.reset();
+(plugin as any).onProjectile({ source, target });
+graphic(19);
+{
+    const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
+    runtime.fill(o);
+    assert.ok(o[FxSlot.CAST + 3] > 0 && o[FxSlot.EVENTS + 2] === 0, "your own spell after it is still a spell");
+}
 // A spell cast by hand ("Cast" on an NPC or player) while wielding a bow is a spell glow, for up to 10 s after the click.
 for (const order of ["projectileFirst", "graphicFirst"] as const) {
     for (const target of [MenuAction.WIDGET_TARGET_ON_NPC, MenuAction.WIDGET_TARGET_ON_PLAYER]) {
@@ -515,6 +532,11 @@ const fresh = () => {
     settle();
     plugin.state.reset();
 };
+// A web client before 0.1.322 has no getSpotAnims; the plugin still starts.
+const { getSpotAnims } = me;
+(me as any).getSpotAnims = undefined;
+void (plugin as any).startUp().catch((error: unknown) => { console.error(error); process.exit(1); });
+me.getSpotAnims = getSpotAnims;
 void (plugin as any).startUp();
 fresh();
 drop(1, 2, 5_000_000);

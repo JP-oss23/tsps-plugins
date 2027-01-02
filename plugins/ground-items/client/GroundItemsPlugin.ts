@@ -4,9 +4,10 @@ import { ClientState } from "../../ClientState";
 import { getClientCycle, getServerTickPhaseNow } from "../../../network/serverConnection/timing";
 import { getItemPricesRevision, guidePrice } from "../../../network/serverConnection/domain/itemPrices";
 import type {
-    ConfigChanged, ItemDespawned, ItemQuantityChanged, ItemSpawned, MenuEntryAdded, MenuOpened,
+    ConfigChanged, GameStateChanged, ItemDespawned, ItemQuantityChanged, ItemSpawned, MenuEntryAdded,
 } from "@runelite/api/events";
-import type { MenuEntry } from "@runelite/api/Menu";
+import { GameState } from "@runelite/api/GameState";
+import type { Menu, MenuEntry } from "@runelite/api/Menu";
 import { MenuAction } from "@runelite/api/MenuAction";
 import type { Tile } from "@runelite/api/Tile";
 import type { TileItem } from "@runelite/api/TileItem";
@@ -78,7 +79,7 @@ export class GroundItemsPlugin extends Plugin {
     };
 
     static config = GroundItemsConfig;
-    static subscribe = { onItemSpawned: {}, onItemDespawned: {}, onItemQuantityChanged: {}, onMenuEntryAdded: {}, onMenuOpened: {} };
+    static subscribe = { onItemSpawned: {}, onItemDespawned: {}, onItemQuantityChanged: {}, onMenuEntryAdded: {}, onPostMenuSort: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(GroundItemsConfig);
@@ -153,6 +154,11 @@ export class GroundItemsPlugin extends Plugin {
         this.hotKeyPressed = false;
         this.hideAll = false;
         this.textBox = this.hiddenBox = this.highlightBox = undefined;
+    }
+
+    onGameStateChanged(event: GameStateChanged): void {
+        // The scene lets go of its items without an event. Those still there come again when it is back.
+        if (event.getGameState() !== GameState.LOGGED_IN) this.lootbeams.clear();
     }
 
     onConfigChanged(event: ConfigChanged): void {
@@ -419,13 +425,14 @@ export class GroundItemsPlugin extends Plugin {
         }
     }
 
-    onMenuOpened(event: MenuOpened): void {
+    onPostMenuSort(): void {
+        const menu = this.runeLite.getMenu();
         if (this.config.collapseEntries()) {
-            const entries = event.getMenuEntries();
+            const entries = menu.getMenuEntries();
             const collapsed = collapse(entries);
-            if (collapsed.length < entries.length) event.setMenuEntries(collapsed);
+            if (collapsed.length < entries.length) menu.setMenuEntries(collapsed);
         }
-        if (ClientState.isShiftPressed()) this.addColorMenus(event.getMenuEntries());
+        if (ClientState.isShiftPressed()) this.addColorMenus(menu);
     }
 
     private menuItem(entry: MenuEntry): GroundItem | undefined {
@@ -436,7 +443,8 @@ export class GroundItemsPlugin extends Plugin {
     }
 
     /** Shift + right-click Examine on a ground item: the Color submenu, just above it. */
-    private addColorMenus(entries: MenuEntry[]): void {
+    private addColorMenus(menu: Menu): void {
+        const entries = menu.getMenuEntries();
         // From the top, so an index still counts once an entry is added above it.
         for (let i = entries.length - 1; i >= 0; i--) {
             if (entries[i].getType() !== MenuAction.EXAMINE_ITEM_GROUND) continue;
@@ -448,7 +456,7 @@ export class GroundItemsPlugin extends Plugin {
                 const color = this.itemColors.get(other.itemId);
                 if (color !== undefined) inUse.push(color);
             }
-            const submenu = this.runeLite.getMenu().createMenuEntry(i + 1)
+            const submenu = menu.createMenuEntry(i + 1)
                 .setOption("Color").setTarget(entries[i].getTarget()).setType(MenuAction.RUNELITE).createSubMenu();
             const add = (option: string, onClick: () => void) =>
                 submenu.createMenuEntry(0).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
