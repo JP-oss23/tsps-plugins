@@ -4,7 +4,7 @@ import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ClientToolbar } from "@runelite/client/ui/ClientToolbar";
 import type { NavigationButton } from "@runelite/client/ui/NavigationButton";
 import { GameState } from "@runelite/api/GameState";
-import { PRAYERBOOK, TOPLEVEL, TOPLEVEL_OSM, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC } from "@runelite/api/gameval/InterfaceID";
+import { ORBS, ORBS_NOMAP, ORBS_OSM, ORBS_OSM_NOMAP, PRAYERBOOK, TOPLEVEL, TOPLEVEL_OSM, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC } from "@runelite/api/gameval/InterfaceID";
 import { MenuAction } from "@runelite/api/MenuAction";
 import type { ConfigChanged, GameStateChanged, MenuOptionClicked, PluginMessage } from "@runelite/api/events";
 import { ClientState } from "../../ClientState";
@@ -37,7 +37,12 @@ import { FOG_DISTANCE_PRESETS, FOG_RATE_PRESETS, NPC_DENSITIES, type NpcDensity 
 const CHANNEL = "distant-world";
 const WIDGET_OPERATIONS: ReadonlySet<MenuAction> = new Set([MenuAction.WIDGET_TYPE_1, MenuAction.WIDGET_TYPE_4, MenuAction.WIDGET_TYPE_5,
     MenuAction.CC_OP, MenuAction.CC_OP_LOW_PRIORITY]);
-const TABS_AND_PRAYERS: ReadonlySet<number> = new Set([TOPLEVEL, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC, TOPLEVEL_OSM, PRAYERBOOK]);
+/** Buttons that leave a walk alone, as in the game: the tabs, the prayers, and the orbs with quick prayers and the XP counter. */
+const TABS_PRAYERS_AND_ORBS: ReadonlySet<number> = new Set([TOPLEVEL, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC, TOPLEVEL_OSM, PRAYERBOOK,
+    ORBS, ORBS_NOMAP, ORBS_OSM, ORBS_OSM_NOMAP]);
+/** Cancel, and the options of plugins, this one's included: they do nothing in the game. */
+const NOT_THE_GAMES: ReadonlySet<MenuAction> = new Set([MenuAction.CANCEL, MenuAction.RUNELITE_WIDGET, MenuAction.RUNELITE_HIGH_PRIORITY, MenuAction.RUNELITE,
+    MenuAction.RUNELITE_OVERLAY, MenuAction.RUNELITE_OVERLAY_CONFIG, MenuAction.RUNELITE_PLAYER, MenuAction.RUNELITE_INFOBOX, MenuAction.RUNELITE_LOW_PRIORITY]);
 const MAX_POSE_UPDATES = 64;
 const POSE_INTERVAL_MS = 100;
 const REDUCED_SCENERY_RETENTION_MS = 5000;
@@ -311,12 +316,10 @@ export class DistantWorldPlugin extends Plugin {
         // Web clients before 0.1.322 call their own hook of this name, with a plain object.
         if (!("getMenuEntry" in event)) return;
         const type = event.getMenuAction();
-        // Cancel, and the options of plugins, this one's included, do nothing in the game.
-        if (this.dispatching || type === MenuAction.CANCEL || type === MenuAction.RUNELITE) return;
+        if (this.dispatching || NOT_THE_GAMES.has(type)) return;
         const runToggle = WIDGET_OPERATIONS.has(type) && /^(?:toggle|enable|disable) run$/i.test(event.getMenuOption().replace(/<[^>]*>/g, "").trim());
-        // Opening a tab or switching a prayer leaves a walk alone, as in the game.
-        const tabOrPrayer = WIDGET_OPERATIONS.has(type) && TABS_AND_PRAYERS.has(event.getParam1() >>> 16);
-        if (!runToggle && !tabOrPrayer) this.approach.cancel(undefined, true);
+        const leavesWalk = WIDGET_OPERATIONS.has(type) && TABS_PRAYERS_AND_ORBS.has(event.getParam1() >>> 16);
+        if (!runToggle && !leavesWalk) this.approach.cancel(undefined, true);
     }
     onClientTick(): void {
         if (!this.isStarted()) return;
