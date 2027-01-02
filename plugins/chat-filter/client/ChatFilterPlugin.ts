@@ -194,7 +194,8 @@ export class ChatFilterPlugin extends Plugin {
         // Before web client 0.1.328 the event has no line.
         if (!node || !COLLAPSIBLE_MESSAGETYPES.has(event.getType())) return;
         // remove and re-insert into map to move to end of list
-        const key = `${node.getName()}:${node.getValue()}`;
+        // The RuneLite format, when a line has one, is what chatFilterCheck is given here.
+        const key = `${node.getName()}:${node.getRuneLiteFormatMessage() ?? node.getValue()}`;
         const duplicate = this.duplicateChatCache.get(key) ?? { messageId: -1, count: 0 };
         this.duplicateChatCache.delete(key);
         duplicate.count++;

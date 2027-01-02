@@ -149,6 +149,10 @@ export class ChatNotificationsPlugin extends Plugin {
             case DIALOG:
             case MESBOX:
                 return;
+            case ChatMessageType.CONSOLE:
+                // Don't notify for notification messages
+                if (name === "RuneLite") return;
+                break;
         }
         const localName = this.client.getLocalPlayer()?.getName() || null;
         if (PLAYER_CHAT_TYPES.has(type) && localName !== null && toJagexName(removeTags(name)) === localName) {

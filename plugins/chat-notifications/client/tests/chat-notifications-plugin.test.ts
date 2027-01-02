@@ -95,10 +95,16 @@ sent.length = 0;
 shown(6, "dragon", "Bob");
 assert.deepEqual(sent, [], "your own outgoing PMs never notify");
 
+assert.equal(shown(43, "|a dragon was slain", "", "Group"), "|a <col=ef1020>dragon<col=000000> was slain", "a Group Ironman broadcast");
+sent.length = 0;
 // Group Ironman chat is clan chat with a mark before the text; the mark stays on the line.
 assert.equal(shown(41, "|hi cool guy", "Alice", "Group"), "|hi <col=000000><u>Cool Guy</u><col=7f0000>", "in clan chat's colours");
 assert.deepEqual(sent, ["[Group] Alice: hi cool guy"], "the notification is without the mark");
 sent.length = 0;
+
+// A notification from the client's own Notifier.
+assert.equal(shown(99, "a dragon", "RuneLite"), "a dragon", "not matched again");
+assert.deepEqual(sent, []);
 
 // A line another plugin changed first: the highlight goes into that text, the notification has the text as it came.
 for (const format of [false, true]) {
