@@ -118,12 +118,36 @@
             "description": "Adds the summoning skill and familiars."
         },
         {
+            "id": "custom-character-summary",
+            "name": "Custom Character Summary",
+            "author": "TSPS",
+            "category": "Interfaces",
+            "version": "1.0.0",
+            "description": "Add statistics, shortcuts and a combat XP toggle to the journal. Requires SideJournalDefaults."
+        },
+        {
+            "id": "custom-shops",
+            "name": "Custom Shops",
+            "author": "TSPS",
+            "category": "Interfaces",
+            "version": "1.0.0",
+            "description": "Open the world’s configured shops with ::shops. Uses data/definitions/custom-shops.json and respects area restrictions."
+        },
+        {
             "id": "distant-world",
             "name": "Distant World",
             "author": "TSPS",
             "category": "World",
             "version": "1.2.0",
             "description": "Set terrain distance and fog, and see animated previews of distant NPCs"
+        },
+        {
+            "id": "duel-staking",
+            "name": "Duel Staking",
+            "author": "TSPS",
+            "category": "Minigames",
+            "version": "1.0.0",
+            "description": "Offer items in legacy duels. Requires DuelArena with staking support."
         },
         {
             "id": "living-player",
@@ -134,12 +158,52 @@
             "description": "Characters that play the game for themselves: skills, quests, fights, shops and the Grand Exchange, each with its own goals and memory."
         },
         {
+            "id": "loot-tracker",
+            "name": "Loot Tracker",
+            "author": "TSPS",
+            "category": "Items",
+            "version": "1.1.0",
+            "description": "Track loot from kills, stalls and activities, and its estimated value"
+        },
+        {
+            "id": "max-hits",
+            "name": "Max Hits",
+            "author": "TSPS",
+            "category": "Combat",
+            "version": "1.0.0",
+            "description": "Use ::maxhits to inspect live melee, ranged and spell damage for your current equipment and levels."
+        },
+        {
             "id": "real-weather",
             "name": "Real Weather",
             "author": "TSPS",
             "category": "World",
             "version": "1.2.0",
             "description": "Regional weather, changing daylight, wet terrain, snow cover and interactive ground mist."
+        },
+        {
+            "id": "seasonal-rares",
+            "name": "Seasonal Rares",
+            "author": "TSPS",
+            "category": "Events",
+            "version": "1.0.0",
+            "description": "Run seasonal item claims with ::rares. Existing claims stay in data/saves/seasonal-rares.json."
+        },
+        {
+            "id": "teleport-interface",
+            "name": "Teleport Interface",
+            "author": "TSPS",
+            "category": "Interfaces",
+            "version": "1.0.0",
+            "description": "Browse destinations with ::teleports and use the world’s teleport rules."
+        },
+        {
+            "id": "timers",
+            "name": "Timers",
+            "author": "TSPS",
+            "category": "Combat",
+            "version": "1.1.0",
+            "description": "Attack, poison, freeze, antifire, teleblock, stamina and vengeance timers."
         },
         {
             "id": "voice-chat",
@@ -156,6 +220,14 @@
             "category": "Interfaces",
             "version": "1.2.0",
             "description": "Turn with WASD and press Enter to chat. Enable before login, then select WASD Camera in All Settings on supported worlds."
+        },
+        {
+            "id": "world-map-players",
+            "name": "World Map Players",
+            "author": "TSPS",
+            "category": "Tools",
+            "version": "1.0.0",
+            "description": "Shows admins the locations of players in yellow and bots in white while the world map is open."
         }
     ]
 }

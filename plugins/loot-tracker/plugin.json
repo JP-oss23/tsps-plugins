@@ -21,5 +21,11 @@
     "hasConfig": true,
     "icon": true,
     "sidebarIcon": true
+  },
+  "category": "Items",
+  "server": {
+    "name": "LootTracker",
+    "category": "Items",
+    "source": "server/plugins/interface/LootTracker.entry.js"
   }
 }

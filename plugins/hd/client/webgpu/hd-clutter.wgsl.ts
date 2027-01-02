@@ -8,7 +8,8 @@
  * never pops and no transparency sorting is needed. World Y points down.
  */
 
-import { HD_ATMOSPHERIC_FOG_WGSL, hdMistWgsl } from "./hd-lighting.wgsl";
+import { HD_ATMOSPHERIC_FOG_WGSL, hdGroundFogWgsl, hdMistWgsl } from "./hd-lighting.wgsl";
+import { HD_SKY_WGSL } from "./hd-sky.wgsl";
 import { SCENE_UNIFORMS_WGSL } from "../../../../render/webgpu/shaders/sceneUniforms.wgsl";
 import { SCENE_FOG_WGSL } from "../../../../render/webgpu/shaders/sceneFog.wgsl";
 
@@ -21,15 +22,19 @@ struct ClutterLight {
     ambient: vec4<f32>, // linear color and winter theme flag
     directional: vec4<f32>,
     lightDirection: vec4<f32>,
-    fogColor: vec4<f32>,
+    fogColor: vec4<f32>, // linear color and weather flag
     fog: vec4<f32>, // start, end (tiles), atmospheric density, camera height
     mist: vec4<f32>, // HdMist.ts u_hdMist
     fogBounds: vec4<f32>,
+    groundFog: vec4<f32>, // start and end height, opacity
+    sky: array<vec4<f32>, 12>, // HdSky.ts u_hdSky
 };
 
 @group(1) @binding(0) var<uniform> light: ClutterLight;
 ${hdMistWgsl("light.mist")}
+${hdGroundFogWgsl("light.groundFog", "vec3<f32>(scene.u_cameraPos.x, light.fog.w, scene.u_cameraPos.y)")}
 ${HD_ATMOSPHERIC_FOG_WGSL}
+${HD_SKY_WGSL}
 // Density is full up to DENSE_DISTANCE and falls to FAR_DENSITY by THIN_DISTANCE; blades then
 // shrink away between SHRINK_START and SHRINK_END. Mirrored in hd-clutter.ts.
 const DENSE_DISTANCE: f32 = 10.0;
@@ -92,9 +97,15 @@ fn vs_clutter(
         let camera = vec3<f32>(scene.u_cameraPos.x, light.fog.w, scene.u_cameraPos.y);
         fog = max(rangeFog, hdAtmosphericFog(world - camera, light.fog.y, light.fog.z));
     }
-    // The blades stand in the same low-lying mist as the ground, then the distance fog.
+    // The blades stand in the same low-lying mist as the ground, then its ground and distance fog in the sky's colour.
     color = mix(color, light.fogColor.rgb, hdMistAmount(world));
-    color = mix(color, light.fogColor.rgb, fog);
+    fog = 1.0 - (1.0 - fog) * (1.0 - hdGroundFogAmount(world));
+    var fogColor = mix(light.fogColor.rgb, vec3<f32>(0.25), min(light.sky[11].w, 1.0));
+    if (light.fogColor.w <= 0.5 && fog > 0.0001 && light.sky[0].w > 0.5) {
+        let camera = vec3<f32>(scene.u_cameraPos.x, light.fog.w, scene.u_cameraPos.y);
+        fogColor = hdSkyColor(light.sky, normalize(world - camera), 0.0);
+    }
+    color = mix(color, fogColor, fog);
 
     var out: ClutterOut;
     // gl-matrix clip coords are GL-style (z in [-w, w]); WebGPU wants [0, w].
