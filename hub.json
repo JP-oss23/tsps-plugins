@@ -323,15 +323,6 @@
             }
         },
         {
-            "id": "ghost-mounts",
-            "name": "Ghost Mounts",
-            "author": "GhostScape",
-            "version": "2.0.6",
-            "description": "Ride and fly with whistle-summoned companions, travel between destinations, and edit mounts and flight zones in Mount Studio. Requires matching TSPS server APIs and the companion client patch.",
-            "category": "Pets and mounts",
-            "server": true
-        },
-        {
             "id": "global-broadcasts",
             "name": "GlobalBroadcasts",
             "author": "noel_",
@@ -546,7 +537,7 @@
             "id": "living-player",
             "name": "Living Player",
             "author": "Budbomber",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "description": "Characters that play the game for themselves: skills, quests, fights, shops and the Grand Exchange, each with its own goals and memory.",
             "category": "Community",
             "server": true
@@ -639,12 +630,12 @@
             "id": "multi-lines",
             "name": "Multi-Lines",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Draws the borders of multicombat areas and the Wilderness level lines",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -771,12 +762,12 @@
             "id": "quest-helper",
             "name": "Quest Helper",
             "author": "Zoinkwiz",
-            "version": "1.2.0",
+            "version": "1.2.1",
             "description": "Shows quest steps, requirements and highlights. Bundled guides run locally. Additional guides depend on the world.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.2.0"
+                "version": "1.2.1"
             }
         },
         {
@@ -934,9 +925,33 @@
             "id": "summoning",
             "name": "Summoning",
             "author": "JP-oss23",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "description": "Adds the summoning skill and familiars.",
             "category": "Skills",
+            "server": true,
+            "assets": true,
+            "client": {
+                "mode": "optional",
+                "version": "1.0.3"
+            }
+        },
+        {
+            "id": "summoning-companies",
+            "name": "Summoning Companies",
+            "author": "JP-oss23",
+            "version": "1.0.0",
+            "description": "Summon small groups, from chickens (Summoning 10) to aviansies (94). How to play: 1) Make a company's pouch at the Summoning obelisk and click Summon. 2) Open the summoning tab and tick who should listen. 3) Click an order: Move, Attack, Gather or Bring, then click the target. Follow, Stay, Guard and Call work at once. 4) Upgrade pouches up to level 10 at an obelisk. 5) Buy the Orb of command from Pikkupstix to lead them from above. Needs Summoning 1.0.3+ and the client plugin Summoning.",
+            "category": "Pets and mounts",
+            "server": true,
+            "assets": true
+        },
+        {
+            "id": "summoning-mounts",
+            "name": "Summoning Mounts",
+            "author": "JP-oss23",
+            "version": "1.0.0",
+            "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs Summoning 1.0.3+ and the client plugin Summoning (see README).",
+            "category": "Pets and mounts",
             "server": true,
             "assets": true
         },

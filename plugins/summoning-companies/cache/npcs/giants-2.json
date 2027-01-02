@@ -1,0 +1,1 @@
+{"copyFrom":2090,"fields":{"name":"Giant","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:giants-head"],"desc":"You are about as tall as its knee."}}

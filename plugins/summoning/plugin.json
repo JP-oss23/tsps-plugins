@@ -2,7 +2,7 @@
   "id": "summoning",
   "name": "Summoning",
   "author": "JP-oss23",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Adds the summoning skill and familiars.",
   "category": "Skills",
   "server": {
@@ -2628,5 +2628,27 @@
       "g1522": "graphics/g1522",
       "g1523": "graphics/g1523"
     }
+  },
+  "client": {
+    "configKey": "summoningplugin",
+    "entry": "SummoningPlugin",
+    "keywords": [
+      "summoning",
+      "familiar",
+      "mount",
+      "dragon",
+      "flying",
+      "companies",
+      "orb"
+    ],
+    "tags": [
+      "Skills",
+      "Combat",
+      "Camera",
+      "Controls"
+    ],
+    "hasConfig": false,
+    "icon": false,
+    "mode": "optional"
   }
 }
