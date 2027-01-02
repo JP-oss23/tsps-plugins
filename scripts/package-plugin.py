@@ -88,6 +88,23 @@ def package_plugin(plugin_id, expected_version=None):
         entry = subprocess.check_output(
             ["node", ROOT / "scripts" / "bundle-source.mjs", directory, source]
         )
+    if "botPlans" in manifest:
+        plans = []
+        ids = manifest["botPlans"]
+        if not isinstance(ids, list):
+            raise ValueError("botPlans must be a list")
+        declared = set()
+        for plan_id in ids:
+            if not isinstance(plan_id, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", plan_id):
+                raise ValueError("Invalid bot plan id")
+            if plan_id.endswith("_solo") or plan_id in declared:
+                raise ValueError(f"Reserved or duplicate bot plan id {plan_id}")
+            declared.add(plan_id)
+            plan = json.loads((directory / "plans" / f"{plan_id}.json").read_text(encoding="utf-8"))
+            if plan.get("id") != plan_id or not plan.get("rows"):
+                raise ValueError(f"Invalid bot plan {plan_id}")
+            plans.append(plan)
+        manifest["botPlans"] = plans
     manifest.pop("config", None)
     config = json.loads(subprocess.check_output(
         ["node", ROOT / "scripts" / "plugin-config.cjs", "-", manifest.get("category", "Community")], input=entry
