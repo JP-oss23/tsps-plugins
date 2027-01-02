@@ -526,14 +526,15 @@ vec3 shadeWater(`);
         vec3 edge = smoothstep(vec3(0.0), max(fwidth(v_hdTriangleCorner) * 0.8, vec3(0.000001)), v_hdTriangleCorner);
         surface *= min(min(edge.x, edge.y), edge.z);
     }` : ""}
-    if (u_hdEnabled && ${water ? "!isFloorWater" : "true"}) {
-        float groundFog = smoothstep(0.0, 1.0, (v_hdPosition.y - u_hdGroundFog.x) / min(-0.001, u_hdGroundFog.y - u_hdGroundFog.x)) *
-            u_hdGroundFog.z * sceneFogHeight(v_hdPosition.y);
-        surface = mix(surface, stormFog, groundFog);
-    }
     // Low-lying mist settles over everything in the hollow, floor water included.
     if (u_hdEnabled) surface = mix(surface, stormFog, hdMistAmount(v_hdPosition));
     fog = max(fog, hdDistanceFog);
+    if (u_hdEnabled) {
+        // So does the ground fog. It takes the sky's colour with the distance fog, or the weather's.
+        float groundFog = hdGroundFogAmount(v_hdPosition);
+        if (u_hdWeatherLighting) surface = mix(surface, stormFog, groundFog);
+        else fog = 1.0 - (1.0 - fog) * (1.0 - groundFog);
+    }
     if (u_hdEnabled && !u_hdWeatherLighting && u_hdSky[0].w > 0.5 && fog > 0.0) {
         vec3 skyDir = normalize(v_hdPosition - hdCameraPosition());
         float skyVisibility = smoothstep(0.85, 1.0, fog);
