@@ -40,8 +40,8 @@ const WIDGET_OPERATIONS: ReadonlySet<MenuAction> = new Set([MenuAction.WIDGET_TY
 /** Buttons that leave a walk alone, as in the game: the tabs, the prayers, and the orbs with quick prayers and the XP counter. */
 const TABS_PRAYERS_AND_ORBS: ReadonlySet<number> = new Set([TOPLEVEL, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC, TOPLEVEL_OSM, PRAYERBOOK,
     ORBS, ORBS_NOMAP, ORBS_OSM, ORBS_OSM_NOMAP]);
-/** Cancel, and the options of plugins, this one's included: they do nothing in the game. */
-const NOT_THE_GAMES: ReadonlySet<MenuAction> = new Set([MenuAction.CANCEL, MenuAction.RUNELITE_WIDGET, MenuAction.RUNELITE_HIGH_PRIORITY, MenuAction.RUNELITE,
+/** Cancel, selecting a spell, an item or the Wiki button, and the options of plugins, this one's included: the server hears of none. */
+const NOT_THE_GAMES: ReadonlySet<MenuAction> = new Set([MenuAction.CANCEL, MenuAction.WIDGET_TARGET, MenuAction.RUNELITE_WIDGET, MenuAction.RUNELITE_HIGH_PRIORITY, MenuAction.RUNELITE,
     MenuAction.RUNELITE_OVERLAY, MenuAction.RUNELITE_OVERLAY_CONFIG, MenuAction.RUNELITE_PLAYER, MenuAction.RUNELITE_INFOBOX, MenuAction.RUNELITE_LOW_PRIORITY]);
 const MAX_POSE_UPDATES = 64;
 const POSE_INTERVAL_MS = 100;
