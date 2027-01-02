@@ -4,7 +4,7 @@ A port of RuneLite 1.13.3's Ground Markers. Install it from the Plugin hub, then
 
 ## Marking
 
-Hold **Shift** and right-click a tile. Just above "Walk here":
+Hold **Shift** and right-click a tile. Below "Walk here":
 
 - **Mark Tile** / **Unmark Tile**: marks it in the tile colour from the settings.
 - On a marked tile:

@@ -9,8 +9,11 @@ import { ClientPluginManager } from "../game/plugins/ClientPluginManager";
 import { NpcIndicatorsConfig } from "../game/plugins/npcindicators/NpcIndicatorsConfig";
 import { NpcIndicatorsPlugin } from "../game/plugins/npcindicators/NpcIndicatorsPlugin";
 import { MenuTargetType } from "../rs/MenuEntry";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import { bindNpcEvents } from "../runelite/impl/NpcEventSource";
+import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, setMenuEventHooks } from "../ui/menu/menuEvents";
 import { GLRenderer } from "../widgets/gl/renderer";
 
 const SHIFT = 81;
@@ -96,6 +99,8 @@ async function main(): Promise<void> {
     set("npcToHighlight", "Goblin");
     const plugin = new NpcIndicatorsPlugin(client);
     const pluginBus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, pluginBus) };
+    setMenuEventHooks(client.runeLite.menus);
     pluginBus.register(plugin);
     bindNpcEvents(npcs, (event) => pluginBus.post(event));
     await plugin.start();
@@ -120,48 +125,53 @@ async function main(): Promise<void> {
     assert.equal(minimapFrame[2].length, 1, "one minimap dot");
 
     // Shift + right-click Examine: Tag options above Examine.
-    const menuFor = (index: number, name: string): SimpleMenuEntry[] => [
-        { option: "Attack", target: `<col=ffff00>${name}<col=00ff00>  (level-2)`, targetType: MenuTargetType.NPC, npcServerId: index },
-        { option: "Examine", target: `<col=ffff00>${name}<col=00ff00>  (level-2)`, targetType: MenuTargetType.NPC, npcServerId: index },
-        { option: "Cancel", target: "" },
-    ];
-    const world = { surface: "world", menu: true } as const;
+    const menuFor = (index: number, targetName: string): SimpleMenuEntry[] => {
+        const npc = { targetId: -1, targetType: MenuTargetType.NPC, targetName, targetLevel: 2, npcServerId: index };
+        return worldEntriesToSimple([
+            { option: "Cancel", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+            { ...npc, option: "Examine", opcode: 1003 },
+            { option: "Walk here", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+            { ...npc, option: "Attack", opcode: 10 },
+        ]);
+    };
+    const click = (row: SimpleMenuEntry) => clickMenuEntry(row, () => row.onClick?.());
+    const sub = (menu: SimpleMenuEntry[], option: string) => menu.find((e) => e.option === option)!.subEntries!;
     ClientState.setKeybindState(SHIFT, false);
-    assert.deepEqual(plugin.transformMenuEntries(menuFor(12, "Chicken"), world).map((e) => e.option),
-        ["Attack", "Examine", "Cancel"], "no Shift: no tag options");
+    assert.deepEqual(menuFor(12, "Chicken").map((e) => e.option),
+        ["Attack", "Walk here", "Examine", "Cancel"], "no Shift: no tag options");
     ClientState.setKeybindState(SHIFT, true);
-    let menu = plugin.transformMenuEntries(menuFor(11, "Goblin"), world);
-    assert.deepEqual(menu.map((e) => e.option), ["Attack", "Tag", "Un-tag-All", "Tag color", "Tag style", "Examine", "Cancel"]);
-    assert.deepEqual(menu[3].subEntries!.map((e) => e.option),
+    let menu = menuFor(11, "Goblin");
+    assert.deepEqual(menu.map((e) => e.option), ["Attack", "Walk here", "Tag", "Un-tag-All", "Tag color", "Tag style", "Examine", "Cancel"]);
+    assert.deepEqual(sub(menu, "Tag color").map((e) => e.option),
         ["<col=ff0000>Set color", "<col=00ff00>Set color", "<col=0000ff>Set color", "<col=ffff00>Set color", "<col=ff00ff>Set color", "Pick color"]);
-    assert.deepEqual(menu[4].subEntries!.map((e) => e.option),
+    assert.deepEqual(sub(menu, "Tag style").map((e) => e.option),
         ["Hull", "Tile", "True tile", "South-west tile", "South-west true tile", "Outline"]);
-    menu = plugin.transformMenuEntries(menuFor(12, "Chicken"), world);
-    assert.deepEqual(menu.map((e) => e.option), ["Attack", "Tag", "Tag-All", "Examine", "Cancel"]);
+    menu = menuFor(12, "Chicken");
+    assert.deepEqual(menu.map((e) => e.option), ["Attack", "Walk here", "Tag", "Tag-All", "Examine", "Cancel"]);
 
     // Tag the chicken by index; colour and style are per NPC id.
-    menu[1].onClick!();
+    click(menu.find((e) => e.option === "Tag")!);
     assert.ok(plugin.npcTags.has(12) && plugin.highlightedNpcs.has(chicken));
-    menu = plugin.transformMenuEntries(menuFor(12, "Chicken"), world);
-    assert.equal(menu[1].option, "Un-tag");
-    menu[3].subEntries![0].onClick!();
+    menu = menuFor(12, "Chicken");
+    assert.equal(menu[2].option, "Un-tag");
+    click(sub(menu, "Tag color")[0]);
     assert.equal(config.getConfiguration("npcindicators", `highlightcolor_${CHICKEN}`), "#ff0000");
     assert.equal(plugin.highlightedNpcs.get(chicken)!.color, 0xff0000);
-    menu = plugin.transformMenuEntries(menuFor(12, "Chicken"), world);
-    assert.equal(menu[3].subEntries![0].option, "<col=ff0000>Set color", "colours in use come first");
-    assert.equal(menu[3].subEntries!.at(-1)!.option, "Reset");
-    menu[4].subEntries!.find((e) => e.option === "Outline")!.onClick!();
+    menu = menuFor(12, "Chicken");
+    assert.equal(sub(menu, "Tag color")[0].option, "<col=ff0000>Set color", "colours in use come first");
+    assert.equal(sub(menu, "Tag color").at(-1)!.option, "Reset");
+    click(sub(menu, "Tag style").find((e) => e.option === "Outline")!);
     assert.equal(config.getConfiguration("npcindicators", `tagstyle_${CHICKEN}`), "outline");
     assert.deepEqual(plugin.npcOutlines().map((o) => o.serverId), [12], "only the outline-styled NPC");
     assert.equal(plugin.highlightedNpcs.get(chicken)!.flags.hull, false, "a tag style replaces the global styles");
 
     // Tag-All edits the list; Un-tag-All removes the name.
-    menu = plugin.transformMenuEntries(menuFor(12, "Chicken"), world);
-    menu.find((e) => e.option === "Tag-All")!.onClick!();
+    menu = menuFor(12, "Chicken");
+    click(menu.find((e) => e.option === "Tag-All")!);
     assert.equal(config.getConfiguration("npcindicators", "npcToHighlight"), "Goblin,Chicken");
     plugin.rebuild(); // ConfigChanged, as the client's bus delivers it
-    menu = plugin.transformMenuEntries(menuFor(12, "Chicken"), world);
-    menu.find((e) => e.option === "Un-tag-All")!.onClick!();
+    menu = menuFor(12, "Chicken");
+    click(menu.find((e) => e.option === "Un-tag-All")!);
     assert.equal(config.getConfiguration("npcindicators", "npcToHighlight"), "Goblin");
     plugin.rebuild();
     assert.ok(plugin.highlightedNpcs.has(chicken), "still tagged by index");
@@ -169,15 +179,15 @@ async function main(): Promise<void> {
 
     // Menu recolouring of highlighted NPCs.
     set("highlightMenuStyle", "NAME");
-    menu = plugin.transformMenuEntries(menuFor(11, "Goblin"), world);
-    assert.equal(menu[0].target, "<col=00ffff>Goblin<col=00ff00>  (level-2)");
+    menu = menuFor(11, "Goblin");
+    assert.equal(menu[0].target, "<col=00ffff>Goblin<col=ffff00>  (level-2)");
 
     // Dead NPCs: not drawn, menu in the dead colour.
     plugin.onHealthBar({ type: "npc", serverId: 11, bar: { id: 0, health: 0, health2: 0 } });
     assert.ok(plugin.isDying(goblin));
     assert.ok(!plugin.shouldDraw(plugin.highlightedNpcs.get(goblin)!));
     set("deadNpcMenuColor", 0xff808080);
-    menu = plugin.transformMenuEntries(menuFor(11, "Goblin"), world);
+    menu = menuFor(11, "Goblin");
     assert.equal(menu[0].target, "<col=808080>Goblin  (level-2)");
     set("ignoreDeadNpcs", false);
     assert.ok(plugin.shouldDraw(plugin.highlightedNpcs.get(goblin)!));
@@ -205,9 +215,11 @@ async function main(): Promise<void> {
     assert.deepEqual(plugin.overlays.map((o) => o.signature()), ["", ""]);
     assert.deepEqual(plugin.npcOutlines(), []);
     client.gameState = 30;
+    ClientState.setKeybindState(SHIFT, true);
+    pluginBus.unregister(plugin);
     await plugin.stop();
     assert.equal(plugin.npcTags.size, 0);
-    assert.equal(plugin.transformMenuEntries(menuFor(12, "Chicken"), world).length, 3);
+    assert.equal(menuFor(12, "Chicken").length, 4, "nothing once stopped");
     void NpcSpawned;
 }
 

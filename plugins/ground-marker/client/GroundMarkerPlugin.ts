@@ -1,15 +1,14 @@
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, MenuEntryAdded } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
 import type { ConfigOf } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { MenuManager } from "@runelite/client/menus/MenuManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import { MenuTargetType } from "../../../rs/MenuEntry";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
 import {
@@ -48,12 +47,14 @@ export class GroundMarkerPlugin extends Plugin {
     };
 
     static config = GroundMarkerConfig;
+    static subscribe = { onMenuEntryAdded: {} };
 
     private readonly configManager: ConfigManager;
     readonly config: ConfigOf<typeof GroundMarkerConfig>;
     readonly chatboxPanelManager: ChatboxPanelManager;
     readonly menuManager: MenuManager;
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
     readonly sharingManager: GroundMarkerSharingManager;
     private readonly overlays: WidgetOverlay[];
     /** The marked tiles in the loaded regions (RuneLite's points multimap). */
@@ -64,6 +65,7 @@ export class GroundMarkerPlugin extends Plugin {
     constructor(osrsClient?: OsrsClient, deps?: { configManager?: ConfigManager; chatboxPanelManager?: ChatboxPanelManager; menuManager?: MenuManager }) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.configManager = deps?.configManager ?? inject(ConfigManager);
         this.chatboxPanelManager = deps?.chatboxPanelManager ?? inject(ChatboxPanelManager);
         this.menuManager = deps?.menuManager ?? inject(MenuManager);
@@ -194,52 +196,30 @@ export class GroundMarkerPlugin extends Plugin {
     // ------------------------------------------------------------------ menu
 
     /**
-     * onMenuEntryAdded: with Shift held, Mark/Unmark, Label and Color for the tile under "Walk here".
-     * Not with Ctrl too: Ctrl+Shift+click is the staff teleport, which needs "Walk here" on top.
+     * With Shift held, Mark/Unmark, Label and Color for the tile under "Walk here". Not with Ctrl too:
+     * Ctrl+Shift+click is the staff teleport, and "Mark" is the left click on web clients up to 0.1.334.
      */
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (context.surface !== "world" || !this.isStarted() || !ClientState.isShiftPressed()) return entries;
-        if (ClientState.isCtrlPressed()) return entries;
-        const walkIndex = entries.findIndex((e) => e.option === "Walk here");
-        if (walkIndex < 0) return entries;
-        const walk = entries[walkIndex];
-        if (walk.mapX === undefined || walk.mapY === undefined) return entries;
-        const sceneTile = { x: ClientState.baseX + walk.mapX, y: ClientState.baseY + walk.mapY, plane: this.playerPlane() };
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        if (event.getType() !== MenuAction.WALK || !ClientState.isShiftPressed() || ClientState.isCtrlPressed()) return;
+        const sceneTile = { x: ClientState.baseX + event.getActionParam0(), y: ClientState.baseY + event.getActionParam1(), plane: this.playerPlane() };
         const worldPoint = fromLocalInstance(this.instanceScene(), sceneTile);
         const regionId = regionIdOf(worldPoint.x, worldPoint.y);
         const regionPoints = this.getPoints(regionId);
         const here: GroundMarkerPoint = { regionId, regionX: regionLocal(worldPoint.x), regionY: regionLocal(worldPoint.y), z: worldPoint.plane };
         const existing = regionPoints.find((p) => samePoint(p, here));
 
-        const added: SimpleMenuEntry[] = [
-            this.entry(existing ? "Unmark" : "Mark", () => this.markTile(worldPoint)),
-        ];
-        if (existing) {
-            added.push(this.entry("Label", () => this.labelTile(existing)));
-            const color = this.entry("Color", () => {});
-            color.onClick = undefined;
-            const submenu: SimpleMenuEntry[] = [];
-            // RuneLite adds each submenu entry at the top, so they show in reverse.
-            const add = (entry: SimpleMenuEntry) => submenu.unshift(entry);
-            if (regionPoints.length > 1) {
-                add({ option: "Reset all", target: "", onClick: () => this.promptResetAll(regionId, regionPoints) });
-            }
-            add({ option: "Pick", target: "", onClick: () => this.pickColor(existing) });
-            const existingColors: number[] = [];
-            for (const point of this.points) {
-                if (point.color !== undefined && !existingColors.includes(point.color)) existingColors.push(point.color);
-            }
-            for (const c of existingColors) {
-                if (c !== existing.color) add({ option: prependColorTag("Color", c), target: "", onClick: () => this.colorTile(existing, c) });
-            }
-            color.subEntries = submenu;
-            added.push(color);
+        const menu = this.runeLite.getMenu();
+        const add = (index: number, option: string) => menu.createMenuEntry(index).setOption(option).setTarget("Tile").setType(MenuAction.RUNELITE);
+        add(-1, existing ? "Unmark" : "Mark").onClick(() => this.markTile(worldPoint));
+        if (!existing) return;
+        add(-2, "Label").onClick(() => this.labelTile(existing));
+        const submenu = add(-3, "Color").createSubMenu();
+        const addColor = (option: string, onClick: () => void) => submenu.createMenuEntry(-1).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
+        if (regionPoints.length > 1) addColor("Reset all", () => this.promptResetAll(regionId, regionPoints));
+        addColor("Pick", () => this.pickColor(existing));
+        for (const color of new Set(this.points.map((point) => point.color))) {
+            if (color !== undefined && color !== existing.color) addColor(prependColorTag("Color", color), () => this.colorTile(existing, color));
         }
-        return [...entries.slice(0, walkIndex), ...added, ...entries.slice(walkIndex)];
-    }
-
-    private entry(option: string, onClick: () => void): SimpleMenuEntry {
-        return { option, target: "Tile", targetType: MenuTargetType.NONE, onClick };
     }
 
     markTile(worldPoint: WorldPoint): void {
