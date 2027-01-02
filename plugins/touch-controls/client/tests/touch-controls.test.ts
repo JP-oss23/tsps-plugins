@@ -11,8 +11,9 @@ import { findBlockingTarget, type TouchTargetWorld } from "../game/plugins/touch
 import { GameState } from "../game/login/GameState";
 import { MenuOpcode } from "../ui/menu/MenuState";
 import { ClientState } from "../game/ClientState";
-import { setMenuTransform } from "../ui/menu/menuTransforms";
-import { applyMenuSwaps } from "../game/plugins/menuswapper/menuSwaps";
+import { setMenuEventHooks } from "../ui/menu/menuEvents";
+import { MenuFixture } from "./menuFixture";
+import { MenuSwapperPlugin } from "../game/plugins/menuswapper/MenuSwapperPlugin";
 import { npcOpsVisibility } from "../game/NpcOpsVisibility";
 import { groundObjOpsVisibility } from "../game/GroundObjOpsVisibility";
 
@@ -301,12 +302,18 @@ const refusal = (fromX: number, fromY: number, toX: number, toY: number): Contin
     assert.equal(plugin.getUiState().action?.options[0].target, "Cow", "the same NPC focuses once the scene is up");
 }
 
+/** Turns Menu Entry Swapper on, with a Banker (type 90, index 5) in the scene. */
+function swapBanker(swaps: Record<string, { option: string; name: string; op?: number }>): () => void {
+    const game = new MenuFixture();
+    game.npc("Banker", 90, 5, ["Talk-to", null, "Bank", "Collect", null]);
+    game.bus.register(new MenuSwapperPlugin({ load: () => ({ swaps }), save: () => {} }, game.client));
+    return () => setMenuEventHooks(undefined);
+}
+
 // The button follows Menu Entry Swapper: a saved left-click swap is the tap, first in the list.
 {
     const swaps = { "npc:90": { option: "Bank", name: "Banker" } };
-    setMenuTransform((entries, context) => applyMenuSwaps(entries, { ...context, isShiftHeld: false },
-        { enabled: true, swaps, shiftSwaps: {} },
-        () => {}));
+    const stop = swapBanker(swaps);
     const { client } = makeClient({
         playerEcs: { getIndexForServerId: () => 0, getX: () => 64, getY: () => 64, getLevel: () => 0 },
         sceneGeometry: { locsAtTile: () => [] },
@@ -320,15 +327,13 @@ const refusal = (fromX: number, fromY: number, toX: number, toY: number): Contin
     const plugin = touchControls(client);
     plugin.onClientTick();
     assert.deepEqual(plugin.getUiState().action?.options.map((o) => o.option), ["Bank", "Talk-to", "Collect"]);
-    setMenuTransform(undefined);
+    stop();
 }
 
 // A "Walk here" swap: the NPC's options go below Walk here, so the tap walks to its tile.
 {
     const swaps = { "npc:90": { option: "Walk here", name: "Banker", op: -1 } };
-    setMenuTransform((entries, context) => applyMenuSwaps(entries, { ...context, isShiftHeld: false },
-        { enabled: true, swaps, shiftSwaps: {} },
-        () => {}));
+    const stop = swapBanker(swaps);
     const sent: unknown[][] = [];
     const { client } = makeClient({
         playerEcs: { getIndexForServerId: () => 0, getX: () => 64 + 128 * 3, getY: () => 64 + 128 * 4, getLevel: () => 0 },
@@ -347,7 +352,7 @@ const refusal = (fromX: number, fromY: number, toX: number, toY: number): Contin
     assert.deepEqual(focusOptions.map((o) => o.option), ["Walk here", "Bank", "Talk-to", "Collect"]);
     plugin.interact(focusOptions[0].id);
     assert.deepEqual(sent[0]?.slice(0, 3), [3 - ClientState.baseX, 4 - ClientState.baseY, MenuOpcode.WalkHere]);
-    setMenuTransform(undefined);
+    stop();
 }
 
 // Standing on ground items lists every stack's options, the last to land first; Take goes by stack.

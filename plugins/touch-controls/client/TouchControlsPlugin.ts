@@ -22,7 +22,7 @@ import { RS_TO_RADIANS } from "../../../rs/MathConstants";
 import { MOBILE_ROOT_INTERFACE } from "../../../rs/cs2/ClientType";
 import { mobileHudScale } from "../../widgets/MobileHudLayout";
 import { isMobilePortraitLayoutActive, PORTRAIT_COMPONENTS } from "../portraitmode/PortraitLayout";
-import { menuAction } from "../../../ui/menu/MenuAction";
+import { MENU_ACTION_DEPRIORITIZE_OFFSET, menuAction } from "../../../ui/menu/MenuAction";
 import { MenuOpcode } from "../../../ui/menu/MenuState";
 import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
 import { applyMenuTransform } from "../../../ui/menu/menuTransforms";
@@ -594,25 +594,31 @@ export class TouchControlsPlugin extends Plugin implements ClientPlugin {
      * transforms (Menu Entry Swapper's swaps): the first is the tap.
      */
     private menuOrder(target: TouchTarget): TouchAction["options"] {
-        // `identifier` carries each entry's place in target.options through the transforms.
-        const entries = target.options.map((o, identifier): SimpleMenuEntry => {
-            const entry = { option: o.option, target: target.name, actionIndex: o.actionIndex, identifier, onClick: () => {} };
+        // Plugins get copies of these entries. Each keeps its own onClick, which tells its place in target.options.
+        const places = new Map<unknown, number>();
+        const placed = (place: number) => {
+            const onClick = () => {};
+            places.set(onClick, place);
+            return onClick;
+        };
+        const entries = target.options.map((o, place): SimpleMenuEntry => {
+            const entry = { option: o.option, target: target.name, actionIndex: o.actionIndex, onClick: placed(place) };
             if (target.kind === "loc") return { ...entry, targetType: MenuTargetType.LOC, targetId: target.loc.id };
             if (target.kind === "npc") {
                 return { ...entry, targetType: MenuTargetType.NPC, targetId: target.typeId, npcServerId: target.serverId };
             }
-            const { stack, name, deprioritized } = target.options[identifier];
+            const { stack, name, deprioritized } = target.options[place];
             return { ...entry, target: name, targetType: MenuTargetType.OBJ, targetId: stack.itemId, deprioritized };
         });
         // Walk here, as the menu has it below the target's options: a "Walk here" swap (or an
         // option set to right-click) lowers them under it, and then it is the tap.
-        const walk: SimpleMenuEntry = { option: "Walk here", target: "", targetType: MenuTargetType.NONE, identifier: WALK_HERE_ID, onClick: () => {} };
+        const walk: SimpleMenuEntry = { option: "Walk here", target: "", targetType: MenuTargetType.NONE, onClick: placed(WALK_HERE_ID) };
         const withWalk = target.kind === "obj" ? entries : [...entries, walk];
-        const ordered = applyMenuTransform(withWalk, { surface: "world", menu: true })
-            .filter((e) => e.identifier === WALK_HERE_ID || (typeof e.identifier === "number" && e.identifier in target.options));
-        // Deprioritized entries sit below the rest, as in the menu.
-        const ids = [...new Set([...ordered.filter((e) => !e.deprioritized), ...ordered.filter((e) => e.deprioritized)]
-            .map((e) => e.identifier!))];
+        const transformed = applyMenuTransform(withWalk, { surface: "world", menu: true });
+        // Deprioritized entries sit below the rest, as in the menu. A swap to the top takes only the flag away, not the 2000 on the opcode.
+        const isLow = (e: SimpleMenuEntry) => e.deprioritized || (e.opcode ?? 0) >= MENU_ACTION_DEPRIORITIZE_OFFSET;
+        const ordered = [...transformed.filter((e) => !isLow(e)), ...transformed.filter(isLow)];
+        const ids = [...new Set(ordered.flatMap((e) => places.get(e.onClick) ?? []))];
         // Walk here is only kept as the tap; otherwise the button lists the target's options.
         const walkFirst = ids[0] === WALK_HERE_ID;
         return ids
