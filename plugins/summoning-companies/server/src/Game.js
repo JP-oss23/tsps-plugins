@@ -1,0 +1,47 @@
+"use strict";
+
+// What this plugin needs of the server it runs in: the numbers of its own things, and the server's code that it builds on. The numbers are
+// only known when the server says "cache:ready", so everything but the entry file loads after that.
+
+const FOLDERS = { sprites: "sprite", animations: "animation", graphics: "graphic", models: "model" };
+let api = null, idOf = null, services = null;
+
+/** "summoning:obelisk" or "summoning:sprites/orb" as its number. */
+function id(name) {
+  const [plugin, thing] = name.split(":"), [folder, alias] = thing.split("/");
+  if (alias) return idOf(`${plugin}:${alias}`, FOLDERS[folder]);
+  for (const kind of ["item", "npc", "object"]) {
+    try { return idOf(name, kind); } catch { /* not one of these */ }
+  }
+  return idOf(name);
+}
+
+function start(pluginApi, ready) {
+  api = pluginApi;
+  idOf = ready.idOf;
+}
+
+/** The parts of the server's own plugins (content:services). */
+function main() {
+  if (!services) {
+    const request = { services: null };
+    api.emitCustomEvent("content:services", request);
+    services = request.services;
+    if (!services) throw new Error("This server is too old for this plugin: it has no content:services");
+  }
+  return services;
+}
+
+let familiars = null;
+/** A service of the Summoning plugin, which this one adds familiars to: "Familiars", "Data", "Details" and so on. */
+function summoning(name) {
+  if (!familiars) {
+    const request = { services: null };
+    api.emitCustomEvent("summoning:services", request);
+    familiars = request.services;
+    if (!familiars) throw new Error("This plugin needs the Summoning plugin");
+  }
+  return familiars[name];
+}
+
+module.exports = { id, start, main, core: () => api.core, summoning };

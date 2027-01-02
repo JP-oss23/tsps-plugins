@@ -38,6 +38,7 @@ function services() {
     return [name, source[name]];
   })));
   return Object.freeze({
+    Companion: select(require("./summoning/Companion.Summoning.js"), ["isReady", "refusal", "send"]),
     Data: select(require("./summoning/Data.Summoning.js"), ["FAMILIARS", "number", "summoning", "animation", "graphic", "spawns"]),
     Details: select(require("./summoning/Details.Summoning.js"), ["openFamiliar", "openTab", "shareTab"]),
     Familiars: select(require("./summoning/Familiars.Summoning.js"), [
