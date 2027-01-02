@@ -1,0 +1,2465 @@
+{
+ "captured": "2026-12-18, slot 5, sdk.queries.diaryStates() on Bot 1025 (TSPS pin 60fd4f9290)",
+ "tasks": [
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Pick 5 bananas from the plantation located east of the volcano."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Use the rope swing to travel to the small island north-west of Karamja, where the moss giants are."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Mine some gold from the rocks on the north-west peninsula of Karamja."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Travel to Port Sarim via the dock, east of Musa Point."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Travel to Ardougne via the port near Brimhaven."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Explore Cairn Island to the west of Karamja."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Use the Fishing spots north of the banana plantation."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Collect 5 seaweed from anywhere on Karamja."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Attempt the TzHaar Fight Pits or Fight Cave."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "easy",
+   "text": "Kill a jogre in the Pothole dungeon."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Claim a ticket from the Agility Arena in Brimhaven."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Discover hidden wall in the dungeon below the volcano."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Visit the Isle of Crandor via the dungeon below the volcano."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Use Vigroy and Hajedy's cart service."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Earn 100% favour in the village of Tai Bwo Wannai."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Cook a spider on a stick."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Charter the Lady of the Waves from Cairn Isle to Port Khazard."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Cut a log from a teak tree."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Cut a log from a mahogany tree."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Catch a karambwan."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Exchange gems for a machete."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Use the gnome glider to travel to Karamja."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Grow a healthy fruit tree in the patch near Brimhaven."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Trap a horned graahk."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Chop the vines to gain deeper access to Brimhaven Dungeon."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Cross the lava using the stepping stones within Brimhaven Dungeon."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Climb the stairs within Brimhaven Dungeon."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Charter a ship from the shipyard in the far east of Karamja."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "medium",
+   "text": "Mine a red topaz from a gem rock."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Become the Champion of the Fight Pits."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Successfully kill a Ket-Zek in the Fight Caves."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Eat an oomlie wrap."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Craft some nature runes from Essence."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Cook a karambwan thoroughly."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Kill a deathwing in the dungeon under the Kharazi Jungle."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Use the crossbow shortcut south of the volcano."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Collect 5 palm leaves."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Be assigned a Slayer task by the Slayer Master in Shilo Village."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "hard",
+   "text": "Kill a metal dragon in Brimhaven Dungeon."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "elite",
+   "text": "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "elite",
+   "text": "Equip a Fire Cape or Infernal Cape in Mor Ul Rek."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "elite",
+   "text": "Check the health of a palm tree in Brimhaven."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "elite",
+   "text": "Create an antivenom potion whilst standing in the horse shoe mine."
+  },
+  {
+   "diary": "Karamja",
+   "tier": "elite",
+   "text": "Check the health of your Calquat tree patch."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Have Wizard Cromperty teleport you to the Rune Essence mine."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Steal a cake from the Ardougne market stalls."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Sell Silk to Silk trader in Ardougne for 60 coins each."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Use the altar in East Ardougne's church."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Go out fishing on the Fishing Trawler."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Enter the Combat Training Camp north of W. Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Have Tindel Marchant identify a Rusted Sword for you."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Use the Ardougne Lever to teleport to the Wilderness."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "View Aleck's Hunter Emporium in Yanille."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "easy",
+   "text": "Check what pets you have Insured with Probita in Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Enter the Unicorn pen in Ardougne zoo using Fairy rings."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Grapple over Yanille's south wall."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Harvest some strawberries from the Ardougne farming patch."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Cast the Ardougne Teleport spell."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Travel to Castlewars by Hot Air Balloon."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Claim buckets of sand from Bert in Yanille."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Catch any fish on the Fishing Platform."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Pickpocket the master farmer north of Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Collect some Nightshade from the Skavid Caves."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Kill a swordchick in the Tower of Life."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Equip Iban's upgraded staff or upgrade an Iban staff."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "medium",
+   "text": "Visit the Island East of the Necromancer's tower."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Recharge some Jewellery at the Totem in the Legends Guild."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Enter the Magic Guild."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Steal from a chest in Ardougne Castle."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Have a zookeeper put you in Ardougne Zoo's monkey cage."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Teleport to the Watchtower."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Catch a Red Salamander."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Check the health of a Palm tree near tree gnome village."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Pick some Poison Ivy berries from the patch south of Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Smith a Mithril platebody near Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Enter your POH from Yanille."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Smith a Dragon sq shield in West Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "hard",
+   "text": "Craft some Death runes from Essence."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Picklock the door to the basement of Yanille Agility Dungeon."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Pickpocket a Hero."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Make a rune crossbow yourself from scratch within Witchaven or Yanille."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Imbue a Salve amulet at Nightmare Zone, or equip a Salve amulet that was imbued there."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Pick some Torstol from the patch north of Ardougne."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Complete a lap of Ardougne's rooftop agility course."
+  },
+  {
+   "diary": "Ardougne",
+   "tier": "elite",
+   "text": "Cast Ice Barrage on another player within Castle Wars."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Find out what your family crest is from Sir Renitee."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Climb over the western Falador wall."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Browse Sarah's farm shop."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Get a Haircut or a Shave from the Falador Hairdresser."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Fill a bucket from the pump north of Falador west bank."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Kill a duck in Falador park."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Make a mind tiara."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Take the boat to Entrana."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Repair a broken strut in the Motherlode Mine."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Claim a security book from the Security guard at Port Sarim jail."
+  },
+  {
+   "diary": "Falador",
+   "tier": "easy",
+   "text": "Smith some Blurite Limbs on Doric's Anvil."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Light a Bullseye lantern at the Chemist's in Rimmington."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Telegrab some Wine of Zamorak at the Chaos Temple by the Wilderness."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Unlock the Crystal chest in Taverley"
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Place a Scarecrow in the Falador farming patch."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Kill a Mogre at Mudskipper Point."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Visit the Port Sarim Rat Pits."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Grapple up and then jump off the north Falador wall."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Pickpocket a Falador guard."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Mine some Gold ore at the Crafting Guild."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Squeeze through the crevice in the Dwarven mines."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Chop and burn some Willow logs in Taverley"
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Craft a fruit basket on the Falador Farm loom."
+  },
+  {
+   "diary": "Falador",
+   "tier": "medium",
+   "text": "Teleport to Falador."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Change your family crest to the Saradomin symbol."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Kill the Giant Mole beneath Falador park."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Complete a lap of the Falador rooftop agility course."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Enter the mining guild wearing a Prospector helmet."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Kill the Blue Dragon under the Heroes' Guild."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Crack a wall safe within Rogues Den."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Recharge your prayer in the Port Sarim church while wearing full Proselyte."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Enter the Warriors' Guild."
+  },
+  {
+   "diary": "Falador",
+   "tier": "hard",
+   "text": "Equip a dwarven helmet within the dwarven mines."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Purchase a White 2h Sword from Sir Vyvin."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Find at least 3 magic roots at once when digging up your magic tree in Falador."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Perform a skillcape or quest cape emote at the top of Falador Castle."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Jump over the strange floor in Taverley dungeon."
+  },
+  {
+   "diary": "Falador",
+   "tier": "elite",
+   "text": "Mix a Saradomin brew in Falador east bank."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Catch a Cerulean twitch."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Change your boots at Yrsa's Shoe Store."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Kill 5 Rock crabs."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Craft a tiara from scratch in Rellekka."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Browse the Stonemasons shop."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Collect 5 Snape grass on Waterbirth Island."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Steal from the Keldagrim crafting or baker's stall."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Fill a bucket with water at the Rellekka well."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Enter the Troll Stronghold."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "easy",
+   "text": "Chop and burn some oak logs in the Fremennik Province."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Slay a Brine rat."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Travel to the Snowy Hunter Area via Eagle."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Mine some coal in Rellekka."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Steal from the Rellekka Fish stalls."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Travel to Miscellania by Fairy ring."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Catch a Snowy knight."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Pick up your Pet Rock from your POH Menagerie."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Visit the Lighthouse from Waterbirth island."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "medium",
+   "text": "Mine some gold at the Arzinian mine."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Teleport to Trollheim."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Catch a Sabre-toothed Kyatt."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Mix a super defence potion in the Fremennik province."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Steal from the Keldagrim Gem Stall."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Craft a Neitiznot shield on Neitiznot."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Mine 5 Adamantite ores on Jatizso."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Obtain 100% support from your kingdom subjects."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Teleport to Waterbirth Island."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "hard",
+   "text": "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Kill each of the Dagannoth Kings."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Craft 56 astral runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Create a dragonstone amulet in the Neitiznot furnace."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Complete a lap of the Rellekka agility course."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Kill the generals of Armadyl, Bandos, Saradomin and Zamorak in the God Wars Dungeon."
+  },
+  {
+   "diary": "Fremennik",
+   "tier": "elite",
+   "text": "Slay a Spiritual mage within the Godwars Dungeon."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Catch a Mackerel at Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Buy a candle from the Chandler in Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Collect five Flax from the Seers' flax fields."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Play the Organ in Seers' Church."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Plant some Jute seeds in the patch north of McGrubor's Wood."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Have Galahad make you a cup of tea."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Defeat one of each elemental in the workshop."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Get a pet fish from Harry in Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Buy a Stew from the Seers' pub."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Speak to Sherlock."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "easy",
+   "text": "Cross the Coal truck log shortcut."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Complete a lap of the Barbarian agility course."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Enter the Ranging guild."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Use the grapple shortcut to get from the water obelisk to Catherby shore."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Catch and cook a Bass in Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Teleport to Camelot."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "String a Maple shortbow in Seers' Village bank."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Pick some Limpwurt root from the farming patch in Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Create a Mind helmet."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Kill a Fire Giant inside Baxtorian Waterfall."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Complete a wave of Barbarian Assault."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Steal from the chest in Hemenster."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Travel to McGrubor's Wood by Fairy Ring."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "medium",
+   "text": "Mine some coal near the coal trucks."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Catch a Leaping Sturgeon."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Complete a lap of the Seers' Village agility course."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Create a Yew Longbow from scratch around Seers' Village."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Enter the Seers' Village courthouse with piety turned on."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Charge a Water Orb."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Burn some Maple logs with a bow in Seers' Village."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Kill a Shadow Hound in the Shadow dungeon."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Kill a Mithril Dragon."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Purchase and equip a granite body from Barbarian Assault."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Have the Seers' estate agent decorate your house with Fancy Stone."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "hard",
+   "text": "Smith an Adamant spear at Otto's Grotto."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Read the Blackboard at Barbarian Assault after reaching level 5 in every role."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Pick some Dwarf weed from the herb patch at Catherby."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Mix a Stamina Mix on top of the Seers' Village bank."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Smith a Rune Hasta at Otto's Grotto."
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Construct a Pyre ship from Magic Logs.<col=800000>(Requires Chewed <col=800000>Bones.)<col=000000>"
+  },
+  {
+   "diary": "Kandarin",
+   "tier": "elite",
+   "text": "Teleport to Catherby."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Catch a Golden Warbler."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Mine 5 clay in the north-eastern desert."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Enter the Kalphite Hive."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Enter the Desert with a set of Desert robes equipped."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Kill a Vulture."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Have the Nardah Herbalist clean a Herb for you."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Collect 5 Potato Cactus from the Kalphite Hive."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Sell some artefacts to Simon Templeton."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Open the Sarcophagus in the first room of Pyramid Plunder."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Cut a desert cactus open to fill a waterskin."
+  },
+  {
+   "diary": "Desert",
+   "tier": "easy",
+   "text": "Travel from the Shantay Pass to Pollnivneach by Magic Carpet."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Climb to the summit of the Agility Pyramid."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Slay a desert lizard."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Catch an Orange Salamander."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Steal a feather from the Desert Phoenix."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Travel to Uzer via Magic Carpet."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Travel to the Desert via Eagle."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Pray at the Elidinis statuette in Nardah."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Create a combat potion in the desert."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Teleport to Enakhra's Temple with the Camulet."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Visit the Genie."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Teleport to Pollnivneach with a redirected teleport to house tablet."
+  },
+  {
+   "diary": "Desert",
+   "tier": "medium",
+   "text": "Chop some Teak logs near Uzer."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Knock out and pickpocket a Menaphite Thug."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Mine some Granite."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Refill your waterskins in the Desert using Lunar magic."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Kill the Kalphite Queen."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Complete a lap of the Pollnivneach agility course."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Slay a Dust Devil in the desert cave with a Slayer helmet equipped."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Defeat a Locust Rider with Keris."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Burn some yew logs on the Nardah Mayor's balcony."
+  },
+  {
+   "diary": "Desert",
+   "tier": "hard",
+   "text": "Create a Mithril Platebody in Nardah."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Bake a wild pie at the Nardah Clay Oven."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Cast Ice Barrage against a foe in the Desert."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Fletch some Dragon darts at the Bedabin Camp."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Speak to the KQ head in your POH."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Steal from the Grand Gold Chest in the final room of Pyramid Plunder."
+  },
+  {
+   "diary": "Desert",
+   "tier": "elite",
+   "text": "Restore at least 85 Prayer points when praying at the Altar in Sophanem."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Complete a lap of the Draynor Village agility course."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Slay a Cave bug beneath Lumbridge Swamp."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Have Sedridor teleport you to the Essence Mine."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Craft some water runes from Essence."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Learn your age from Hans in Lumbridge."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Pickpocket a man or woman in Lumbridge."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Chop and burn some oak logs in Lumbridge."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Kill a Zombie in Draynor Sewers."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Catch some Anchovies in Al Kharid."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Bake some Bread on the Lumbridge kitchen range."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Mine some Iron ore at the Al Kharid mine."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "easy",
+   "text": "Enter the H.A.M. Hideout."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Complete a lap of the Al Kharid agility course."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Grapple across the River Lum."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Purchase an upgraded device from Ava."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Travel to the Wizards' Tower by Fairy ring."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Cast the teleport to Lumbridge spell."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Catch some Salmon in Lumbridge."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Craft a coif in the Lumbridge cow pen."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Chop some willow logs in Draynor Village."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Pickpocket Martin the Master Gardener."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Get a slayer task from Chaeldar."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Catch an Essence or Eclectic impling in Puro-Puro."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "medium",
+   "text": "Craft some Lava runes at the fire altar in Al Kharid."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Cast Bones to Peaches in Al Kharid palace."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Squeeze past the jutting wall on your way to the cosmic altar."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Craft 56 Cosmic runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Travel from Lumbridge to Edgeville on a Waka Canoe."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Collect at least 100 Tears of Guthix in one visit."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Take the train from Dorgesh-Kaan to Keldagrim."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Purchase some Barrows gloves from the Lumbridge bank chest."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Pick some Belladonna from the farming patch at Draynor Manor."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Light your mining helmet in the Lumbridge castle basement."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Recharge your prayer at the Emir's Arena with Smite activated."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "hard",
+   "text": "Craft, string and enchant an Amulet of Power in Lumbridge."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Steal from a Dorgesh-Kaan rich chest."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Grapple across a pylon on the Dorgesh-Kaan Agility Course."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Chop some magic logs at the Mage Training Arena."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Smith an Adamant platebody down Draynor sewer."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Lumbridge & Draynor",
+   "tier": "elite",
+   "text": "Perform the Quest cape emote in the Wise Old Man's house."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Craft any Snelm from scratch in Morytania."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Cook a thin Snail on the Port Phasmatys range."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Get a slayer task from the Slayer Master in Canifis."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Kill a Banshee in the Slayer Tower."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Have Sbott in Canifis tan something for you."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Enter Mort Myre Swamp."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Kill a Ghoul."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Place a Scarecrow in the Morytania flower patch."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Offer some bonemeal at the Ectofuntus."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Kill a werewolf in its human form using the Wolfbane Dagger."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "easy",
+   "text": "Restore your prayer points at the nature altar."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Catch a swamp lizard."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Complete a lap of the Canifis agility course."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Obtain some Bark from a Hollow tree."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Travel to Dragontooth Isle."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Kill a Terror Dog."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Complete a game of trouble brewing."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Board the Swampy boat at the Hollows."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Make a batch of steel cannonballs at the Port Phasmatys furnace."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Kill a Fever Spider on Braindeath Island."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Use an ectophial to return to Port Phasmatys."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "medium",
+   "text": "Mix a Guthix Balance potion while in Morytania."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Enter the Kharyrll portal in your POH."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Climb the advanced spike chain within Slayer Tower."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Harvest some Watermelon from the Allotment patch on Harmony Island."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Chop and burn some mahogany logs on Mos Le'Harmless."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Complete a temple trek with a hard companion."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Kill a Cave Horror."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Harvest some Bittercap Mushrooms from the patch in Canifis."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Pray at the Altar of Nature with Piety activated."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Use the shortcut to get to the bridge over the Salve."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "hard",
+   "text": "Mine some Mithril ore in the Abandoned Mine."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Catch a shark in Burgh de Rott with your bare hands."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Cremate any Shade remains on a Magic or Redwood pyre."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Fertilize the Morytania herb patch using Lunar Magic."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Craft a Black dragonhide body in Canifis bank."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Kill an Abyssal demon in the Slayer Tower."
+  },
+  {
+   "diary": "Morytania",
+   "tier": "elite",
+   "text": "Loot the Barrows chest while wearing any complete barrows set."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Browse Thessalia's store."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Have Aubury teleport you to the Essence mine."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Mine some Iron in the south east mining patch near Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Make a normal plank at the Sawmill."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Enter the second level of the Stronghold of Security."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Jump over the fence south of Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Chop down a dying tree in the Lumber Yard."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Buy a newspaper."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Give a dog a bone!"
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Spin a bowl on the pottery wheel and fire it in the oven in Barb Village."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Speak to Haig Halen after obtaining at least 50 Kudos."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Craft some Earth runes from Essence."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Catch some trout in the River Lum at Barbarian Village."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "easy",
+   "text": "Steal from the Tea stall in Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Have the Apothecary in Varrock make you a strength potion."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Enter the Champions' Guild."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Select a colour for your kitten."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Use the spirit tree north of Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Perform the 4 emotes from the Stronghold of Security."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Enter the Tolna dungeon after completing A Soul's Bane."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Teleport to the digsite using a Digsite pendant."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Cast the teleport to Varrock spell."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Get a Slayer task from Vannaka."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Make 20 Mahogany Planks in one go."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Pick a White tree fruit."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Use the balloon to travel from Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "medium",
+   "text": "Complete a lap of the Varrock Agility course."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Speak to Orlando Smith when you have achieved 153 Kudos."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Make a Waka Canoe near Edgeville."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Teleport to Paddewwa."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Teleport to Barbarian Village with a skull sceptre."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Chop some yew logs in Varrock and burn them at the top of the Varrock church."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Have the Varrock estate agent decorate your house with Fancy Stone."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Collect at least 2 yew roots from the Tree patch in Varrock Palace."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Pray at the altar in Varrock palace with Smite active."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "hard",
+   "text": "Squeeze through an obstacle pipe in Edgeville dungeon."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "elite",
+   "text": "Create a super combat potion in Varrock west bank."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "elite",
+   "text": "Use Lunar magic to make 20 mahogany planks at the Lumberyard."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "elite",
+   "text": "Bake a summer pie in the Cooking Guild."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "elite",
+   "text": "Smith and fletch ten rune darts within Varrock."
+  },
+  {
+   "diary": "Varrock",
+   "tier": "elite",
+   "text": "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Cast Low Alchemy at the Fountain of Rune."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Enter the Wilderness from the Ardougne or Edgeville lever."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Pray at the Chaos Altar in Western Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Enter the Chaos Runecrafting temple."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Kill a Mammoth in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Kill an Earth Warrior in the Wilderness beneath Edgeville."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Restore some prayer points at the demonic ruins."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Enter the King Black Dragon's lair."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Collect 5 Red spiders' eggs from the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Mine some Iron ore in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Have the Mage of Zamorak teleport you to the Abyss."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "easy",
+   "text": "Equip any team cape in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Mine some Mithril ore in the wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Chop some yew logs from a fallen Ent."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Enter the Wilderness Godwars Dungeon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Complete a lap of the Wilderness Agility course."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Kill a Green Dragon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Kill an Ankou in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Charge an Earth Orb."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Kill a Bloodveld in the Wilderness Godwars Dungeon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Talk to the Emblem Trader in Edgeville about emblems."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Smith a Golden helmet in the Resource Area."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "medium",
+   "text": "Open the Muddy Chest in the lava maze."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Cast one of the 3 God spells against another player in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Charge an Air Orb."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Catch a Black Salamander in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Smith an Adamant scimitar in the Resource Area."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Kill a Lava Dragon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Kill the Chaos Elemental."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Kill the Crazy Arc. Chaos Fanatic & Scorpia."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Take the agility shortcut from Trollheim into the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Kill a Spiritual warrior in the Wilderness Godwars Dungeon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "hard",
+   "text": "Fish some Raw Lava Eel in the Wilderness."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Kill Callisto, Venenatis & Vet'ion."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Teleport to Ghorrock."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Fish and Cook a Dark Crab in the Resource Area."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Smith a rune scimitar from scratch in the Resource Area."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Steal from the Rogues' chest."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Slay a spiritual mage inside the wilderness Godwars Dungeon."
+  },
+  {
+   "diary": "Wilderness",
+   "tier": "elite",
+   "text": "Cut and burn some magic logs in the Resource Area."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Catch a Copper Longtail."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Complete a novice game of Pest Control."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Mine some Iron Ore near Piscatoris."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Complete a lap of the Gnome agility course."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Score a goal in a Gnomeball match."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Claim any Chompy bird hat from Rantz."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Teleport to Pest Control using the Minigame teleports."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Collect a swamp toad at the Gnome Stronghold."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Have Brimstail teleport you to the Essence Mine."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Fletch an Oak Shortbow in the Gnome Stronghold."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "easy",
+   "text": "Kill a Terrorbird in the Terrorbird enclosure."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Take the agility shortcut from the Grand Tree to Otto's Grotto."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Travel to the Gnome Stronghold by Spirit Tree."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Trap a Spined Larupia."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Fish some Bass on Ape Atoll."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Chop and burn some teak logs on Ape Atoll."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Complete an intermediate game of Pest Control."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Travel to the Feldip Hills by Gnome Glider."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Claim a Chompy bird hat from Rantz after registering at least 125 kills."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Travel from Eagles' Peak to the Feldip Hills by Eagle."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Make a Chocolate Bomb at the Grand Tree."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Complete a delivery for the Gnome Restaurant."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Turn your small crystal seed into a Crystal saw."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "medium",
+   "text": "Mine some Gold ore underneath the Grand Tree."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Kill an Elf with a Crystal bow."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Catch and cook a Monkfish in Piscatoris."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Complete a Veteran game of Pest Control."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Catch a Dashing Kebbit."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Complete a lap of the Ape Atoll agility course."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Chop and burn some Mahogany logs on Ape Atoll."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Mine some Adamantite ore in Tirannwn."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Check the health of your Palm tree in Lletya."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Claim a Chompy bird hat from Rantz after registering at least 300 kills."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Build an Isafdar painting in your POH Quest hall."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Kill Zulrah."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Teleport to Ape Atoll."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "hard",
+   "text": "Pickpocket a Gnome."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Fletch a Magic Longbow in Tirannwn."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Kill the Thermonuclear Smoke devil <col=800000>(Does not require task)<col=000000>."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Have Prissy Scilla protect your Magic tree."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Use the Elven overpass advanced cliffside shortcut."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Equip any complete void set."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Claim a Chompy bird hat from Rantz after registering at least 1000 kills."
+  },
+  {
+   "diary": "Western Provinces",
+   "tier": "elite",
+   "text": "Pickpocket an Elf."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Mine some Iron at the Mount Karuulm mine."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Kill a Sandcrab."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Hand in a book at the Arceuus Library."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Steal from a Hosidius Food Stall."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Browse the Warrens General Store."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Take a boat to Land's End."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Pray at the Altar in Kourend Castle."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Dig up some Saltpetre."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Enter your Player Owned House from Hosidius."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Do a lap of either tier of the Shayzien Agility Course."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Create a Strength potion in the Lovakengj Pub."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "easy",
+   "text": "Fish a Trout from the River Molch."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Travel to the Fairy Ring south of Mount Karuulm."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Kill a Lizardman."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Use Kharedst's memoirs to teleport to all five cities in Great Kourend."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Mine some Volcanic sulphur."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Enter the Farming Guild."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Switch to the Necromancy Spellbook at Tyss."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Repair a Piscarilius crane."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Deliver some intelligence to Captain Ginea."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Catch a Bluegill on Molch Island."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Use the boulder leap in the Arceuus essence mine."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Subdue the Wintertodt."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Catch a Chinchompa in the Kourend Woodland."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "medium",
+   "text": "Chop some Mahogany logs north of the Farming Guild."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Enter the Woodcutting Guild."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Smelt an Adamantite bar in The Forsaken Tower."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Kill a Lizardman Shaman in the Lizardman Temple."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Mine some Lovakite."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Plant some Logavano seeds at the Tithe Farm."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Kill a Zombie in the Shayzien Crypts."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Teleport to Xeric's Heart using Xeric's Talisman."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Deliver an artefact to Captain Khaled."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Kill a Wyrm in the Karuulm Slayer Dungeon."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "hard",
+   "text": "Cast Monster Examine on a Troll south of Mount Quidamortem."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Craft one or more Blood runes from Dark essence fragments."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Chop some Redwood logs."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Defeat Skotizo in the Catacombs of Kourend."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Catch an Anglerfish and cook it whilst in Great Kourend."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Kill a Hydra in the Karuulm Slayer Dungeon."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Create an Ape Atoll teleport tablet."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Complete a Raid in the Chambers of Xeric."
+  },
+  {
+   "diary": "Kourend & Kebos",
+   "tier": "elite",
+   "text": "Create your own Battlestaff from scratch within the Farming Guild."
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+    "id": "living_player_solo",
+    "name": "Living Player solo",
+    "description": "One character that plays for itself. Run it on a new bot, on yourself or on another player.",
+    "category": "world",
+    "requires": {
+        "scripts": [
+            "living_player"
+        ]
+    },
+    "rows": [
+        {
+            "script": "living_player",
+            "count": 1,
+            "params": {
+                "minutes": 60,
+                "remember": true,
+                "reroll": "",
+                "life": true,
+                "build": "auto",
+                "act": true,
+                "members": true,
+                "activity": "auto",
+                "priority": "auto",
+                "method": "",
+                "diary": "",
+                "cycles": 200,
+                "probeChild": false,
+                "wish": "",
+                "fight": "",
+                "train": ""
+            }
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "easy-giantsfoundry",
+  "name": "Easy Giants' Foundry",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "See mould recommendations, crucible contents and which tool or heat adjustment you need.",
+  "client": {
+    "order": 80,
+    "mode": "standalone",
+    "directory": "giantsfoundry",
+    "configKey": "giantsfoundryplugin",
+    "entry": "GiantsFoundryPlugin",
+    "keywords": [
+      "smithing",
+      "giant",
+      "foundry",
+      "giantsfoundry",
+      "minigame",
+      "ez",
+      "easy",
+      "smith"
+    ],
+    "tags": [
+      "Skills",
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

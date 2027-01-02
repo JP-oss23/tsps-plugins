@@ -1,0 +1,25 @@
+{
+  "id": "inventory-setups",
+  "name": "Inventory Setups",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Save and compare inventory and equipment setups",
+  "client": {
+    "order": 7,
+    "mode": "standalone",
+    "directory": "inventorysetups",
+    "configKey": "inventorysetupsplugin",
+    "entry": "InventorySetupsPlugin",
+    "keywords": [
+      "inventory",
+      "setups",
+      "gear"
+    ],
+    "tags": [
+      "Items",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "tick-counter",
+  "name": "Tick Counter",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Display a counter that loops after the selected number of game ticks.",
+  "client": {
+    "order": 42,
+    "mode": "standalone",
+    "directory": "tickcounter",
+    "configKey": "tickcounterplugin",
+    "entry": "TickCounterPlugin",
+    "keywords": [
+      "tick",
+      "counter"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators",
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

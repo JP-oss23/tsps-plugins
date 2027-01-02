@@ -1,8 +1,14 @@
 {
-    "format": 1,
-    "id": "ghost-mounts",
+  "id": "ghost-mounts",
+  "name": "Ghost Mounts",
+  "version": "2.0.6",
+  "author": "GhostScape",
+  "description": "Ride and fly with whistle-summoned companions, travel between destinations, and edit mounts and flight zones in Mount Studio. Requires matching TSPS server APIs and the companion client patch.",
+  "category": "Pets and mounts",
+  "server": {
+    "order": 8,
     "name": "Mounts",
-    "version": "2.0.2",
     "description": "Mount whistles summon companions for ground riding, flight, and cinematic travel. Mount Studio edits creature presets and flight zones. Requires the matching TSPS server APIs and companion client patch.",
-    "category": "@ Ghost Plugins @"
+    "category": "Pets and mounts"
+  }
 }

@@ -1,0 +1,23 @@
+{
+  "id": "first-person",
+  "name": "First Person",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Press Backquote to enter or exit first-person view with mouse look.",
+  "client": {
+    "order": 2,
+    "mode": "standalone",
+    "directory": "firstperson",
+    "configKey": "firstpersonplugin",
+    "entry": "FirstPersonPlugin",
+    "keywords": [
+      "camera"
+    ],
+    "tags": [
+      "Camera",
+      "Controls"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

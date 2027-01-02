@@ -1,0 +1,24 @@
+{
+  "id": "pest-control",
+  "name": "Pest Control",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Shows the world's Pest Control experience rewards.",
+  "client": {
+    "order": 46,
+    "mode": "standalone",
+    "directory": "pestcontrol",
+    "configKey": "pestcontrolplugin",
+    "entry": "PestControlPlugin",
+    "keywords": [
+      "minigame",
+      "overlay"
+    ],
+    "tags": [
+      "Activities",
+      "Combat"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

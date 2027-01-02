@@ -1,4 +1,5 @@
 import argparse
+import os
 import json
 import re
 import subprocess
@@ -6,6 +7,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "dist" / "server-source"
 MAX_PLUGIN_BYTES = 64 * 1024 ** 2
 
 
@@ -59,7 +61,7 @@ def cache_files(directory, cache):
 def package_plugin(plugin_id, expected_version=None):
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", plugin_id):
         raise ValueError("Invalid plugin ID")
-    directory = ROOT / "plugins" / plugin_id
+    directory = SOURCE / "plugins" / plugin_id
     manifest_path = directory / "plugin.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if (
@@ -88,7 +90,7 @@ def package_plugin(plugin_id, expected_version=None):
         )
     manifest.pop("config", None)
     config = json.loads(subprocess.check_output(
-        ["node", ROOT / "scripts" / "plugin-config.cjs", "-"], input=entry
+        ["node", ROOT / "scripts" / "plugin-config.cjs", "-", manifest.get("category", "Community")], input=entry
     ))
     if config:
         manifest["config"] = config
@@ -101,13 +103,28 @@ def package_plugin(plugin_id, expected_version=None):
     total = sum(map(len, files.values()))
     if total > MAX_PLUGIN_BYTES:
         raise ValueError("Expanded plugin exceeds 64 MiB")
-    for name, path in cache_files(directory, manifest.get("cache", {})):
+    cache = manifest.get("cache", {})
+    definitions = {k: v for k, v in cache.items() if k in ("items", "npcs", "objects")}
+    for name, path in cache_files(directory, cache):
         size = path.stat().st_size
         if not size or total + size > MAX_PLUGIN_BYTES:
             raise ValueError(f"{name} is empty or expanded plugin exceeds 64 MiB")
-        files[name] = path.read_bytes()
         total += size
+    for group in definitions.values():
+        for file in group.values():
+            files["cache/" + file] = (directory / "cache" / file).read_bytes()
     output.parent.mkdir(exist_ok=True)
+    if cache.keys() - definitions.keys():
+        server = Path(os.environ.get("TSPS_ROOT", ROOT.parent / "tsps")).resolve() / "server"
+        compiler = server / "scripts/build-plugin-pack.cjs"
+        if not compiler.is_file():
+            raise ValueError("Set TSPS_ROOT to a TSPS checkout with the plugin pack compiler")
+        subprocess.run(["node", compiler, directory, output.parent / "cache"], cwd=server, check=True)
+        manifest["assetPack"] = json.loads((directory / "asset-pack.json").read_text())
+        manifest["cache"] = definitions
+        files["plugin.json"] = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
+        if sum(map(len, files.values())) > MAX_PLUGIN_BYTES:
+            raise ValueError("Expanded plugin exceeds 64 MiB")
     with ZipFile(output, "w") as archive:
         for name, data in files.items():
             archive.writestr(ZipInfo(name), data, ZIP_DEFLATED)
@@ -118,7 +135,7 @@ def package_plugin(plugin_id, expected_version=None):
 
 
 def package_catalogue():
-    catalogue = json.loads((ROOT / "catalogue.json").read_text(encoding="utf-8"))
+    catalogue = json.loads((SOURCE / "catalogue.json").read_text(encoding="utf-8"))
     if catalogue.get("format") != 1 or not isinstance(catalogue.get("plugins"), list):
         raise ValueError("Invalid plugin catalogue")
 
@@ -142,6 +159,7 @@ if __name__ == "__main__":
     target.add_argument("plugin_id", nargs="?")
     target.add_argument("--catalogue", action="store_true", help="Build all packages listed in catalogue.json")
     args = parser.parse_args()
+    subprocess.run(["node", "scripts/catalogues.mjs", "server", "--stage"], cwd=ROOT, check=True)
     packages = package_catalogue() if args.catalogue else [package_plugin(args.plugin_id)]
     for package in packages:
         print(package.relative_to(ROOT))

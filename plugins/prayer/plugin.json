@@ -1,0 +1,25 @@
+{
+  "id": "prayer",
+  "name": "Prayer",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Reorder and hide prayers",
+  "client": {
+    "order": 45,
+    "mode": "standalone",
+    "directory": "prayer",
+    "configKey": "prayerplugin",
+    "entry": "PrayerPlugin",
+    "keywords": [
+      "combat",
+      "flicking",
+      "overlay"
+    ],
+    "tags": [
+      "Combat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

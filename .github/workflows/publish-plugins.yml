@@ -3,10 +3,10 @@ name: Publish plugin releases
 on:
   pull_request:
     branches: [main]
-    paths: [catalogue.json, 'plugins/**', 'scripts/**', 'package*.json', .github/workflows/publish-plugins.yml]
+    paths: [hub.json, catalogue.json, 'plugins/**', 'scripts/**', 'package*.json', .github/workflows/publish-plugins.yml]
   push:
     branches: [main]
-    paths: [catalogue.json, 'plugins/**', 'scripts/**', 'package*.json', .github/workflows/publish-plugins.yml]
+    paths: [hub.json, catalogue.json, 'plugins/**', 'scripts/**', 'package*.json', .github/workflows/publish-plugins.yml]
   workflow_dispatch:
 
 permissions:
@@ -28,11 +28,14 @@ jobs:
           node-version: 22
       - run: npm ci
       - name: Test the bundle check
-        run: node --test scripts/check-bundles.test.mjs
+        run: node --test scripts/*.test.mjs
+      - run: node scripts/catalogues.mjs server
       - name: Compare bundled plugins with their source
         run: node scripts/check-bundles.mjs
 
   package:
+    env:
+      TSPS_ROOT: ${{ github.workspace }}/tsps
     needs: bundles # Nothing is packaged or published while the check fails.
     runs-on: ubuntu-latest
     steps:
@@ -43,17 +46,42 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - uses: actions/checkout@v4
+        with:
+          repository: RSPSApp/tsps
+          ref: ef1e1cd899af28111e9d843671950e9085af7ec2
+          path: tsps
+          persist-credentials: false
+      - name: Install the TSPS asset compiler
+        working-directory: tsps/server
+        run: corepack yarn install --immutable
+      - name: Test visual pack publication
+        run: node --test --test-name-pattern="visuals ship" scripts/check-bundles.test.mjs
+      - name: Prepare base definitions for animations
+        if: hashFiles('plugins/*/cache/**/seq.dat') != ''
+        working-directory: tsps/server
+        run: |
+          corepack yarn ensure-cache
+          corepack yarn build
       - name: Validate and package catalogue entries
         run: python3 scripts/package-plugin.py --catalogue
       - name: Verify Randomizer seed and mapping contracts
-        run: node --test plugins/randomizer/test/*.test.cjs
+        run: node --test plugins/randomizer/server/test/*.test.cjs
+      - name: Test Voice Chat, Real Weather, Distant World and WASD Camera
+        run: node --test plugins/{voice-chat,real-weather,distant-world,wasd-camera}/server/test/*.test.cjs
+      - name: Test timer feeds and admin map visibility
+        run: node --test plugins/{timers,world-map-players}/server/test/*.test.cjs
+      - name: Test Summoning
+        run: node --test plugins/{summoning,summoning-companies,summoning-mounts}/server/test/*.test.cjs
       - name: Test the TSPS Studio loader
-        run: node --test plugins/tsps-studio/test/*.test.cjs
+        run: node --test plugins/tsps-studio/server/test/*.test.cjs
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: plugin-zips
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/cache/*.bin
           if-no-files-found: error
 
   publish:
@@ -70,6 +98,29 @@ jobs:
         with:
           name: plugin-zips
           path: packages
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          fetch-depth: 0
+      - name: Publish immutable client data before releasing server ZIPs
+        working-directory: source
+        run: |
+          set -eu
+          test -d ../packages/cache || exit 0
+          if git rev-parse --verify --quiet origin/cache-v1; then
+            git worktree add --detach mirror origin/cache-v1
+          else
+            git worktree add --orphan -b cache-v1 mirror
+          fi
+          cd mirror
+          for file in ../../packages/cache/*.bin; do
+            test "$(basename "$file")" = "$(sha256sum "$file" | cut -d' ' -f1).bin"
+            cp "$file" .
+          done
+          git add -f -- *.bin
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish client data for $GITHUB_SHA"
+          git push origin HEAD:refs/heads/cache-v1
       - name: Publish missing versions
         shell: bash
         env:

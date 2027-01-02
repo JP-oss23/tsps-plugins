@@ -1,0 +1,23 @@
+{
+  "id": "game-frame317",
+  "name": "Gameframe 317",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Enable the classic 317 layout, then select it in game settings or type ::317.",
+  "client": {
+    "order": 4,
+    "mode": "standalone",
+    "directory": "gameframe317",
+    "configKey": "gameframe317plugin",
+    "entry": "GameFrame317Plugin",
+    "keywords": [
+      "gameframe"
+    ],
+    "tags": [
+      "Controls",
+      "Graphics"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

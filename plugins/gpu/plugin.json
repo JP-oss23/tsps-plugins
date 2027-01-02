@@ -1,0 +1,23 @@
+{
+  "id": "gpu",
+  "name": "GPU",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Anti-aliasing, draw distance, FPS limit and other graphics settings.",
+  "client": {
+    "order": 50,
+    "mode": "standalone",
+    "directory": "gpu",
+    "configKey": "gpuplugin",
+    "entry": "GpuPlugin",
+    "keywords": [
+      "fog",
+      "draw distance"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

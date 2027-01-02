@@ -1,0 +1,28 @@
+{
+  "id": "multi-lines",
+  "name": "Multi-Lines",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Draws the borders of multicombat areas and the Wilderness level lines",
+  "client": {
+    "order": 11,
+    "mode": "standalone",
+    "directory": "multilines",
+    "configKey": "multiindicatorsplugin",
+    "entry": "MultiLinesPlugin",
+    "keywords": [
+      "dragon spear",
+      "multicombat",
+      "dmm",
+      "multi-combat",
+      "multi"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators",
+      "Navigation"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

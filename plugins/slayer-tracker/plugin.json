@@ -1,0 +1,33 @@
+{
+  "id": "slayer-tracker",
+  "name": "Slayer Tracker",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Show the current Slayer task, remaining kills, points, and task streaks.",
+  "client": {
+    "order": 64,
+    "mode": "standalone",
+    "directory": "slayertracker",
+    "configKey": "slayertrackerplugin",
+    "entry": "SlayerTrackerPlugin",
+    "keywords": [
+      "slayer",
+      "task",
+      "tasks",
+      "statistics",
+      "tracker",
+      "history",
+      "log",
+      "streak",
+      "xp",
+      "kills",
+      "points"
+    ],
+    "tags": [
+      "Combat",
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

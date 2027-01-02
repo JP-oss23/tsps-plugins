@@ -1,0 +1,25 @@
+{
+  "id": "door-kicker",
+  "name": "Door Kicker",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Play a configurable animation when opening doors and gates",
+  "client": {
+    "order": 8,
+    "mode": "standalone",
+    "directory": "doorkicker",
+    "configKey": "doorkickerplugin",
+    "entry": "DoorKickerPlugin",
+    "keywords": [
+      "meme",
+      "door",
+      "kick",
+      "kicker"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

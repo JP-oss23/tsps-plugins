@@ -1,0 +1,29 @@
+{
+  "id": "shortest-path",
+  "name": "Shortest Path",
+  "version": "1.0.0",
+  "author": "Skretzo",
+  "description": "Draws the shortest path to a chosen destination on the map. Right click on the world map or shift right click a tile to use",
+  "client": {
+    "order": 65,
+    "mode": "standalone",
+    "directory": "shortestpath",
+    "configKey": "shortestpathplugin",
+    "entry": "ShortestPathPlugin",
+    "keywords": [
+      "pathfinder",
+      "map",
+      "waypoint",
+      "navigation",
+      "tileman",
+      "tilebound",
+      "closest",
+      "quickest"
+    ],
+    "tags": [
+      "Navigation"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

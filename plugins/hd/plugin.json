@@ -1,0 +1,30 @@
+{
+  "id": "hd",
+  "name": "117 HD",
+  "version": "1.0.1",
+  "author": "117",
+  "description": "HD lighting, environments and shadows.",
+  "client": {
+    "order": 1,
+    "mode": "standalone",
+    "directory": "hd",
+    "configKey": "hdplugin",
+    "entry": "HdPlugin",
+    "keywords": [
+      "hd",
+      "high",
+      "detail",
+      "graphics",
+      "shaders",
+      "textures",
+      "gpu",
+      "shadows",
+      "lights"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

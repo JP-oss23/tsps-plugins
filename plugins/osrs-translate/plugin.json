@@ -1,0 +1,26 @@
+{
+  "id": "osrs-translate",
+  "name": "OSRS Translate PT-BR",
+  "version": "1.1.0",
+  "author": "Walter Rezende",
+  "description": "Translates dialogue, chat, menus and interfaces to Brazilian Portuguese or Spanish, using dictionaries downloaded from the author's GitHub repository",
+  "client": {
+    "order": 35,
+    "mode": "standalone",
+    "directory": "osrstranslate",
+    "configKey": "osrstranslate",
+    "entry": "OsrsTranslatePlugin",
+    "keywords": [
+      "translate",
+      "portuguese",
+      "ptbr",
+      "traducao"
+    ],
+    "tags": [
+      "Chat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

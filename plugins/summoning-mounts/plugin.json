@@ -1,12 +1,17 @@
 {
-  "format": 1,
   "id": "summoning-mounts",
-  "name": "SummoningMounts",
+  "name": "Summoning Mounts",
+  "author": "JP-oss23",
   "version": "1.0.0",
-  "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs summoning-native and the client plugin Summoning (see README).",
-  "category": "Summoning",
-  "requiredClientPlugins": ["summoning"],
-  "source": "src/SummoningMounts.entry.js",
+  "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs Summoning 1.0.3+ and the client plugin Summoning (see README).",
+  "category": "Pets and mounts",
+  "server": {
+    "name": "SummoningMounts",
+    "requiredClientPlugins": [
+      "summoning"
+    ],
+    "source": "src/SummoningMounts.entry.js"
+  },
   "cache": {
     "items": {
       "spirit-dragon-pouch": "items/spirit-dragon-pouch.json",

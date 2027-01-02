@@ -1,0 +1,27 @@
+{
+  "id": "npc-indicators",
+  "name": "NPC Indicators",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Highlight NPCs on-screen and/or on the minimap",
+  "client": {
+    "order": 26,
+    "mode": "standalone",
+    "directory": "npcindicators",
+    "configKey": "npcindicatorsplugin",
+    "entry": "NpcIndicatorsPlugin",
+    "keywords": [
+      "highlight",
+      "minimap",
+      "npcs",
+      "overlay",
+      "respawn",
+      "tags"
+    ],
+    "tags": [
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

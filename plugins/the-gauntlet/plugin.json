@@ -1,0 +1,26 @@
+{
+  "id": "the-gauntlet",
+  "name": "The Gauntlet",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Track preparation time and supplies, highlight resources and bosses.",
+  "client": {
+    "order": 76,
+    "mode": "standalone",
+    "directory": "gauntlet",
+    "configKey": "gauntletplugin",
+    "entry": "GauntletPlugin",
+    "keywords": [
+      "the",
+      "gauntlet",
+      "corrupted"
+    ],
+    "tags": [
+      "Activities",
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

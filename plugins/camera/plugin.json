@@ -1,0 +1,27 @@
+{
+  "id": "camera",
+  "name": "Camera",
+  "version": "1.2.0",
+  "author": "TSPS",
+  "description": "Expand zoom and pitch limits, adjust camera speed and smooth camera movement",
+  "client": {
+    "order": 54,
+    "mode": "standalone",
+    "directory": "camera",
+    "configKey": "cameraplugin",
+    "entry": "CameraPlugin",
+    "keywords": [
+      "zoom",
+      "limit",
+      "vertical",
+      "click",
+      "mouse"
+    ],
+    "tags": [
+      "Camera",
+      "Controls"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

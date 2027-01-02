@@ -1,0 +1,24 @@
+{
+  "id": "tile-markers",
+  "name": "Tile Indicators",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Highlight the tile you are currently moving to",
+  "client": {
+    "order": 12,
+    "mode": "standalone",
+    "directory": "tilemarkers",
+    "configKey": "tileindicatorsplugin",
+    "entry": "TileMarkersPlugin",
+    "keywords": [
+      "highlight",
+      "overlay"
+    ],
+    "tags": [
+      "Indicators",
+      "Navigation"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

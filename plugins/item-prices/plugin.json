@@ -1,0 +1,29 @@
+{
+  "id": "item-prices",
+  "name": "Item Prices",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Show guide and alchemy values when you hover an item",
+  "client": {
+    "order": 17,
+    "mode": "standalone",
+    "directory": "itemprices",
+    "configKey": "itempricesplugin",
+    "entry": "ItemPricesPlugin",
+    "keywords": [
+      "bank",
+      "inventory",
+      "overlay",
+      "high",
+      "alchemy",
+      "grand",
+      "exchange",
+      "tooltips"
+    ],
+    "tags": [
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

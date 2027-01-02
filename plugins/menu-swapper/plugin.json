@@ -1,0 +1,27 @@
+{
+  "id": "menu-swapper",
+  "name": "Menu Entry Swapper",
+  "version": "1.1.1",
+  "author": "TSPS",
+  "description": "Choose the left-click and shift-click options of things.",
+  "client": {
+    "order": 14,
+    "mode": "standalone",
+    "directory": "menuswapper",
+    "configKey": "menuentryswapper",
+    "entry": "MenuSwapperPlugin",
+    "keywords": [
+      "npcs",
+      "inventory",
+      "items",
+      "bank",
+      "objects"
+    ],
+    "tags": [
+      "Controls",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

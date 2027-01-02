@@ -2,7 +2,7 @@
 
 By JP-oss23.
 
-Summon a small group instead of one creature. They walk with you, fight, guard, gather and bring you things. Needs [`summoning-native`](../summoning-native).
+Summon a small group instead of one creature. They walk with you, fight, guard, gather and bring you things. Needs [`summoning`](../summoning).
 
 ## How to play
 
@@ -16,7 +16,7 @@ Summon a small group instead of one creature. They walk with you, fight, guard, 
 ## Install
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
-2. Install the release ZIP through **Plugins** (first `summoning-native`, then this one) and restart the server.
+2. Install the release ZIP through **Plugins** (first `summoning` 1.0.3 or later, then this one) and restart the server.
 3. The plugin requests the **Summoning client plugin** automatically for targeted orders and the Orb of command view. Without it the tab, the list under the orb and the orders that need no target still work, and the others say what is missing.
 
 From a checkout of this repository:
@@ -123,7 +123,7 @@ There are two quicker ways to pick a company. Click any of its members. Or click
 
 **Full?** When they can't carry more they bring it by themselves and go back to work: to you, or to who you chose with *Bring*. Is your inventory or the bank full? Then they give what fits, wait next to it with the rest, and say so. They go on as soon as there is room.
 
-**Another player** only gets something with *Accept Aid* on, and only things that can be traded.
+**Another player** must still have *Accept Aid* on and be allowed to trade with you when the company arrives. The company brings untradeable items back to you.
 
 **The whistle** (*Call* on your familiar, or `::familiar`) calls your companies too.
 

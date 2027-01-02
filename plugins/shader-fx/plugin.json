@@ -1,0 +1,31 @@
+{
+  "id": "shader-fx",
+  "name": "Shader Effects",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Optional screen shaders for hits, magic, ranged and more. Works on every renderer.",
+  "client": {
+    "order": 52,
+    "mode": "standalone",
+    "directory": "shaderfx",
+    "configKey": "shaderfxplugin",
+    "entry": "ShaderFxPlugin",
+    "keywords": [
+      "shader",
+      "effects",
+      "combat",
+      "magic",
+      "ranged",
+      "bloom",
+      "vignette",
+      "post",
+      "graphics",
+      "hd"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

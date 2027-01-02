@@ -1,0 +1,24 @@
+{
+  "id": "mouse-highlight",
+  "name": "Mouse Tooltips",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Render default actions as a tooltip",
+  "client": {
+    "order": 67,
+    "mode": "standalone",
+    "directory": "mousehighlight",
+    "configKey": "mousehighlightplugin",
+    "entry": "MouseHighlightPlugin",
+    "keywords": [
+      "actions",
+      "overlay"
+    ],
+    "tags": [
+      "Indicators",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

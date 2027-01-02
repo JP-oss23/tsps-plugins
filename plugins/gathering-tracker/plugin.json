@@ -1,0 +1,26 @@
+{
+  "id": "gathering-tracker",
+  "name": "Gathering Tracker",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Track Mining, Woodcutting, and Fishing XP awards in the current session.",
+  "client": {
+    "order": 63,
+    "mode": "standalone",
+    "directory": "gatheringtracker",
+    "configKey": "gatheringtrackerplugin",
+    "entry": "GatheringTrackerPlugin",
+    "keywords": [
+      "mining",
+      "woodcutting",
+      "fishing",
+      "skilling",
+      "overlay"
+    ],
+    "tags": [
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

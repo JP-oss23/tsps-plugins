@@ -1,0 +1,26 @@
+{
+  "id": "guardians-of-the-rift-helper",
+  "name": "Guardians of the Rift Helper",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Highlights active guardians and portals, tracks energy and shows rift timers.",
+  "client": {
+    "order": 74,
+    "mode": "standalone",
+    "directory": "guardiansoftherift",
+    "configKey": "guardiansoftheriftplugin",
+    "entry": "GuardiansOfTheRiftPlugin",
+    "keywords": [
+      "minigame",
+      "overlay",
+      "guardians of the rift"
+    ],
+    "tags": [
+      "Activities",
+      "Skills",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

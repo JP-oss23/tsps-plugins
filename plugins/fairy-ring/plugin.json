@@ -1,0 +1,23 @@
+{
+  "id": "fairy-ring",
+  "name": "Fairy Rings",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Show the location of the fairy ring teleport",
+  "client": {
+    "order": 47,
+    "mode": "standalone",
+    "directory": "fairyring",
+    "configKey": "fairyringplugin",
+    "entry": "FairyRingPlugin",
+    "keywords": [
+      "teleportation"
+    ],
+    "tags": [
+      "Navigation",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

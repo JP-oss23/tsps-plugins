@@ -1,7 +1,12 @@
 {
-  "format": 1,
   "id": "welcome-message",
-  "name": "WelcomeMessage",
+  "name": "Welcome Message",
   "version": "1.0.0",
-  "description": "Greets players with a welcome message in chat when they log in."
+  "author": "RSPS team",
+  "description": "Greets players with a welcome message in chat when they log in.",
+  "category": "Community",
+  "server": {
+    "order": 0,
+    "name": "WelcomeMessage"
+  }
 }

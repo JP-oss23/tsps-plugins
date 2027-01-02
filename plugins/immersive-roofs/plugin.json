@@ -1,0 +1,24 @@
+{
+  "id": "immersive-roofs",
+  "name": "Immersive Roofs",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Hide upper floors of buildings you are inside or hover over when Hide roofs is off.",
+  "client": {
+    "order": 55,
+    "mode": "standalone",
+    "directory": "immersiveroofs",
+    "configKey": "immersiveroofs",
+    "entry": "ImmersiveRoofsPlugin",
+    "keywords": [
+      "roof",
+      "rendering",
+      "building"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

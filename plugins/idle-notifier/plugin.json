@@ -1,0 +1,27 @@
+{
+  "id": "idle-notifier",
+  "name": "Idle Notifier",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Send a notification when going idle, or when HP/Prayer reaches a threshold",
+  "client": {
+    "order": 43,
+    "mode": "standalone",
+    "directory": "idlenotifier",
+    "configKey": "idlenotifierplugin",
+    "entry": "IdleNotifierPlugin",
+    "keywords": [
+      "health",
+      "hitpoints",
+      "notifications",
+      "prayer"
+    ],
+    "tags": [
+      "Combat",
+      "Quality of Life (QoL)",
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

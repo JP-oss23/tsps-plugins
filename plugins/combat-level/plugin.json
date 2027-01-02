@@ -1,0 +1,24 @@
+{
+  "id": "combat-level",
+  "name": "Combat Level",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Shows your precise combat level and next combat-level thresholds.",
+  "client": {
+    "order": 23,
+    "mode": "standalone",
+    "directory": "combatlevel",
+    "configKey": "combatlevelplugin",
+    "entry": "CombatLevelPlugin",
+    "keywords": [
+      "wilderness",
+      "attack",
+      "range"
+    ],
+    "tags": [
+      "Combat"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

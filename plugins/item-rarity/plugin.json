@@ -1,0 +1,28 @@
+{
+  "id": "item-rarity",
+  "name": "Item Rarity",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Outline inventory, equipment and bank items by guide price",
+  "client": {
+    "order": 18,
+    "mode": "standalone",
+    "directory": "itemrarity",
+    "configKey": "itemrarityplugin",
+    "entry": "ItemRarityPlugin",
+    "keywords": [
+      "item",
+      "inventory",
+      "ge",
+      "value",
+      "gp",
+      "bank"
+    ],
+    "tags": [
+      "Indicators",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

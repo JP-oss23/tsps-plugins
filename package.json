@@ -2,7 +2,16 @@
   "name": "tsps-plugin-packaging",
   "private": true,
   "devDependencies": {
+    "@clack/prompts": "1.9.1",
     "acorn": "8.18.0",
     "esbuild": "0.28.1"
+  },
+  "scripts": {
+    "plugin:new": "node scripts/new.mjs",
+    "plugin:catalogue": "node scripts/catalogues.mjs both --write",
+    "plugin:check": "node scripts/plugin.mjs check",
+    "plugin:build": "node scripts/plugin.mjs build",
+    "plugin:test": "node scripts/plugin.mjs test",
+    "plugin:dev": "node scripts/plugin.mjs dev"
   }
 }

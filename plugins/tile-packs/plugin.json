@@ -1,0 +1,26 @@
+{
+  "id": "tile-packs",
+  "name": "Tile Packs",
+  "version": "1.0.0",
+  "author": "TrevorMDev",
+  "description": "A collection of tile markers",
+  "client": {
+    "order": 13,
+    "mode": "standalone",
+    "directory": "tilepacks",
+    "configKey": "tilepacksplugin",
+    "entry": "TilePacksPlugin",
+    "keywords": [
+      "tile",
+      "ground",
+      "marker",
+      "pack"
+    ],
+    "tags": [
+      "Indicators",
+      "Navigation"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

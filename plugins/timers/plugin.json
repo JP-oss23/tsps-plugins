@@ -1,0 +1,48 @@
+{
+  "id": "timers",
+  "name": "Timers",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Attack, poison, freeze, antifire, teleblock, stamina and vengeance timers.",
+  "client": {
+    "order": 37,
+    "mode": "standalone",
+    "directory": "statustimer",
+    "configKey": "timersplugin",
+    "entry": "TimersPlugin",
+    "keywords": [
+      "combat",
+      "items",
+      "magic",
+      "potions",
+      "prayer",
+      "overlay",
+      "abyssal",
+      "sire",
+      "inferno",
+      "fight",
+      "caves",
+      "cape",
+      "timer",
+      "tzhaar",
+      "thieving",
+      "pickpocket",
+      "hunter",
+      "impling",
+      "puro",
+      "buff"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  },
+  "category": "Combat",
+  "server": {
+    "name": "Timers",
+    "category": "Combat",
+    "source": "server/plugins/interface/Timers.entry.js"
+  }
+}

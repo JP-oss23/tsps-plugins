@@ -1,0 +1,96 @@
+name: Check client plugins
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/*/client/**', 'plugins/*/plugin.json', 'client-hub/**', 'scripts/catalogues.mjs', '.github/workflows/client-plugins.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/catalogues.mjs client
+      - run: node ../../client-hub/scripts/check.mjs
+        working-directory: dist/client-source
+      - uses: actions/checkout@v4
+        with:
+          repository: RSPSApp/tsps
+          ref: 99cb0cf83bada1a616ead506089551ab8dc26065
+          path: tsps
+          persist-credentials: false
+      - run: corepack enable
+      - run: yarn --cwd tsps/client install --immutable
+      - name: Check against the client API
+        run: |
+          (cd dist/client-source && node ../../client-hub/scripts/stage.mjs ../../tsps/client)
+          cp client-hub/scripts/register-assets.cjs tsps/client/tests/register-css.cjs
+          yarn --cwd tsps/client typecheck
+          yarn --cwd tsps/client test inventory-tags bug-report integration-plugin-hub optimal-quest-guide-filter isometric-camera-plugin first-person-reticle-input tile-packs shortest-path-transports shortest-path-performance shortest-path-overlays quest-helper-performance quest-helper-arrows
+
+      - name: Build and load every plugin package
+        run: |
+          (cd dist/client-source && node ../../client-hub/scripts/package.mjs ../../tsps/client ../client)
+          node client-hub/scripts/smoke.mjs tsps/client dist/client
+      - uses: actions/upload-artifact@v4
+        if: vars.UNIFIED_CLIENT_RELEASES == 'enabled' && github.repository == 'RSPSApp/tsps-plugins' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: plugins
+          path: dist/client/
+          retention-days: 2
+  publish:
+    needs: check
+    if: vars.UNIFIED_CLIENT_RELEASES == 'enabled' && github.repository == 'RSPSApp/tsps-plugins' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: client-plugin-releases
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugins
+          path: dist
+      - name: Prepare an immutable browser snapshot
+        id: snapshot
+        run: |
+          set -eu
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse --verify --quiet origin/packages-v1; then
+            git worktree add --detach mirror origin/packages-v1
+            git -C mirror rm -qr .
+          else
+            git worktree add --orphan -b packages-v1 mirror
+          fi
+          cp -R dist/. mirror/
+          git -C mirror add -f .
+          git -C mirror commit -qm "Build plugins for $GITHUB_SHA" --allow-empty
+          echo "build=$(git -C mirror rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Sign catalogue and package hashes
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: node client-hub/scripts/sign.mjs dist "$GITHUB_SHA" "${{ steps.snapshot.outputs.build }}"
+      - name: Publish release, then advance browser catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tar -czf plugins.tar.gz -C dist .
+          tag="plugins-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" plugins.tar.gz dist/release.json dist/*.mjs \
+            --target "$GITHUB_SHA" --title "Plugin hub ${GITHUB_SHA:0:8}" --generate-notes
+          cp dist/release.json mirror/
+          git -C mirror add release.json
+          git -C mirror commit -qm "Publish $tag"
+          git -C mirror push origin HEAD:refs/heads/packages-v1

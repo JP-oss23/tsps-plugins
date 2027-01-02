@@ -1,0 +1,30 @@
+{
+  "id": "wilderness-player-alarm",
+  "name": "Wilderness Player Alarm",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Flash the screen when another player comes near you in the Wilderness.",
+  "client": {
+    "order": 82,
+    "mode": "standalone",
+    "directory": "wildernessplayeralarm",
+    "configKey": "wildernessplayeralarmplugin",
+    "entry": "WildernessPlayerAlarmPlugin",
+    "keywords": [
+      "wilderness",
+      "alert",
+      "alarm",
+      "detector",
+      "rat",
+      "pk",
+      "players"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators",
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

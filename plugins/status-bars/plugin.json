@@ -1,0 +1,20 @@
+{
+  "id": "status-bars",
+  "name": "Status Bars",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Draws status bars next to the inventory showing current HP & prayer and more.",
+  "client": {
+    "order": 38,
+    "mode": "standalone",
+    "directory": "statusbars",
+    "configKey": "statusbarsplugin",
+    "entry": "StatusBarsPlugin",
+    "tags": [
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "chat-filter",
+  "name": "Chat Filter",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Censor user configurable words or patterns from chat",
+  "client": {
+    "order": 34,
+    "mode": "standalone",
+    "directory": "chatfilter",
+    "configKey": "chatfilterplugin",
+    "entry": "ChatFilterPlugin",
+    "tags": [
+      "Chat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

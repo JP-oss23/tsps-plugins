@@ -1,0 +1,25 @@
+{
+  "id": "object-indicators",
+  "name": "Object Markers",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Enable marking of objects using the Shift key",
+  "client": {
+    "order": 29,
+    "mode": "standalone",
+    "directory": "objectindicators",
+    "configKey": "objectindicatorsplugin",
+    "entry": "ObjectIndicatorsPlugin",
+    "keywords": [
+      "overlay",
+      "objects",
+      "mark",
+      "marker"
+    ],
+    "tags": [
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

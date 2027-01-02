@@ -1,0 +1,30 @@
+{
+  "id": "ground-items",
+  "name": "Ground Items",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Highlight ground items and/or show price information",
+  "client": {
+    "order": 5,
+    "mode": "standalone",
+    "directory": "grounditems",
+    "configKey": "grounditemsplugin",
+    "entry": "GroundItemsPlugin",
+    "keywords": [
+      "grand",
+      "exchange",
+      "high",
+      "alchemy",
+      "prices",
+      "highlight",
+      "overlay",
+      "lootbeam"
+    ],
+    "tags": [
+      "Indicators",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

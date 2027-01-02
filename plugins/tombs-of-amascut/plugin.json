@@ -1,0 +1,28 @@
+{
+  "id": "tombs-of-amascut",
+  "name": "Tombs of Amascut",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Raid tools for Apmeken, Akkha and Kephri, plus quick room transitions.",
+  "client": {
+    "order": 75,
+    "mode": "standalone",
+    "directory": "toa",
+    "configKey": "tombsofamascutplugin",
+    "entry": "TombsOfAmascutPlugin",
+    "keywords": [
+      "toa",
+      "raid",
+      "3",
+      "invocation",
+      "preset"
+    ],
+    "tags": [
+      "Activities",
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

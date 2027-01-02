@@ -1,0 +1,24 @@
+{
+  "id": "quest-helper",
+  "name": "Quest Helper",
+  "version": "1.2.0",
+  "author": "Zoinkwiz",
+  "description": "Shows quest steps, requirements and highlights. Bundled guides run locally. Additional guides depend on the world.",
+  "client": {
+    "order": 58,
+    "mode": "standalone",
+    "directory": "questhelper",
+    "configKey": "questhelperplugin",
+    "entry": "QuestHelperPlugin",
+    "keywords": [
+      "quest",
+      "helper"
+    ],
+    "tags": [
+      "Quests"
+    ],
+    "hasConfig": true,
+    "icon": true,
+    "sidebarIcon": true
+  }
+}

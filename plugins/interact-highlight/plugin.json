@@ -1,0 +1,19 @@
+{
+  "id": "interact-highlight",
+  "name": "Interact Highlight",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Highlights hovered and interacted world objects.",
+  "client": {
+    "order": 9,
+    "mode": "standalone",
+    "directory": "interacthighlight",
+    "configKey": "interacthighlightplugin",
+    "entry": "InteractHighlightPlugin",
+    "tags": [
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

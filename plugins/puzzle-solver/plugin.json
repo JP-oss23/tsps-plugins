@@ -1,0 +1,24 @@
+{
+  "id": "puzzle-solver",
+  "name": "Puzzle Solver",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Show you where to click to solve puzzle boxes",
+  "client": {
+    "order": 48,
+    "mode": "standalone",
+    "directory": "puzzlesolver",
+    "configKey": "puzzlesolverplugin",
+    "entry": "PuzzleSolverPlugin",
+    "keywords": [
+      "clues",
+      "scrolls",
+      "overlay"
+    ],
+    "tags": [
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

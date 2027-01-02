@@ -1,0 +1,30 @@
+{
+  "id": "custom-xp-drops",
+  "name": "Customizable XP drops",
+  "version": "1.1.0",
+  "author": "l2-",
+  "description": "Allows one to use fully customizable xp drops independent of the in-game ones",
+  "client": {
+    "order": 61,
+    "mode": "standalone",
+    "directory": "customxpdrops",
+    "configKey": "customizablexpdrops",
+    "entry": "CustomXpDropsPlugin",
+    "keywords": [
+      "xp",
+      "drop",
+      "exp",
+      "experience",
+      "customizable",
+      "damage",
+      "hit",
+      "predicted"
+    ],
+    "tags": [
+      "Indicators",
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

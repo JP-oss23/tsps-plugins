@@ -1,0 +1,25 @@
+{
+  "id": "xp-globes",
+  "name": "XP Globes",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Show XP globes for the respective skill when gaining XP",
+  "client": {
+    "order": 60,
+    "mode": "standalone",
+    "directory": "xpglobes",
+    "configKey": "xpglobesplugin",
+    "entry": "XpGlobesPlugin",
+    "keywords": [
+      "experience",
+      "levels",
+      "overlay"
+    ],
+    "tags": [
+      "Indicators",
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

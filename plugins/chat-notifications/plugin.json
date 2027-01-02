@@ -1,0 +1,27 @@
+{
+  "id": "chat-notifications",
+  "name": "Chat Notifications",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Highlight and notify you of chat messages",
+  "client": {
+    "order": 30,
+    "mode": "standalone",
+    "directory": "chatnotifications",
+    "configKey": "chatnotificationsplugin",
+    "entry": "ChatNotificationsPlugin",
+    "keywords": [
+      "duel",
+      "messages",
+      "notifications",
+      "trade",
+      "username"
+    ],
+    "tags": [
+      "Chat",
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

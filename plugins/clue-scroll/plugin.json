@@ -1,0 +1,27 @@
+{
+  "id": "clue-scroll",
+  "name": "Clue Scroll",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Show answers to clue scroll riddles, anagrams, ciphers, and cryptic clues",
+  "client": {
+    "order": 22,
+    "mode": "standalone",
+    "directory": "cluescrolls",
+    "configKey": "cluescrollplugin",
+    "entry": "ClueScrollPlugin",
+    "keywords": [
+      "arrow",
+      "hints",
+      "world",
+      "map",
+      "coordinates",
+      "emotes"
+    ],
+    "tags": [
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

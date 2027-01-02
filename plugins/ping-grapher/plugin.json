@@ -1,0 +1,28 @@
+{
+  "id": "ping-grapher",
+  "name": "Ping Grapher",
+  "version": "1.0.0",
+  "author": "yuh25",
+  "description": "Graph application latency to the current world and game tick timing",
+  "client": {
+    "order": 40,
+    "mode": "standalone",
+    "directory": "pinggrapher",
+    "configKey": "pinggraphplugin",
+    "entry": "PingGrapherPlugin",
+    "keywords": [
+      "tool",
+      "ping",
+      "latency",
+      "graph",
+      "lag",
+      "connection",
+      "server"
+    ],
+    "tags": [
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "rune-pouch",
+  "name": "Rune Pouch",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Show the contents of your rune pouch",
+  "client": {
+    "order": 19,
+    "mode": "standalone",
+    "directory": "runepouch",
+    "configKey": "runepouchplugin",
+    "entry": "RunePouchPlugin",
+    "keywords": [
+      "combat",
+      "magic",
+      "overlay"
+    ],
+    "tags": [
+      "Indicators",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

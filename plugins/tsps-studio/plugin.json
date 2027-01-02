@@ -1,8 +1,14 @@
 {
-    "format": 1,
-    "id": "tsps-studio",
+  "id": "tsps-studio",
+  "name": "TSPS Studio",
+  "version": "0.2.0",
+  "author": "Budbomber",
+  "description": "Loads what you make in TSPS Studio beside everything your server already has: weapons, armour, items, creatures, objects, animations, graphics, arenas, boss fights, cutscenes, spells and whole worlds with their caves, ships and map. Put the files the Studio makes in server/data/studio.",
+  "category": "Community",
+  "server": {
+    "order": 12,
     "name": "TspsStudio",
-    "version": "0.2.0",
     "description": "Loads what was made in TSPS Studio beside the rest of the server: weapons, armour, items, creatures, objects, animations, graphics, arenas, boss fights, cutscenes, spells and whole worlds with their caves, ships and map. Put the files that the Studio exports in server/data/studio.",
     "source": "src/TspsStudio.entry.js"
+  }
 }

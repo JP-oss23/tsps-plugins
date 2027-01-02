@@ -1,0 +1,26 @@
+{
+  "id": "entity-hider",
+  "name": "Entity Hider",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Hide other players, your own character or NPCs in the scene.",
+  "client": {
+    "order": 72,
+    "mode": "standalone",
+    "directory": "entityhider",
+    "configKey": "entityhiderplugin",
+    "entry": "EntityHiderPlugin",
+    "keywords": [
+      "entity",
+      "hide",
+      "players",
+      "npcs"
+    ],
+    "tags": [
+      "Graphics",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

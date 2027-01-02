@@ -1,0 +1,24 @@
+{
+  "id": "ground-marker",
+  "name": "Ground Markers",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Enable marking of tiles using the Shift key",
+  "client": {
+    "order": 10,
+    "mode": "standalone",
+    "directory": "groundmarkers",
+    "configKey": "groundmarkerplugin",
+    "entry": "GroundMarkerPlugin",
+    "keywords": [
+      "overlay",
+      "tiles"
+    ],
+    "tags": [
+      "Indicators",
+      "Navigation"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

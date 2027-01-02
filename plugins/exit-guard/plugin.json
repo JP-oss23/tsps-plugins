@@ -1,0 +1,29 @@
+{
+  "id": "exit-guard",
+  "name": "Exit Guard",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Ask before the browser's back button leaves the game",
+  "client": {
+    "order": 32,
+    "mode": "standalone",
+    "directory": "exitguard",
+    "configKey": "exitguardplugin",
+    "entry": "ExitGuardPlugin",
+    "keywords": [
+      "back",
+      "exit",
+      "leave",
+      "disconnect",
+      "navigation",
+      "confirm",
+      "accident"
+    ],
+    "tags": [
+      "Quality of Life (QoL)",
+      "Utilities"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

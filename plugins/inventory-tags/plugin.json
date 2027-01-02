@@ -1,0 +1,26 @@
+{
+  "id": "inventory-tags",
+  "name": "Inventory Tags",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Add the ability to tag items in your inventory",
+  "client": {
+    "order": 15,
+    "mode": "standalone",
+    "directory": "inventorytags",
+    "configKey": "inventorytagsplugin",
+    "entry": "InventoryTagsPlugin",
+    "keywords": [
+      "highlight",
+      "items",
+      "overlay",
+      "tagging"
+    ],
+    "tags": [
+      "Indicators",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "isometric-camera",
+  "name": "Isometric Camera",
+  "version": "1.1.0",
+  "author": "grassygrassy",
+  "description": "View the game from a fixed diagonal angle and rotate in quarter turns.",
+  "client": {
+    "order": 70,
+    "mode": "standalone",
+    "directory": "isometric",
+    "configKey": "isometriccamera",
+    "entry": "IsometricCameraPlugin",
+    "hasConfig": true,
+    "keywords": [
+      "camera",
+      "isometric",
+      "orthographic",
+      "arpg",
+      "diablo",
+      "path of exile"
+    ],
+    "tags": [
+      "Camera"
+    ],
+    "icon": false
+  }
+}

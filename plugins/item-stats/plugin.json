@@ -1,0 +1,26 @@
+{
+  "id": "item-stats",
+  "name": "Item Stats",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Show equipment bonuses and compare gear with worn equipment",
+  "client": {
+    "order": 16,
+    "mode": "standalone",
+    "directory": "itemstats",
+    "configKey": "itemstatsplugin",
+    "entry": "ItemStatsPlugin",
+    "keywords": [
+      "food",
+      "inventory",
+      "overlay",
+      "potion"
+    ],
+    "tags": [
+      "Combat",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

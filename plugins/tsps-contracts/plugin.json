@@ -1,7 +1,13 @@
 {
-  "format": 1,
   "id": "tsps-contracts",
-  "name": "TspsContracts",
+  "name": "Skilling Contracts",
   "version": "1.0.1",
-  "description": "Daily, weekly, and monthly Skilling Contracts, with contract pass XP and satchel rewards. Exported from TSPS fork commit abe8043af. The fork client supports player-local reset times."
+  "author": "Luka",
+  "description": "Adds daily, weekly, and monthly skilling contracts, with contract pass XP and satchel rewards. Player-local resets require Luka's TSPS fork client.",
+  "category": "Community",
+  "server": {
+    "order": 3,
+    "name": "TspsContracts",
+    "description": "Daily, weekly, and monthly Skilling Contracts, with contract pass XP and satchel rewards. Exported from TSPS fork commit abe8043af. The fork client supports player-local reset times."
+  }
 }

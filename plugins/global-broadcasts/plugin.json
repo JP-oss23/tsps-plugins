@@ -1,7 +1,12 @@
 {
-    "format": 1,
-    "id": "global-broadcasts",
-    "name": "GlobalBroadcasts",
-    "version": "1.0.2",
-    "description": "World chat announcements for level 99, new Collection Log slots, pets, valuable drops and first joins."
+  "id": "global-broadcasts",
+  "name": "GlobalBroadcasts",
+  "version": "1.0.2",
+  "author": "noel_",
+  "description": "World chat announcements for level 99, new Collection Log slots, pets, valuable drops and first joins.",
+  "category": "Community",
+  "server": {
+    "order": 2,
+    "name": "GlobalBroadcasts"
+  }
 }

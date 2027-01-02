@@ -1,0 +1,368 @@
+{
+  "reviewed": "2026-12-16",
+  "attribution": "Old School RuneScape Wiki contributors. Links discovered through indexed results. No full-page capture or revision guarantee. Candidate checks are private research proposals, not transcribed guides or verified routes.",
+  "sources": {
+    "Dragon_scimitar": "https://oldschool.runescape.wiki/w/Dragon_scimitar",
+    "Rune_platebody": "https://oldschool.runescape.wiki/w/Rune_platebody",
+    "Green_dhide_body": "https://oldschool.runescape.wiki/w/Green_d%27hide_body",
+    "Agility_training": "https://oldschool.runescape.wiki/w/Agility_training",
+    "Armour": "https://oldschool.runescape.wiki/w/Armour",
+    "Armour/Highest_bonuses": "https://oldschool.runescape.wiki/w/Armour/Highest_bonuses",
+    "Armour/Magic_armour": "https://oldschool.runescape.wiki/w/Armour/Magic_armour",
+    "Armour/Melee_armour": "https://oldschool.runescape.wiki/w/Armour/Melee_armour",
+    "Armour/Prayer_armour": "https://oldschool.runescape.wiki/w/Armour/Prayer_armour",
+    "Armour/Ranged_armour": "https://oldschool.runescape.wiki/w/Armour/Ranged_armour",
+    "Chambers_of_Xeric/Strategies": "https://oldschool.runescape.wiki/w/Chambers_of_Xeric/Strategies",
+    "Construction_training": "https://oldschool.runescape.wiki/w/Construction_training",
+    "Crimson_swift": "https://oldschool.runescape.wiki/w/Crimson_swift",
+    "Crude_wooden_chair": "https://oldschool.runescape.wiki/w/Crude_wooden_chair",
+    "Dragonhide_armour": "https://oldschool.runescape.wiki/w/Dragonhide_armour",
+    "Draynor_Village_Rooftop_Course": "https://oldschool.runescape.wiki/w/Draynor_Village_Rooftop_Course",
+    "Equipment_Stats": "https://oldschool.runescape.wiki/w/Equipment_Stats",
+    "Farming_training": "https://oldschool.runescape.wiki/w/Farming_training",
+    "Fletching_training": "https://oldschool.runescape.wiki/w/Fletching_training",
+    "Free-to-play_Cooking_training": "https://oldschool.runescape.wiki/w/Free-to-play_Cooking_training",
+    "Free-to-play_Crafting_training": "https://oldschool.runescape.wiki/w/Free-to-play_Crafting_training",
+    "Free-to-play_Fishing_training": "https://oldschool.runescape.wiki/w/Free-to-play_Fishing_training",
+    "Free-to-play_Hitpoints_training": "https://oldschool.runescape.wiki/w/Free-to-play_Hitpoints_training",
+    "Free-to-play_Magic_training": "https://oldschool.runescape.wiki/w/Free-to-play_Magic_training",
+    "Free-to-play_Mining_training": "https://oldschool.runescape.wiki/w/Free-to-play_Mining_training",
+    "Free-to-play_Prayer_training": "https://oldschool.runescape.wiki/w/Free-to-play_Prayer_training",
+    "Free-to-play_Ranged_training": "https://oldschool.runescape.wiki/w/Free-to-play_Ranged_training",
+    "Free-to-play_Runecraft_training": "https://oldschool.runescape.wiki/w/Free-to-play_Runecraft_training",
+    "Free-to-play_Smithing_training": "https://oldschool.runescape.wiki/w/Free-to-play_Smithing_training",
+    "Free-to-play_Woodcutting_training": "https://oldschool.runescape.wiki/w/Free-to-play_Woodcutting_training",
+    "Free-to-play_melee_training": "https://oldschool.runescape.wiki/w/Free-to-play_melee_training",
+    "Gnome_Stronghold_Agility_Course": "https://oldschool.runescape.wiki/w/Gnome_Stronghold_Agility_Course",
+    "Herblore_training": "https://oldschool.runescape.wiki/w/Herblore_training",
+    "Hunter_training": "https://oldschool.runescape.wiki/w/Hunter_training",
+    "Ironman_Guide/Agility": "https://oldschool.runescape.wiki/w/Ironman_Guide/Agility",
+    "Ironman_Guide/Construction": "https://oldschool.runescape.wiki/w/Ironman_Guide/Construction",
+    "Ironman_Guide/Cooking": "https://oldschool.runescape.wiki/w/Ironman_Guide/Cooking",
+    "Ironman_Guide/Firemaking": "https://oldschool.runescape.wiki/w/Ironman_Guide/Firemaking",
+    "Ironman_Guide/Fletching": "https://oldschool.runescape.wiki/w/Ironman_Guide/Fletching",
+    "Ironman_Guide/Herblore": "https://oldschool.runescape.wiki/w/Ironman_Guide/Herblore",
+    "Ironman_Guide/Hunter": "https://oldschool.runescape.wiki/w/Ironman_Guide/Hunter",
+    "Ironman_Guide/Prayer": "https://oldschool.runescape.wiki/w/Ironman_Guide/Prayer",
+    "Ironman_Guide/Runecraft": "https://oldschool.runescape.wiki/w/Ironman_Guide/Runecraft",
+    "Ironman_Guide/Sailing": "https://oldschool.runescape.wiki/w/Ironman_Guide/Sailing",
+    "Ironman_Guide/Slayer": "https://oldschool.runescape.wiki/w/Ironman_Guide/Slayer",
+    "Ironman_Guide/Smithing": "https://oldschool.runescape.wiki/w/Ironman_Guide/Smithing",
+    "Ironman_Guide/Thieving": "https://oldschool.runescape.wiki/w/Ironman_Guide/Thieving",
+    "Ironman_guide": "https://oldschool.runescape.wiki/w/Ironman_guide",
+    "Magic_equipment": "https://oldschool.runescape.wiki/w/Magic_equipment",
+    "Man": "https://oldschool.runescape.wiki/w/Man",
+    "Melee_equipment": "https://oldschool.runescape.wiki/w/Melee_equipment",
+    "Money_making_guide": "https://oldschool.runescape.wiki/w/Money_making_guide",
+    "Money_making_guide/Fletching_broad_bolts": "https://oldschool.runescape.wiki/w/Money_making_guide/Fletching_broad_bolts",
+    "Money_making_guide/Killing_cows_and_tanning_cowhide": "https://oldschool.runescape.wiki/w/Money_making_guide/Killing_cows_and_tanning_cowhide",
+    "Optimal_quest_guide": "https://oldschool.runescape.wiki/w/Optimal_quest_guide",
+    "Optimal_quest_guide/Free-to-play": "https://oldschool.runescape.wiki/w/Optimal_quest_guide/Free-to-play",
+    "Optimal_quest_guide/Ironman": "https://oldschool.runescape.wiki/w/Optimal_quest_guide/Ironman",
+    "Pay-to-play_Cooking_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Cooking_training",
+    "Pay-to-play_Crafting_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Crafting_training",
+    "Pay-to-play_Firemaking_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Firemaking_training",
+    "Pay-to-play_Fishing_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Fishing_training",
+    "Pay-to-play_Hitpoints_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Hitpoints_training",
+    "Pay-to-play_Magic_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Magic_training",
+    "Pay-to-play_Mining_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Mining_training",
+    "Pay-to-play_Prayer_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Prayer_training",
+    "Pay-to-play_Ranged_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Ranged_training",
+    "Pay-to-play_Runecraft_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Runecraft_training",
+    "Pay-to-play_Smithing_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Smithing_training",
+    "Pay-to-play_Woodcutting_training": "https://oldschool.runescape.wiki/w/Pay-to-play_Woodcutting_training",
+    "Pay-to-play_melee_training": "https://oldschool.runescape.wiki/w/Pay-to-play_melee_training",
+    "Quests/Skill_requirements": "https://oldschool.runescape.wiki/w/Quests/Skill_requirements",
+    "Ranged_equipment": "https://oldschool.runescape.wiki/w/Ranged_equipment",
+    "Sailing_training": "https://oldschool.runescape.wiki/w/Sailing_training",
+    "Skill_training_guides": "https://oldschool.runescape.wiki/w/Skill_training_guides",
+    "Skilling_equipment": "https://oldschool.runescape.wiki/w/Skilling_equipment",
+    "Slayer_equipment": "https://oldschool.runescape.wiki/w/Slayer_equipment",
+    "Slayer_training": "https://oldschool.runescape.wiki/w/Slayer_training",
+    "Theatre_of_Blood/Strategies": "https://oldschool.runescape.wiki/w/Theatre_of_Blood/Strategies",
+    "Thieving_training": "https://oldschool.runescape.wiki/w/Thieving_training",
+    "Tombs_of_Amascut/Strategies": "https://oldschool.runescape.wiki/w/Tombs_of_Amascut/Strategies",
+    "Ultimate_Ironman_Guide/Agility": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Agility",
+    "Ultimate_Ironman_Guide/Construction": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Construction",
+    "Ultimate_Ironman_Guide/Cooking": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Cooking",
+    "Ultimate_Ironman_Guide/Equipment": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Equipment",
+    "Ultimate_Ironman_Guide/Fishing": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Fishing",
+    "Ultimate_Ironman_Guide/Fletching": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Fletching",
+    "Ultimate_Ironman_Guide/Herblore": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Herblore",
+    "Ultimate_Ironman_Guide/Hunter": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Hunter",
+    "Ultimate_Ironman_Guide/Prayer": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Prayer",
+    "Ultimate_Ironman_Guide/Ranged": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Ranged",
+    "Ultimate_Ironman_Guide/Thieving": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Thieving",
+    "Ultimate_Ironman_Guide/Woodcutting": "https://oldschool.runescape.wiki/w/Ultimate_Ironman_Guide/Woodcutting",
+    "Weapon": "https://oldschool.runescape.wiki/w/Weapon",
+    "Worn_Equipment": "https://oldschool.runescape.wiki/w/Worn_Equipment"
+  },
+  "gear": {
+    "melee": {
+      "guide": "Melee_equipment",
+      "items": [1321, 1323, 1325, 1327, 1329, 1331, 1333, 4587, 4151],
+      "check": "Compare attack speed, attack type, accuracy, strength bonus and stance XP. The whip has no Strength-only stance."
+    },
+    "armour": {
+      "guide": "Armour/Melee_armour",
+      "items": [1117, 1115, 1119, 1125, 1121, 1123, 1127],
+      "check": "Compare the incoming attack type with defensive bonuses and check penalties to the active style."
+    },
+    "ranged": {
+      "guide": "Ranged_equipment",
+      "items": [841, 843, 849, 853, 857, 861, 1129, 1135],
+      "check": "Check compatible arrows, two-handed slot conflicts, supply cost and Ranged and Defence requirements independently."
+    },
+    "magic": {
+      "guide": "Magic_equipment",
+      "items": [1379, 1381, 1387, 577, 4091],
+      "check": "Compare spell access, rune substitution, autocast compatibility and accuracy penalties."
+    },
+    "neck": {
+      "guide": "Armour/Highest_bonuses",
+      "items": [1478, 1725, 1731, 1704],
+      "check": "Compare accuracy, strength and prayer benefits against available alternatives for the current task."
+    }
+  },
+  "extraQuestChecks": {
+    "4587": {"quest": "Monkey Madness I", "guide": "Dragon_scimitar"},
+    "1127": {"quest": "Dragon Slayer I", "guide": "Rune_platebody"},
+    "1135": {"quest": "Dragon Slayer I", "guide": "Green_dhide_body"}
+  },
+  "skills": [
+    {
+      "skill": "agility",
+      "guide": "Agility_training",
+      "candidate": "Draynor rooftop lap",
+      "check": "Check every obstacle, recover from falls and confirm a completed lap plus XP.",
+      "related": [
+        "Draynor_Village_Rooftop_Course",
+        "Gnome_Stronghold_Agility_Course"
+      ],
+      "probe": {
+        "script": "living_player",
+        "params": {
+          "activity": "auto",
+          "method": "agility:lap:draynor village rooftop"
+        }
+      },
+      "verified": false
+    },
+    {
+      "skill": "thieving",
+      "guide": "Thieving_training",
+      "candidate": "Pickpocket a Man",
+      "check": "Confirm XP after success, handle stuns and coin pouches. Use an empty disposable inventory.",
+      "related": [
+        "Man",
+        "Ironman_Guide/Thieving"
+      ],
+      "probe": {
+        "script": "living_player",
+        "params": {
+          "activity": "auto",
+          "method": "thieving:gather:man"
+        }
+      },
+      "verified": false
+    },
+    {
+      "skill": "attack",
+      "guide": "Pay-to-play_melee_training",
+      "candidate": "Accurate melee training",
+      "check": "Compare accurate styles and actual Attack XP. Consider a crab spot only after checking access.",
+      "related": [
+        "Melee_equipment"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "strength",
+      "guide": "Pay-to-play_melee_training",
+      "candidate": "Aggressive melee training",
+      "check": "Require a Strength-specific stance for focused training. Shared XP is a separate option.",
+      "related": [
+        "Melee_equipment"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "defence",
+      "guide": "Pay-to-play_melee_training",
+      "candidate": "Defensive melee training",
+      "check": "Check the stance awards Defence XP and compare incoming damage with food use.",
+      "related": [
+        "Armour/Melee_armour"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "hitpoints",
+      "guide": "Pay-to-play_Hitpoints_training",
+      "candidate": "Passive XP during combat",
+      "check": "Measure Hitpoints XP separately from the primary combat skill. Never infer kills from XP.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "construction",
+      "guide": "Construction_training",
+      "candidate": "Crude wooden chair",
+      "check": "Verify house access, room, materials, build and removal before pricing a batch.",
+      "related": [
+        "Crude_wooden_chair"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "farming",
+      "guide": "Farming_training",
+      "candidate": "Short patch visits",
+      "check": "Check patch, seeds and tools. Schedule a return after planting and confirm actual growth on arrival.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "herblore",
+      "guide": "Herblore_training",
+      "candidate": "Attack potions",
+      "check": "Check Druidic Ritual, level 3, unfinished guam potion and eye of newt. Count doses and consumed ingredients.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "hunter",
+      "guide": "Hunter_training",
+      "candidate": "Crimson swift",
+      "check": "Start with a bird snare. Observe placement, failed traps, catch and recovery of the trap.",
+      "related": [
+        "Crimson_swift"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "magic",
+      "guide": "Pay-to-play_Magic_training",
+      "candidate": "Elemental combat spells",
+      "check": "Match a visible target to an evidenced weakness. Count rune costs and verify Magic XP.",
+      "related": [
+        "Magic_equipment"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "ranged",
+      "guide": "Pay-to-play_Ranged_training",
+      "candidate": "Crab training",
+      "check": "Check ammunition compatibility, recovery, distance and low-attention suitability before choosing a spot.",
+      "related": [
+        "Ranged_equipment"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "sailing",
+      "guide": "Sailing_training",
+      "candidate": "Port courier tasks",
+      "check": "Check Pandemonium, vessel and route before accepting. Verify destination delivery and XP.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "slayer",
+      "guide": "Slayer_training",
+      "candidate": "Burthorpe assignment",
+      "check": "Check available master and current task first. Reserve mandatory protection before comparing bonuses.",
+      "related": [
+        "Slayer_equipment"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "cooking",
+      "guide": "Pay-to-play_Cooking_training",
+      "candidate": "Cook a catch",
+      "check": "Measure burn rate per food and facility. Keep raw inputs separate from cooked output.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "crafting",
+      "guide": "Pay-to-play_Crafting_training",
+      "candidate": "Leather production",
+      "check": "Compare hide collection and tanning fees against purchased leather. Verify the selected craft awards XP.",
+      "related": [
+        "Money_making_guide/Killing_cows_and_tanning_cowhide"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "firemaking",
+      "guide": "Pay-to-play_Firemaking_training",
+      "candidate": "Burn gathered logs",
+      "check": "Check level for the exact log and a valid lighting tile. Flag burn-logs level 120 in the current catalogue.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "fishing",
+      "guide": "Pay-to-play_Fishing_training",
+      "candidate": "Small net",
+      "check": "Separate level-one shrimp from level-15 anchovies and observe the mixed catch.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "fletching",
+      "guide": "Fletching_training",
+      "candidate": "Compare logs and ammunition",
+      "check": "Track material cost and actual output. Check unlocks before considering broad bolts.",
+      "related": [
+        "Money_making_guide/Fletching_broad_bolts"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "mining",
+      "guide": "Pay-to-play_Mining_training",
+      "candidate": "Early ore runs",
+      "check": "Check pickaxe use separately from wielding. Retain copper and tin if a smithing goal needs them.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "prayer",
+      "guide": "Pay-to-play_Prayer_training",
+      "candidate": "Bone use",
+      "check": "Compare ordinary burial with unlocked alternatives, costs and travel risk.",
+      "related": [
+        "Ironman_Guide/Prayer"
+      ],
+      "verified": false
+    },
+    {
+      "skill": "runecraft",
+      "guide": "Pay-to-play_Runecraft_training",
+      "candidate": "Essence runs",
+      "check": "Check access, essence type and return route. Account for runes per essence separately from XP.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "smithing",
+      "guide": "Pay-to-play_Smithing_training",
+      "candidate": "Bronze production",
+      "check": "Verify ore consumption, furnace access and a separate anvil step.",
+      "related": [],
+      "verified": false
+    },
+    {
+      "skill": "woodcutting",
+      "guide": "Pay-to-play_Woodcutting_training",
+      "candidate": "Tree cutting",
+      "check": "Distinguish axe use from wielding. Decide between banking, processing and dropping before gathering.",
+      "related": [],
+      "verified": false
+    }
+  ]
+}

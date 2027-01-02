@@ -1,0 +1,23 @@
+{
+  "id": "notes",
+  "name": "Notes",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Persistent local notes for client/plugin tasks.",
+  "client": {
+    "order": 25,
+    "mode": "standalone",
+    "directory": "notes",
+    "configKey": "notesplugin",
+    "entry": "NotesPlugin",
+    "keywords": [
+      "panel"
+    ],
+    "tags": [
+      "Utilities"
+    ],
+    "hasConfig": true,
+    "icon": true,
+    "sidebarIcon": true
+  }
+}

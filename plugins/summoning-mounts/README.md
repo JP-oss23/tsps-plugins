@@ -2,7 +2,7 @@
 
 By JP-oss23.
 
-Four familiars that you can fly on. Needs [`summoning-native`](../summoning-native).
+Four familiars that you can fly on. Needs [`summoning`](../summoning).
 
 ## How to play
 
@@ -27,7 +27,7 @@ Each stays for an hour.
 ## Install
 
 1. The server needs TSPS with the content hooks (Docs: `docs/custom-content.md` in TSPS).
-2. Install the release ZIP through **Plugins** (first `summoning-native`, then this one) and restart the server.
+2. Install the release ZIP through **Plugins** (first `summoning` 1.0.3 or later, then this one) and restart the server.
 3. The plugin requests the **Summoning client plugin** automatically for flight controls and rider animations. Nobody can take off before their client says that it is there: they get a message that says what is missing. When it stops during a flight, they are put on the ground.
 
 From a checkout of this repository:
@@ -43,7 +43,7 @@ Upload `dist/summoning-mounts-1.0.0.zip`.
 
 1. **Take off.** Press *Fly* (the arrow up) in the familiar's tab, or right-click the familiar. You need open sky. It comes beside you, you climb on its back, and it rises.
 2. **Fly.** Click where you want to go, also over water. A white arrow shows the way, as on a boat.
-3. **Fight.** Bows, crossbows, thrown weapons and spells work from its back, and the familiar joins in. It turns to what you attack, also for its special move, and flies closer when that is too far away.
+3. **Fight.** Bows, crossbows, thrown weapons and spells work against monsters from its back, and the familiar joins in. It turns to what you attack, also for its special move, and flies closer when that is too far away.
 4. **Special move.** *Cast* in the tab, then click the target.
 5. **Land.** Press *Land* (the arrow down) in the tab. It comes down on the nearest place with room for it and for you, you climb off beside it, and it follows you as before.
 

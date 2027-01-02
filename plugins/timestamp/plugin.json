@@ -1,0 +1,23 @@
+{
+  "id": "timestamp",
+  "name": "Chat Timestamps",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Add timestamps to chat messages",
+  "client": {
+    "order": 33,
+    "mode": "standalone",
+    "directory": "timestamp",
+    "configKey": "timestampplugin",
+    "entry": "TimestampPlugin",
+    "keywords": [
+      "timestamp"
+    ],
+    "tags": [
+      "Chat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

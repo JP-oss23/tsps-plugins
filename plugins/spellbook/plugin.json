@@ -1,0 +1,20 @@
+{
+  "id": "spellbook",
+  "name": "Spellbook",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Reorder and hide spells",
+  "client": {
+    "order": 44,
+    "mode": "standalone",
+    "directory": "spellbook",
+    "configKey": "spellbookplugin",
+    "entry": "SpellbookPlugin",
+    "tags": [
+      "Combat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

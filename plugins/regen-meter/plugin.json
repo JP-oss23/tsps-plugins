@@ -1,0 +1,29 @@
+{
+  "id": "regen-meter",
+  "name": "Regeneration Meter",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Track and show the hitpoints and special attack regeneration timers",
+  "client": {
+    "order": 39,
+    "mode": "standalone",
+    "directory": "regenmeter",
+    "configKey": "regenmeterplugin",
+    "entry": "RegenMeterPlugin",
+    "keywords": [
+      "combat",
+      "health",
+      "hitpoints",
+      "special",
+      "attack",
+      "overlay",
+      "notifications"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

@@ -1,9 +1,15 @@
 {
-    "format": 1,
-    "id": "randomizer",
+  "id": "randomizer",
+  "name": "Randomizer Ironman",
+  "version": "1.0.2",
+  "author": "GhostScape",
+  "description": "Account-bound recipe, gathering, and loot swaps with shareable seeds and optional Chaos rules. Requires TSPS account mode and reward hooks.",
+  "category": "Game modes",
+  "server": {
+    "order": 10,
     "name": "Randomizer",
-    "version": "1.0.0",
     "description": "Account-bound Ironman recipe, gathering, and loot swaps with shareable seeds and optional Chaos rules. Requires TSPS account mode and reward hooks.",
-    "category": "@ Ghost Plugins @",
+    "category": "Game modes",
     "source": "src/Randomizer.entry.js"
+  }
 }

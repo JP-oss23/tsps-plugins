@@ -1,0 +1,29 @@
+{
+  "id": "optimal-quest-guide",
+  "name": "Optimal Quest Guide",
+  "version": "1.0.0",
+  "author": "cesoun",
+  "description": "Follow the OSRS Wiki quest order and check your progress and skill requirements.",
+  "client": {
+    "order": 69,
+    "mode": "standalone",
+    "directory": "optimalquestguide",
+    "configKey": "guideplugin",
+    "entry": "GuidePlugin",
+    "hasConfig": true,
+    "keywords": [
+      "optimal",
+      "quest",
+      "guide",
+      "wiki",
+      "qp",
+      "cape"
+    ],
+    "tags": [
+      "Quests",
+      "Skills"
+    ],
+    "icon": true,
+    "sidebarIcon": true
+  }
+}

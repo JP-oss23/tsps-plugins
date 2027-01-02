@@ -1,0 +1,26 @@
+{
+  "id": "agility-tracker",
+  "name": "Agility Tracker",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Track Agility course laps, lap rate, and progress to the next level.",
+  "client": {
+    "order": 62,
+    "mode": "standalone",
+    "directory": "agilitytracker",
+    "configKey": "agilitytrackerplugin",
+    "entry": "AgilityTrackerPlugin",
+    "keywords": [
+      "agility",
+      "skilling",
+      "overlay",
+      "laps"
+    ],
+    "tags": [
+      "Activities",
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

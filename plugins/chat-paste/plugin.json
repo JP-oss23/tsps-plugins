@@ -1,0 +1,27 @@
+{
+  "id": "chat-paste",
+  "name": "Chat Paste",
+  "version": "1.0.1",
+  "author": "TSPS",
+  "description": "Paste text into the chatbox with Ctrl+V",
+  "client": {
+    "order": 31,
+    "mode": "standalone",
+    "directory": "chatpaste",
+    "configKey": "chatpasteplugin",
+    "entry": "ChatPastePlugin",
+    "keywords": [
+      "chat",
+      "clipboard",
+      "copy",
+      "paste",
+      "input"
+    ],
+    "tags": [
+      "Chat",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}

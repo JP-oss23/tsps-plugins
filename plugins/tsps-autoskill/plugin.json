@@ -1,7 +1,13 @@
 {
-  "format": 1,
   "id": "tsps-autoskill",
-  "name": "TspsAutoSkill",
+  "name": "Auto-Skill",
   "version": "1.0.1",
-  "description": "Auto-Skill automates supported skilling, combat, and bank trips. Exported from TSPS fork commit abe8043af. Fork-specific activities and desktop notifications require the matching TSPS integrations."
+  "author": "Luka",
+  "description": "Automates supported skilling, combat, and bank trips on your TSPS server. Fork-specific activities and desktop notifications require matching TSPS integrations.",
+  "category": "Community",
+  "server": {
+    "order": 5,
+    "name": "TspsAutoSkill",
+    "description": "Auto-Skill automates supported skilling, combat, and bank trips. Exported from TSPS fork commit abe8043af. Fork-specific activities and desktop notifications require the matching TSPS integrations."
+  }
 }

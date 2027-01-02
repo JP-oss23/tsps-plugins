@@ -1,0 +1,25 @@
+{
+  "id": "anti-drag",
+  "name": "Anti-Drag",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Require a longer hold before dragging an item.",
+  "client": {
+    "order": 71,
+    "mode": "standalone",
+    "directory": "antidrag",
+    "configKey": "antidragplugin",
+    "entry": "AntiDragPlugin",
+    "keywords": [
+      "antidrag",
+      "inventory",
+      "delay"
+    ],
+    "tags": [
+      "Controls",
+      "Quality of Life (QoL)"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "mastering-mixology",
+  "name": "Mastering Mixology",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "See potion recipes, follow station cues and find mature digweed in the lab.",
+  "client": {
+    "order": 81,
+    "mode": "standalone",
+    "directory": "masteringmixology",
+    "configKey": "masteringmixologyplugin",
+    "entry": "MasteringMixologyPlugin",
+    "keywords": [
+      "herblore",
+      "herb",
+      "minigame",
+      "herbtodt",
+      "herbloretodt",
+      "mastering",
+      "mixology"
+    ],
+    "tags": [
+      "Skills",
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

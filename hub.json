@@ -1,0 +1,1230 @@
+{
+    "format": 1,
+    "plugins": [
+        {
+            "id": "agility-tracker",
+            "name": "Agility Tracker",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Track Agility course laps, lap rate, and progress to the next level.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "animation-smoothing",
+            "name": "Animation Smoothing",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Blends player, NPC, graphic and object animations between their frames.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "anti-drag",
+            "name": "Anti-Drag",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Require a longer hold before dragging an item.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "bank",
+            "name": "Bank",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Show the value of your bank and search it by value",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "bank-tags",
+            "name": "Bank Tags",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Enable tagging of bank items and searching of bank tags",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "bestiary",
+            "name": "Bestiary",
+            "author": "♱ Ghost ♱",
+            "version": "1.0.2",
+            "description": "Type ::bestiary to browse monsters in 3D, search by name or NPC ID, and find known spawn locations on the world map.",
+            "category": "NPCs",
+            "screenshot": "bestiary.webp",
+            "server": true
+        },
+        {
+            "id": "bug-report",
+            "name": "Report a Bug",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Opens a prefilled GitHub issue for the bug, also with ::bug.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "camera",
+            "name": "Camera",
+            "author": "TSPS",
+            "version": "1.2.0",
+            "description": "Expand zoom and pitch limits, adjust camera speed and smooth camera movement",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.2.0"
+            }
+        },
+        {
+            "id": "character-classes",
+            "name": "Character Classes",
+            "author": "GhostScape",
+            "version": "1.0.1",
+            "description": "Offer new accounts a permanent combat or skilling specialization, or the standard Adventurer experience. Requires the TSPS account and gameplay hooks.",
+            "category": "Game modes",
+            "server": true
+        },
+        {
+            "id": "chat-filter",
+            "name": "Chat Filter",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Censor user configurable words or patterns from chat",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "chat-notifications",
+            "name": "Chat Notifications",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Highlight and notify you of chat messages",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "chat-paste",
+            "name": "Chat Paste",
+            "author": "TSPS",
+            "version": "1.0.1",
+            "description": "Paste text into the chatbox with Ctrl+V",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.1"
+            }
+        },
+        {
+            "id": "clue-scroll",
+            "name": "Clue Scroll",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Show answers to clue scroll riddles, anagrams, ciphers, and cryptic clues",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "combat-level",
+            "name": "Combat Level",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Shows your precise combat level and next combat-level thresholds.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "custom-character-summary",
+            "name": "Custom Character Summary",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Add statistics, shortcuts and a combat XP toggle to the journal. Requires SideJournalDefaults.",
+            "category": "Interfaces",
+            "server": true
+        },
+        {
+            "id": "custom-pets",
+            "name": "Custom Pets",
+            "author": "Qunai",
+            "version": "1.0.1",
+            "description": "Turns any NPC into a pet from custom-pets.json: a follower summoned from a custom item, with Talk-to lines, an optional chathead and reclaiming from Probita.",
+            "category": "Community",
+            "screenshot": "custom-pets.webp",
+            "server": true
+        },
+        {
+            "id": "custom-shops",
+            "name": "Custom Shops",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Open the world’s configured shops with ::shops. Uses data/definitions/custom-shops.json and respects area restrictions.",
+            "category": "Interfaces",
+            "server": true
+        },
+        {
+            "id": "custom-xp-drops",
+            "name": "Customizable XP drops",
+            "author": "l2-",
+            "version": "1.1.0",
+            "description": "Allows one to use fully customizable xp drops independent of the in-game ones",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "distant-world",
+            "name": "Distant World",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Set terrain distance and fog, and see animated previews of distant NPCs",
+            "category": "World",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "door-kicker",
+            "name": "Door Kicker",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Play a configurable animation when opening doors and gates",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "duel-staking",
+            "name": "Duel Staking",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Offer items in legacy duels. Requires DuelArena with staking support.",
+            "category": "Minigames",
+            "server": true
+        },
+        {
+            "id": "easy-giantsfoundry",
+            "name": "Easy Giants' Foundry",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "See mould recommendations, crucible contents and which tool or heat adjustment you need.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "entity-hider",
+            "name": "Entity Hider",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Hide other players, your own character or NPCs in the scene.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "exit-guard",
+            "name": "Exit Guard",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Ask before the browser's back button leaves the game",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "fairy-ring",
+            "name": "Fairy Rings",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Show the location of the fairy ring teleport",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "first-person",
+            "name": "First Person",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Press Backquote to enter or exit first-person view with mouse look.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "game-frame317",
+            "name": "Gameframe 317",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Enable the classic 317 layout, then select it in game settings or type ::317.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "gathering-tracker",
+            "name": "Gathering Tracker",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Track Mining, Woodcutting, and Fishing XP awards in the current session.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "ghost-mounts",
+            "name": "Ghost Mounts",
+            "author": "GhostScape",
+            "version": "2.0.6",
+            "description": "Ride and fly with whistle-summoned companions, travel between destinations, and edit mounts and flight zones in Mount Studio. Requires matching TSPS server APIs and the companion client patch.",
+            "category": "Pets and mounts",
+            "server": true
+        },
+        {
+            "id": "global-broadcasts",
+            "name": "GlobalBroadcasts",
+            "author": "noel_",
+            "version": "1.0.2",
+            "description": "World chat announcements for level 99, new Collection Log slots, pets, valuable drops and first joins.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "gpu",
+            "name": "GPU",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Anti-aliasing, draw distance, FPS limit and other graphics settings.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "ground-items",
+            "name": "Ground Items",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Highlight ground items and/or show price information",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "ground-marker",
+            "name": "Ground Markers",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Enable marking of tiles using the Shift key",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "guardians-of-the-rift-helper",
+            "name": "Guardians of the Rift Helper",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Highlights active guardians and portals, tracks energy and shows rift timers.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "hd",
+            "name": "117 HD",
+            "author": "117",
+            "version": "1.0.1",
+            "description": "HD lighting, environments and shadows.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.1"
+            }
+        },
+        {
+            "id": "idle-notifier",
+            "name": "Idle Notifier",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Send a notification when going idle, or when HP/Prayer reaches a threshold",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "immersive-roofs",
+            "name": "Immersive Roofs",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Hide upper floors of buildings you are inside or hover over when Hide roofs is off.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "implings",
+            "name": "Implings",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Highlight nearby implings on the minimap and on-screen",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "interact-highlight",
+            "name": "Interact Highlight",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Highlights hovered and interacted world objects.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "inventory-setups",
+            "name": "Inventory Setups",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Save and compare inventory and equipment setups",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "inventory-tags",
+            "name": "Inventory Tags",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Add the ability to tag items in your inventory",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "isometric-camera",
+            "name": "Isometric Camera",
+            "author": "grassygrassy",
+            "version": "1.1.0",
+            "description": "View the game from a fixed diagonal angle and rotate in quarter turns.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "item-prices",
+            "name": "Item Prices",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Show guide and alchemy values when you hover an item",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "item-rarity",
+            "name": "Item Rarity",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Outline inventory, equipment and bank items by guide price",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "item-stats",
+            "name": "Item Stats",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Show equipment bonuses and compare gear with worn equipment",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "key-remapping",
+            "name": "Key Remapping",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Allows use of WASD keys for camera movement with 'Press Enter to Chat', and remapping number keys to F-keys. Replaces WASD Camera in All Settings while on",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "leagues-items",
+            "name": "Leagues Items",
+            "author": "Stove",
+            "version": "1.0.1",
+            "description": "Adds 15 OSRS Leagues items to main worlds—including teleports, storage containers, utility relics, and combat gear—each individually toggleable in plugin config.",
+            "category": "Community",
+            "screenshot": "leagues-items.webp",
+            "server": true
+        },
+        {
+            "id": "living-player",
+            "name": "Living Player",
+            "author": "Budbomber",
+            "version": "0.1.0",
+            "description": "Characters that play the game for themselves: skills, quests, fights, shops and the Grand Exchange, each with its own goals and memory.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "loot-tracker",
+            "name": "Loot Tracker",
+            "author": "TSPS",
+            "version": "1.2.0",
+            "description": "Track loot from kills, stalls and activities, and its estimated value",
+            "category": "Items",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.2.0"
+            }
+        },
+        {
+            "id": "mahogany-homes",
+            "name": "Mahogany Homes",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Track your contract, see remaining materials, and highlight furniture and clients.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "mastering-mixology",
+            "name": "Mastering Mixology",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "See potion recipes, follow station cues and find mature digweed in the lab.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "max-hits",
+            "name": "Max Hits",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Use ::maxhits to inspect live melee, ranged and spell damage for your current equipment and levels.",
+            "category": "Combat",
+            "server": true
+        },
+        {
+            "id": "menu-swapper",
+            "name": "Menu Entry Swapper",
+            "author": "TSPS",
+            "version": "1.1.1",
+            "description": "Choose the left-click and shift-click options of things.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.1"
+            }
+        },
+        {
+            "id": "monster-examine",
+            "name": "Monster Examine",
+            "author": "♱ Ghost ♱",
+            "version": "1.1.0",
+            "description": "Right-click a monster and choose Examine to see its combat stats, your estimated hit chance and searchable drop tables.",
+            "category": "NPCs",
+            "screenshot": "monster-examine.webp",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "mouse-highlight",
+            "name": "Mouse Tooltips",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Render default actions as a tooltip",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "multi-lines",
+            "name": "Multi-Lines",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Draws the borders of multicombat areas and the Wilderness level lines",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "notes",
+            "name": "Notes",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Persistent local notes for client/plugin tasks.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "npc-indicators",
+            "name": "NPC Indicators",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Highlight NPCs on-screen and/or on the minimap",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "object-indicators",
+            "name": "Object Markers",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Enable marking of objects using the Shift key",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "optimal-quest-guide",
+            "name": "Optimal Quest Guide",
+            "author": "cesoun",
+            "version": "1.0.0",
+            "description": "Follow the OSRS Wiki quest order and check your progress and skill requirements.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "osrs-translate",
+            "name": "OSRS Translate PT-BR",
+            "author": "Walter Rezende",
+            "version": "1.1.0",
+            "description": "Translates dialogue, chat, menus and interfaces to Brazilian Portuguese or Spanish, using dictionaries downloaded from the author's GitHub repository",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "pest-control",
+            "name": "Pest Control",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Shows the world's Pest Control experience rewards.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "ping-grapher",
+            "name": "Ping Grapher",
+            "author": "yuh25",
+            "version": "1.0.0",
+            "description": "Graph application latency to the current world and game tick timing",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "player-indicators",
+            "name": "Player Indicators",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Highlight players on-screen and/or on the minimap",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "prayer",
+            "name": "Prayer",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Reorder and hide prayers",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "puzzle-solver",
+            "name": "Puzzle Solver",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Show you where to click to solve puzzle boxes",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "quest-helper",
+            "name": "Quest Helper",
+            "author": "Zoinkwiz",
+            "version": "1.2.0",
+            "description": "Shows quest steps, requirements and highlights. Bundled guides run locally. Additional guides depend on the world.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.2.0"
+            }
+        },
+        {
+            "id": "randomizer",
+            "name": "Randomizer Ironman",
+            "author": "GhostScape",
+            "version": "1.0.2",
+            "description": "Account-bound recipe, gathering, and loot swaps with shareable seeds and optional Chaos rules. Requires TSPS account mode and reward hooks.",
+            "category": "Game modes",
+            "server": true
+        },
+        {
+            "id": "real-weather",
+            "name": "Real Weather",
+            "author": "TSPS",
+            "version": "1.2.0",
+            "description": "Regional weather, changing daylight, wet terrain, snow cover and interactive ground mist.",
+            "category": "World",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.2.0"
+            }
+        },
+        {
+            "id": "regen-meter",
+            "name": "Regeneration Meter",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Track and show the hitpoints and special attack regeneration timers",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "run-energy",
+            "name": "Run Energy",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Show various information related to run energy",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "rune-pouch",
+            "name": "Rune Pouch",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Show the contents of your rune pouch",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "sailing",
+            "name": "Sailing",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Track navigation, sail trims, rapids and sea chart progress.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "seasonal-rares",
+            "name": "Seasonal Rares",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Run seasonal item claims with ::rares. Existing claims stay in data/saves/seasonal-rares.json.",
+            "category": "Events",
+            "server": true
+        },
+        {
+            "id": "shader-fx",
+            "name": "Shader Effects",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Optional screen shaders for hits, magic, ranged and more. Works on every renderer.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "shortest-path",
+            "name": "Shortest Path",
+            "author": "Skretzo",
+            "version": "1.0.0",
+            "description": "Draws the shortest path to a chosen destination on the map. Right click on the world map or shift right click a tile to use",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "slayer-tracker",
+            "name": "Slayer Tracker",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Show the current Slayer task, remaining kills, points, and task streaks.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "spellbook",
+            "name": "Spellbook",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Reorder and hide spells",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "status-bars",
+            "name": "Status Bars",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Draws status bars next to the inventory showing current HP & prayer and more.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "stretched-mode",
+            "name": "Stretched Mode",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Stretches fixed mode to fill the window and draws resizable mode larger.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "summoning",
+            "name": "Summoning",
+            "author": "JP-oss23",
+            "version": "1.0.3",
+            "description": "Adds the summoning skill and familiars.",
+            "category": "Skills",
+            "server": true,
+            "assets": true,
+            "client": {
+                "mode": "optional",
+                "version": "1.0.3"
+            }
+        },
+        {
+            "id": "summoning-companies",
+            "name": "Summoning Companies",
+            "author": "JP-oss23",
+            "version": "1.0.0",
+            "description": "Summon small groups, from chickens (Summoning 10) to aviansies (94). How to play: 1) Make a company's pouch at the Summoning obelisk and click Summon. 2) Open the summoning tab and tick who should listen. 3) Click an order: Move, Attack, Gather or Bring, then click the target. Follow, Stay, Guard and Call work at once. 4) Upgrade pouches up to level 10 at an obelisk. 5) Buy the Orb of command from Pikkupstix to lead them from above. Needs Summoning 1.0.3+ and the client plugin Summoning.",
+            "category": "Pets and mounts",
+            "server": true,
+            "assets": true
+        },
+        {
+            "id": "summoning-mounts",
+            "name": "Summoning Mounts",
+            "author": "JP-oss23",
+            "version": "1.0.0",
+            "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs Summoning 1.0.3+ and the client plugin Summoning (see README).",
+            "category": "Pets and mounts",
+            "server": true,
+            "assets": true
+        },
+        {
+            "id": "teleport-interface",
+            "name": "Teleport Interface",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Browse destinations with ::teleports and use the world’s teleport rules.",
+            "category": "Interfaces",
+            "server": true
+        },
+        {
+            "id": "tempoross",
+            "name": "Tempoross",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Highlights Tempoross hazards and fishing spots, tracks timers and shows permit counts.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "the-gauntlet",
+            "name": "The Gauntlet",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Track preparation time and supplies, highlight resources and bosses.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "tick-counter",
+            "name": "Tick Counter",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Display a counter that loops after the selected number of game ticks.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "tile-markers",
+            "name": "Tile Indicators",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Highlight the tile you are currently moving to",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "tile-packs",
+            "name": "Tile Packs",
+            "author": "TrevorMDev",
+            "version": "1.0.0",
+            "description": "A collection of tile markers",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "timers",
+            "name": "Timers",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Attack, poison, freeze, antifire, teleblock, stamina and vengeance timers.",
+            "category": "Combat",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "timestamp",
+            "name": "Chat Timestamps",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Add timestamps to chat messages",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "tombs-of-amascut",
+            "name": "Tombs of Amascut",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Raid tools for Apmeken, Akkha and Kephri, plus quick room transitions.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "touch-controls",
+            "name": "Touch Controls",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "On-screen joystick and action button for touch screens.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "tsps-autoskill",
+            "name": "Auto-Skill",
+            "author": "Luka",
+            "version": "1.0.1",
+            "description": "Automates supported skilling, combat, and bank trips on your TSPS server. Fork-specific activities and desktop notifications require matching TSPS integrations.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "tsps-contracts",
+            "name": "Skilling Contracts",
+            "author": "Luka",
+            "version": "1.0.1",
+            "description": "Adds daily, weekly, and monthly skilling contracts, with contract pass XP and satchel rewards. Player-local resets require Luka's TSPS fork client.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "tsps-mapwalk",
+            "name": "World Map Walk",
+            "author": "Luka",
+            "version": "1.0.0",
+            "description": "Routes players to a selected tile, including through doors and gates. The world map's Move here option requires Luka's TSPS fork client or the client source patch in the plugin directory.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "tsps-studio",
+            "name": "TSPS Studio",
+            "author": "Budbomber",
+            "version": "0.2.0",
+            "description": "Loads what you make in TSPS Studio beside everything your server already has: weapons, armour, items, creatures, objects, animations, graphics, arenas, boss fights, cutscenes, spells and whole worlds with their caves, ships and map. Put the files the Studio makes in server/data/studio.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "voice-chat",
+            "name": "Voice Chat",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Replace Report with voice controls. Starts listening; select On to use your microphone.",
+            "category": "Community",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "wasd-camera",
+            "name": "WASD Camera",
+            "author": "TSPS",
+            "version": "1.2.0",
+            "description": "Turn with WASD and press Enter to chat. Enable before login, then select WASD Camera in All Settings on supported worlds.",
+            "category": "Interfaces",
+            "server": true,
+            "client": {
+                "mode": "standalone",
+                "version": "1.2.0"
+            }
+        },
+        {
+            "id": "welcome-message",
+            "name": "Welcome Message",
+            "author": "RSPS team",
+            "version": "1.0.0",
+            "description": "Greets players with a welcome message in chat when they log in.",
+            "category": "Community",
+            "server": true
+        },
+        {
+            "id": "wiki",
+            "name": "Wiki",
+            "author": "TSPS",
+            "version": "1.0.1",
+            "description": "Adds a Wiki button that takes you to the OSRS Wiki",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.1"
+            }
+        },
+        {
+            "id": "wilderness-player-alarm",
+            "name": "Wilderness Player Alarm",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Flash the screen when another player comes near you in the Wilderness.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "world-map-players",
+            "name": "World Map Players",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Shows admins the locations of players in yellow and bots in white while the world map is open.",
+            "category": "Tools",
+            "server": true,
+            "client": {
+                "mode": "required",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "xp-globes",
+            "name": "XP Globes",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Show XP globes for the respective skill when gaining XP",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "xp-tracker",
+            "name": "XP Tracker",
+            "author": "TSPS",
+            "version": "1.1.0",
+            "description": "Enable the XP Tracker panel",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.1.0"
+            }
+        },
+        {
+            "id": "zulrah-helper",
+            "name": "Zulrah Plugin",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Follow Zulrah’s rotation and see the possible next phase.",
+            "server": false,
+            "client": {
+                "mode": "standalone",
+                "version": "1.0.0"
+            }
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "animation-smoothing",
+  "name": "Animation Smoothing",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Blends player, NPC, graphic and object animations between their frames.",
+  "client": {
+    "order": 36,
+    "mode": "standalone",
+    "directory": "animationsmoothing",
+    "configKey": "animationsmoothingplugin",
+    "entry": "AnimationSmoothingPlugin",
+    "keywords": [
+      "npcs",
+      "objects",
+      "players"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

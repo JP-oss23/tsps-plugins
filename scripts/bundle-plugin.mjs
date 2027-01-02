@@ -10,8 +10,8 @@ if (!checkout || !/^[a-z][a-z0-9-]{0,63}$/.test(id ?? '') || !entry) {
 }
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const directory = path.join(root, 'plugins', id);
-const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'plugin.json'), 'utf8'));
-if (manifest.id !== id || !/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(manifest.name)) {
+const { id: pluginId, server: manifest } = JSON.parse(fs.readFileSync(path.join(directory, 'plugin.json'), 'utf8'));
+if (pluginId !== id || !/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(manifest.name)) {
     throw new Error('The package directory and manifest must agree.');
 }
 const sourceRoot = fs.realpathSync(checkout);
@@ -38,6 +38,6 @@ if (Object.keys(result.metafile.inputs).some(file => file.startsWith('server/src
 }
 const code = result.outputFiles[0].contents;
 if (code.byteLength > 64 * 1024 * 1024) throw new Error('Plugin entry exceeds the Hub limit of 64 MiB.');
-const destination = path.join(directory, `${manifest.name}.plugin.js`);
+const destination = path.join(directory, "server", `${manifest.name}.plugin.js`);
 fs.writeFileSync(destination, code);
 console.log(`${path.relative(root, destination)} (${code.byteLength} bytes)`);

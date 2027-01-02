@@ -1,7 +1,13 @@
 {
-  "format": 1,
   "id": "custom-pets",
-  "name": "CustomPets",
+  "name": "Custom Pets",
   "version": "1.0.1",
-  "description": "Turns any NPC into a pet from custom-pets.json: a follower summoned from a custom item, with Talk-to lines, an optional chathead and reclaiming from Probita."
+  "author": "Qunai",
+  "description": "Turns any NPC into a pet from custom-pets.json: a follower summoned from a custom item, with Talk-to lines, an optional chathead and reclaiming from Probita.",
+  "category": "Community",
+  "screenshot": "custom-pets.webp",
+  "server": {
+    "order": 1,
+    "name": "CustomPets"
+  }
 }

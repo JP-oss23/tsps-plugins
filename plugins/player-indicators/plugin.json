@@ -1,0 +1,25 @@
+{
+  "id": "player-indicators",
+  "name": "Player Indicators",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Highlight players on-screen and/or on the minimap",
+  "client": {
+    "order": 27,
+    "mode": "standalone",
+    "directory": "playerindicators",
+    "configKey": "playerindicatorsplugin",
+    "entry": "PlayerIndicatorsPlugin",
+    "keywords": [
+      "highlight",
+      "minimap",
+      "overlay",
+      "players"
+    ],
+    "tags": [
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

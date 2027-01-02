@@ -1,0 +1,23 @@
+{
+  "id": "touch-controls",
+  "name": "Touch Controls",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "On-screen joystick and action button for touch screens.",
+  "client": {
+    "order": 3,
+    "mode": "standalone",
+    "directory": "touchcontrols",
+    "configKey": "touchcontrolsplugin",
+    "entry": "TouchControlsPlugin",
+    "keywords": [
+      "input",
+      "mobile"
+    ],
+    "tags": [
+      "Controls"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

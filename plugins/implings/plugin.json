@@ -1,0 +1,27 @@
+{
+  "id": "implings",
+  "name": "Implings",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Highlight nearby implings on the minimap and on-screen",
+  "client": {
+    "order": 28,
+    "mode": "standalone",
+    "directory": "implings",
+    "configKey": "implingsplugin",
+    "entry": "ImplingsPlugin",
+    "keywords": [
+      "hunter",
+      "minimap",
+      "overlay",
+      "imp"
+    ],
+    "tags": [
+      "Activities",
+      "Indicators",
+      "Skills"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

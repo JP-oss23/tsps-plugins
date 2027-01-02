@@ -1,0 +1,29 @@
+{
+  "id": "sailing",
+  "name": "Sailing",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Track navigation, sail trims, rapids and sea chart progress.",
+  "client": {
+    "order": 73,
+    "mode": "standalone",
+    "directory": "sailing",
+    "configKey": "sailingplugin",
+    "entry": "SailingPlugin",
+    "keywords": [
+      "sailing",
+      "charting",
+      "sea",
+      "chart",
+      "sails",
+      "luff"
+    ],
+    "tags": [
+      "Skills",
+      "Navigation",
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

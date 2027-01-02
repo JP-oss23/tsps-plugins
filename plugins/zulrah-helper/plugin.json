@@ -1,0 +1,24 @@
+{
+  "id": "zulrah-helper",
+  "name": "Zulrah Plugin",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Follow Zulrah’s rotation and see the possible next phase.",
+  "client": {
+    "order": 77,
+    "mode": "standalone",
+    "directory": "zulrah",
+    "configKey": "zulrahplugin",
+    "entry": "ZulrahPlugin",
+    "keywords": [
+      "zulrah",
+      "pvm"
+    ],
+    "tags": [
+      "Combat",
+      "Indicators"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

@@ -1,9 +1,44 @@
 {
-    "format": 1,
-    "id": "monster-examine",
+  "id": "monster-examine",
+  "name": "Monster Examine",
+  "version": "1.1.0",
+  "author": "♱ Ghost ♱",
+  "description": "Right-click a monster and choose Examine to see its combat stats, your estimated hit chance and searchable drop tables.",
+  "category": "NPCs",
+  "screenshot": "monster-examine.webp",
+  "server": {
+    "order": 6,
     "name": "MonsterExamine",
-    "version": "1.0.1",
-    "description": "Right-click a monster and choose Examine to see its combat stats, your estimated hit chance and searchable drop tables.",
-    "category": "Ghostscape Plugin",
+    "category": "NPCs",
     "source": "server/plugins/interface/MonsterExamine.entry.js"
+  },
+  "client": {
+    "order": 24,
+    "mode": "standalone",
+    "author": "TSPS",
+    "version": "1.1.0",
+    "description": "Examine monsters, browse the Bestiary and find known spawns on the minimap and world map",
+    "directory": "monsterexamine",
+    "configKey": "monsterexamineplugin",
+    "entry": "MonsterExaminePlugin",
+    "keywords": [
+      "npc",
+      "stats",
+      "examine",
+      "search",
+      "defensive",
+      "weakness",
+      "elemental",
+      "bestiary",
+      "monster",
+      "wiki",
+      "dps"
+    ],
+    "tags": [
+      "Combat",
+      "Navigation"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
 }

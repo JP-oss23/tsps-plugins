@@ -1,0 +1,26 @@
+{
+  "id": "tempoross",
+  "name": "Tempoross",
+  "version": "1.1.0",
+  "author": "TSPS",
+  "description": "Highlights Tempoross hazards and fishing spots, tracks timers and shows permit counts.",
+  "client": {
+    "order": 79,
+    "mode": "standalone",
+    "directory": "tempoross",
+    "configKey": "temporossplugin",
+    "entry": "TemporossPlugin",
+    "keywords": [
+      "tempoross",
+      "fishing",
+      "fishing boss"
+    ],
+    "tags": [
+      "Activities",
+      "Skills",
+      "Combat"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

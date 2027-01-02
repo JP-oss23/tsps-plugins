@@ -1,0 +1,27 @@
+{
+  "id": "stretched-mode",
+  "name": "Stretched Mode",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Stretches fixed mode to fill the window and draws resizable mode larger.",
+  "client": {
+    "order": 49,
+    "mode": "standalone",
+    "directory": "stretchedmode",
+    "configKey": "stretchedmodeplugin",
+    "entry": "StretchedModePlugin",
+    "keywords": [
+      "resize",
+      "ui",
+      "interface",
+      "stretch",
+      "scaling",
+      "fixed"
+    ],
+    "tags": [
+      "Graphics"
+    ],
+    "hasConfig": true,
+    "icon": false
+  }
+}

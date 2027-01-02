@@ -37,7 +37,9 @@ export function generatedSign(code) {
 const withoutHeader = code => code.slice(tokenizer(code, { ecmaVersion: "latest" }).getToken().start);
 
 function readManifest(directory) {
-  const manifest = JSON.parse(readText(join(directory, "plugin.json")));
+  const manifest = existsSync(join(directory, "plugin.json"))
+    ? JSON.parse(readText(join(directory, "plugin.json")))
+    : JSON.parse(readText(join(directory, "../plugin.json"))).server;
   if (typeof manifest.name !== "string" || !/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(manifest.name)) throw new Error("plugin.json has no valid name.");
   return { source: manifest.source, entry: join(directory, `${manifest.name}.plugin.js`) };
 }
@@ -135,7 +137,7 @@ function listHistory(root) {
 }
 
 /** Checks every plugin. `skipped` says why the exceptions list could not be compared with its earlier versions. */
-export async function checkAll(root) {
+export async function checkAll(root, plugins = join(root, "plugins")) {
   const exceptions = JSON.parse(readText(join(root, EXCEPTIONS)));
   let history = { main: [], branch: [], recent: [] };
   let skipped = null;
@@ -144,7 +146,7 @@ export async function checkAll(root) {
   } catch (error) {
     skipped = (error.stderr || error.message).trim();
   }
-  const ids = readdirSync(join(root, "plugins"), { withFileTypes: true })
+  const ids = readdirSync(plugins, { withFileTypes: true })
     .filter(item => !item.isFile()).map(item => item.name);
   const results = [];
   for (const id of new Set([...ids, ...Object.keys(exceptions)])) {
@@ -161,7 +163,7 @@ export async function checkAll(root) {
     } else if (!ids.includes(id)) {
       result.problem = `there is no such plugin, so remove it from ${EXCEPTIONS}.`;
     } else {
-      result.problem = await checkPlugin(id, join(root, "plugins", id), exception);
+      result.problem = await checkPlugin(id, join(plugins, id), exception);
       if (exception && history.recent.some(list => list[id]?.sha256 !== exception.sha256)) {
         result.notice = "its accepted entry changed without source. A maintainer should look at this change.";
       }
@@ -173,7 +175,13 @@ export async function checkAll(root) {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [option, id, ...extra] = process.argv.slice(2);
   if (option === undefined) {
-    const { results, skipped } = await checkAll(ROOT);
+    let folder;
+    if (existsSync(join(ROOT, "package.json"))) {
+      const { prepare } = await import("./catalogues.mjs");
+      prepare("server");
+      folder = join(ROOT, "dist/server-source/plugins");
+    }
+    const { results, skipped } = await checkAll(ROOT, folder);
     for (const { id, exempt, problem, notice } of results) {
       const name = id.replace(/[^\w.-]/g, "?");
       if (problem) process.exitCode = 1;
@@ -186,7 +194,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       console.log(`${process.env.CI ? "FAIL" : "SKIPPED"} new names in ${EXCEPTIONS} were not checked: ${skipped}`);
     }
   } else if (option === "--write" && /^[a-z][a-z0-9-]{0,63}$/.test(id ?? "") && !extra.length) {
-    const directory = join(ROOT, "plugins", id);
+    const base = join(ROOT, "plugins", id);
+    const directory = existsSync(join(base, "server")) ? join(base, "server") : base;
     const { source, entry } = readManifest(directory);
     writeFileSync(entry, (await rebuild(directory, source, entry)).contents);
     console.log(`Wrote ${entry}`);

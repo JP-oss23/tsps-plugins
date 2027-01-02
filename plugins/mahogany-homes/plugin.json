@@ -1,0 +1,24 @@
+{
+  "id": "mahogany-homes",
+  "name": "Mahogany Homes",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Track your contract, see remaining materials, and highlight furniture and clients.",
+  "client": {
+    "order": 78,
+    "mode": "standalone",
+    "directory": "mahoganyhomes",
+    "configKey": "mahoganyhomesplugin",
+    "entry": "MahoganyHomesPlugin",
+    "keywords": [
+      "con",
+      "construction"
+    ],
+    "tags": [
+      "Skills",
+      "Activities"
+    ],
+    "hasConfig": true,
+    "icon": true
+  }
+}

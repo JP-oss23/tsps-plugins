@@ -1,0 +1,31 @@
+{
+  "id": "loot-tracker",
+  "name": "Loot Tracker",
+  "version": "1.2.0",
+  "author": "TSPS",
+  "description": "Track loot from kills, stalls and activities, and its estimated value",
+  "client": {
+    "order": 6,
+    "mode": "standalone",
+    "directory": "loottracker",
+    "configKey": "loottrackerplugin",
+    "entry": "LootTrackerPlugin",
+    "keywords": [
+      "drops"
+    ],
+    "tags": [
+      "Activities",
+      "Combat",
+      "Items"
+    ],
+    "hasConfig": true,
+    "icon": true,
+    "sidebarIcon": true
+  },
+  "category": "Items",
+  "server": {
+    "name": "LootTracker",
+    "category": "Items",
+    "source": "server/plugins/interface/LootTracker.entry.js"
+  }
+}
