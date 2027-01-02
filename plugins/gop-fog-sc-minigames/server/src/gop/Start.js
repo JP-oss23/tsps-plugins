@@ -8,7 +8,7 @@ const Project = require("./Project.js");
 const People = require("./People.js");
 const Rewards = require("./Rewards.js");
 const Windows = require("./Windows.js");
-const { GUILD, PEOPLE, TILES, TOWER, BASEMENT, LEVEL, EXPERIENCE, WAND, guild } = require("./Data.js");
+const { GUILD, PEOPLE, TILES, TOWER, LEVEL, EXPERIENCE, WAND, guild } = require("./Data.js");
 
 const WELCOMED = "gop_welcomed", CLICK_REACH = 10;
 
@@ -48,35 +48,18 @@ function exitGuild(player) {
   Talk.start(server(), player, id("elriss"), [Talk.note("If you return to the Wizards' Tower you will be removed from your Great Orb Project team."), Talk.choose(["Leave", [Talk.run(() => { Project.leave(player); go(); })]], ["Stay"])]);
 }
 
-/** The portal in the tower's basement leads to two games now, and asks which one. */
-const chosen = new WeakSet();
-function askPortal(event) {
-  const { player, location } = event;
-  if (event.handled || !BASEMENT.objects.includes(event.objectId) || event.clickType !== 1 || chosen.has(player)) return;
-  if (location && (location.x !== BASEMENT.x || location.y !== BASEMENT.y)) return;
-  event.handled = true;
-  server().sendMultiChatboxPrompt(player, "Where do you want to go?",
-    "Guardians of the Rift", () => {
-      player.getPacketSender().sendInterfaceRemoval();
-      // The same click once more, without this question.
-      chosen.add(player);
-      try { server().emitObjectInteraction({ ...event, handled: false }); } finally { chosen.delete(player); }
-    },
-    "The Great Orb Project", () => { player.getPacketSender().sendInterfaceRemoval(); enterGuild(player); },
-    "Nowhere.", () => player.getPacketSender().sendInterfaceRemoval());
-}
-
 function start(api) {
   Maps.lay(api, GUILD.x, GUILD.y, require("./guild.json"));
   Windows.start();
   Rewards.start();
   for (const attribute of ["gop_penalty_until", People.EXPLAINED, People.SHOWN, People.ASKED, WELCOMED]) api.persistAttribute(attribute);
 
+  // A piece of the wall, as in 2008: the portal takes the place of Old School's piece there.
+  const WALL = 12695;
   const portal = as("object", "guild-portal");
-  api.registerDefinitionSource("object_spawns", { name: "great-orb-project-portal", load: () => [{ id: portal, position: TOWER, type: 10, face: 0 }] });
+  api.registerDefinitionSource("object_spawns", { name: "great-orb-project-portal", load: () => [{ id: WALL, position: TOWER, type: 0, face: 0, remove: true }, { id: portal, position: TOWER, type: 0, face: 0 }] });
   api.registerDefinitionSource("npc_spawns", { name: "great-orb-project-wizards", load: () => PEOPLE.map(([who, x, y]) => ({ id: id(who), x: guild(x, y).x, y: guild(x, y).y, level: GUILD.plane, wanderRadius: who.startsWith("wizard") ? 2 : 1 })) });
 
-  api.onBeforeObjectInteraction(askPortal);
   api.onObjectInteraction((event) => {
     const { player, objectId } = event;
     if (event.handled) return;

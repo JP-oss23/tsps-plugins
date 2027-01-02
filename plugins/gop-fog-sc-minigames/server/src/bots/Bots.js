@@ -3,7 +3,7 @@
 // Teammates and opponents that play by themselves, for a server with the Player SDK and Bots plugins (they come with the server).
 // Without those nobody answers the two events below, and there are no bots.
 
-const CONFIG = "MinigamesOf2008:bots", ALLOWED = "Bots:allowedActivities";
+const CONFIG = "GopFogScMinigames:bots", ALLOWED = "Bots:allowedActivities";
 
 
 function register(api) {
@@ -30,7 +30,7 @@ function offer(api) {
   const control = (action, args = {}) => {
     const event = { action, ...args, result: undefined, error: undefined };
     api.emitCustomEvent("bots:control", event);
-    if (event.error) console.warn(`[MinigamesOf2008] bots: ${event.error}`);
+    if (event.error) console.warn(`[GopFogScMinigames] bots: ${event.error}`);
     return event.result;
   };
   const known = control("plans");
@@ -41,7 +41,7 @@ function offer(api) {
   // Which bots may log in is for the world to say, game by game: nobody is asked about bots that it would refuse. Plan and activity have one name.
   const allowed = api.getPluginConfig?.(ALLOWED);
   const refused = Array.isArray(allowed) ? GAMES.map(({ id }) => id).filter((id) => !allowed.includes(id)) : [];
-  if (refused.length) console.info(`[MinigamesOf2008] no bots offered for ${refused.join(", ")}: not in this world's "${ALLOWED}"`);
+  if (refused.length) console.info(`[GopFogScMinigames] no bots offered for ${refused.join(", ")}: not in this world's "${ALLOWED}"`);
   // BOT_PLANS_RUN says which plans run when a server starts; one that was saved only now was not there yet when it was read.
   const chosen = process.env.BOT_PLANS_RUN?.split(",").map((one) => one.trim().split(":")[0]);
   for (const { id } of GAMES) if (!refused.includes(id) && (chosen ? chosen.includes(id) && added.has(id) : true)) control("plan-deploy", { id, source: "startup" });

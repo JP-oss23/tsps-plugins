@@ -40,9 +40,8 @@ const guild = (x, y) => ({ x: x - GUILD.from[0] + GUILD.x, y: y - GUILD.from[1] 
 
 const TILES = { arrive: guild(1696, 5461), back: guild(1696, 5464), portal: guild(1696, 5473), map: guild(1694, 5466) };
 const PEOPLE = [["korvak", 1701, 5474], ["vief", 1701, 5465], ["acantha", 1692, 5471], ["elriss", 1692, 5465], ["wizard-1", 1700, 5463], ["wizard-2", 1703, 5467], ["wizard-3", 1692, 5475], ["wizard-4", 1690, 5467]];
-/** The portal upstairs in the Wizards' Tower, where it stood in 2008, and Old School's portal in the basement. */
+/** The portal upstairs in the Wizards' Tower, where it stood in 2008. */
 const TOWER = { x: 3107, y: 3160, z: 1 };
-const BASEMENT = { x: 3104, y: 9574, z: 0, objects: [43765, 43841] };
 
 /** Talisman, tiara, the experience for showing one to Elriss, and its altar outside (where a tablet takes you). */
 const TALISMANS = [
@@ -64,4 +63,4 @@ const MAP = {
   nature: "North-east of Shilo Village.", chaos: "South-east of the Dark Warriors' Fortress.", law: "Located on Entrana.", death: "Located in the Light Temple. Reached via the Underground Pass.", blood: "Morytania, beneath the Hollows and Meiyerditch.", body: "Near Barbarian Village.", water: "In Lumbridge Swamp.",
 };
 
-module.exports = { CLOCK, TEAM, WAND, WANDS, ROBES, ACTIVITY, BARRIER, TOKENS, PENALTY, EXPERIENCE, LEVEL, ALTARS, GUILD, guild, TILES, PEOPLE, TOWER, BASEMENT, TALISMANS, RUINS, ESSENCE, ESSENCE_NOTE, TIARA, COINS, POUCHES, REPAIRS, MAP };
+module.exports = { CLOCK, TEAM, WAND, WANDS, ROBES, ACTIVITY, BARRIER, TOKENS, PENALTY, EXPERIENCE, LEVEL, ALTARS, GUILD, guild, TILES, PEOPLE, TOWER, TALISMANS, RUINS, ESSENCE, ESSENCE_NOTE, TIARA, COINS, POUCHES, REPAIRS, MAP };

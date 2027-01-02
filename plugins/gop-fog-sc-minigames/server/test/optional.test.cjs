@@ -18,7 +18,7 @@ function server(config = {}) {
     onServerStartup: (work) => started.push(work),
     getPluginConfig: (key, otherwise) => key in config ? config[key] : otherwise,
   };
-  Game.start(api, { idOf: () => 1 }, "minigames-2008");
+  Game.start(api, { idOf: () => 1 }, "gop-fog-sc-minigames");
   return { api, skills, start: () => started.forEach((work) => work()) };
 }
 
@@ -71,7 +71,7 @@ test("bots are offered for each game that the world allows, and plans that are t
   assert.deepEqual(withBots({}).runs, GAMES);
   assert.deepEqual(withBots({ "Bots:allowedActivities": ["castle-wars"] }).runs, []);
   assert.deepEqual(withBots({ "Bots:allowedActivities": ["castle-wars", "fist-of-guthix"] }).runs, ["fist-of-guthix"]);
-  assert.deepEqual(withBots({ "MinigamesOf2008:bots": false }).runs, []);
+  assert.deepEqual(withBots({ "GopFogScMinigames:bots": false }).runs, []);
   assert.ok(!withBots({}, ["fist-of-guthix"]).saved.includes("fist-of-guthix"));
 });
 

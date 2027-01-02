@@ -1,4 +1,4 @@
-# Minigames of 2008
+# GOP, FOG & SC Minigames
 
 By JP-oss23.
 
@@ -8,7 +8,7 @@ Three minigames of 2008, as they were before the Evolution of Combat: **The Grea
 
 The Runecrafting Guild and its team game. Two teams of wizards push orbs into the altars of eight runecrafting temples, for guild tokens and free runes.
 
-1. **Get in.** You need level 50 Runecrafting and the quest **Rune Mysteries**. Take the **portal upstairs in the Wizards' Tower**, or the portal in its basement: it asks whether you want Guardians of the Rift or The Great Orb Project.
+1. **Get in.** You need level 50 Runecrafting and the quest **Rune Mysteries**. Take the **portal on the first floor of the Wizards' Tower**, one staircase up. The portal in the basement is that of Guardians of the Rift.
 2. **Join a team.** Talk to **Wizard Vief** (yellow) or **Wizard Acantha** (green). Keep your head, your hand and two places in your pack free. A game starts one minute after both teams have two players.
 3. **Go through the portal.** Every game gets altars of its own, so nobody else is there.
 4. **Move the orbs.** *Attract* pulls an orb of your colour to you, so stand on the other side of the altar. *Repel* (the other wand in your pack) pushes it away. A higher Runecrafting level moves orbs further.
@@ -54,14 +54,14 @@ Admins: `::sc in` (to the camp), `::sc players 1` (players needed in each team),
 
 ## Installation
 
-Install Minigames of 2008 from the server Plugin Hub and restart the world. The client loads the visual assets automatically.
+Install GOP, FOG & SC Minigames from the server Plugin Hub and restart the world. The client loads the visual assets automatically.
 
 - **Summoning is optional.** Stealing Creation has clay familiars of its own, which you command with a click. With the Summoning plugin you can use its orb too. See [how they work together](docs/stealing-creation/CHOICES.md#summoning).
 - **Bots are optional**, and your world has to allow them: see [docs/BOTS.md](docs/BOTS.md).
 
 ## Testing
 
-Run `yarn plugin:test minigames-2008` from the Hub checkout with `TSPS_ROOT` pointing to a built TSPS checkout.
+Run `yarn plugin:test gop-fog-sc-minigames` from the Hub checkout with `TSPS_ROOT` pointing to a built TSPS checkout.
 
 ## How it was made
 

@@ -118,8 +118,8 @@
             "description": "Adds the summoning skill and familiars."
         },
         {
-            "id": "minigames-2008",
-            "name": "Minigames of 2008",
+            "id": "gop-fog-sc-minigames",
+            "name": "GOP, FOG & SC Minigames",
             "author": "JP-oss23",
             "category": "Minigames",
             "version": "1.0.0",

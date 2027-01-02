@@ -1,19 +1,19 @@
 /*!
- * Minigames of 2008 for TSPS
+ * GOP, FOG & SC Minigames for TSPS
  * BSD-2-Clause. See the package LICENSE; docs/ says for each game where its rules and assets come from.
  */
 "use strict";
 
 const Game = require("./Game.js");
 
-const ID = "minigames-2008";
+const ID = "gop-fog-sc-minigames";
 
 module.exports = {
-  name: "MinigamesOf2008",
+  name: "GopFogScMinigames",
   description: "The Great Orb Project, Fist of Guthix and Stealing Creation.",
   dependsOn: ["PluginCache", "ContentServices"],
   config: {
-    "MinigamesOf2008:bots": {
+    "GopFogScMinigames:bots": {
       type: "boolean", label: "2008 minigames: offer bots", default: true,
       help: "Ask a player who waits for The Great Orb Project, Fist of Guthix or Stealing Creation whether bots should play along.",
     },

@@ -8,7 +8,7 @@ Times are in ticks of 0.6 seconds. The letters are in [SOURCES.md](SOURCES.md). 
 | --- | --- |
 | Level 50 Runecrafting and Rune Mysteries; without them the portal says why | W11, V |
 | The portal stood upstairs in the Wizards' Tower in 2008 | W11, C |
-| Old School's portal in the basement asks between the two games | Asked for by the owner of this plugin |
+| Old School's own portal in the basement leads to Guardians of the Rift only, and this plugin leaves it alone | |
 | Head, hand and two places in the pack must be free: a team hat, an attractor, a repeller and a barrier generator go there | V, W11 |
 | Two to five players in a team; nobody can join the larger team | W11, V |
 | The game starts 100 ticks after both teams have enough | V |

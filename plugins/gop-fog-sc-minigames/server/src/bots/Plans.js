@@ -15,7 +15,7 @@ const plan = (id, name, description, more) => ({ id, name, description, category
 const account = (script, name, description, setup) => plan(`default-${script}`, `${name} (default setup)`, description, { rows: [{ script, count: 1, params: {}, setup }] });
 /** As `MET` in fog/Lobby.js, which loads only once the game's numbers are known. */
 const MET = "fog_met";
-const WEARS = "minigames-2008:wears", OWN = "own:";
+const WEARS = "gop-fog-sc-minigames:wears", OWN = "own:";
 /** A character's levels and what it wears in place of the script's default. */
 function dress(skills, equipment) {
   const own = equipment.filter((item) => String(item).startsWith(OWN)).map((item) => item.slice(OWN.length));
