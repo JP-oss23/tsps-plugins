@@ -208,13 +208,13 @@
             "id": "distant-world",
             "name": "Distant World",
             "author": "TSPS",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "description": "Set terrain distance and fog, and see animated previews of distant NPCs",
             "category": "World",
             "server": true,
             "client": {
                 "mode": "standalone",
-                "version": "1.1.0"
+                "version": "1.2.0"
             }
         },
         {
@@ -865,12 +865,12 @@
             "id": "shortest-path",
             "name": "Shortest Path",
             "author": "Skretzo",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Draws the shortest path to a chosen destination on the map. Right click on the world map or shift right click a tile to use",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -1148,12 +1148,12 @@
             "id": "wiki",
             "name": "Wiki",
             "author": "TSPS",
-            "version": "1.0.1",
+            "version": "1.1.0",
             "description": "Adds a Wiki button that takes you to the OSRS Wiki",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.1"
+                "version": "1.1.0"
             }
         },
         {

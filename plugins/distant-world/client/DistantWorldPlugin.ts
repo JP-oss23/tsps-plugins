@@ -4,7 +4,9 @@ import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { ClientToolbar } from "@runelite/client/ui/ClientToolbar";
 import type { NavigationButton } from "@runelite/client/ui/NavigationButton";
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged, PluginMessage } from "@runelite/api/events";
+import { ORBS, ORBS_NOMAP, ORBS_OSM, ORBS_OSM_NOMAP, PRAYERBOOK, TOPLEVEL, TOPLEVEL_OSM, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC } from "@runelite/api/gameval/InterfaceID";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { ConfigChanged, GameStateChanged, MenuOptionClicked, PluginMessage } from "@runelite/api/events";
 import { ClientState } from "../../ClientState";
 import { getMousePos } from "../../InputManager";
 import type { OsrsClient } from "../../OsrsClient";
@@ -13,8 +15,7 @@ import { send } from "../../../network/serverConnection/connection/send";
 import { MenuTargetType } from "../../../rs/MenuEntry";
 import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
 import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
-import { menuAction, MENU_ACTION_DEPRIORITIZE_OFFSET } from "../../../ui/menu/MenuAction";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
+import { menuAction } from "../../../ui/menu/MenuAction";
 import { MenuOpcode } from "../../../ui/menu/MenuState";
 import { osrsTargetLabel } from "../../../ui/menu/MenuBridge";
 import { MINIMENU_BLOCK_ENTITY, MINIMENU_BLOCK_EXAMINE } from "../../../ui/menu/minimenuFilters";
@@ -34,6 +35,14 @@ import { DistantWorldPerformance, type ScalingRanges } from "./DistantWorldPerfo
 import { FOG_DISTANCE_PRESETS, FOG_RATE_PRESETS, NPC_DENSITIES, type NpcDensity } from "./DistantWorldPresets";
 
 const CHANNEL = "distant-world";
+const WIDGET_OPERATIONS: ReadonlySet<MenuAction> = new Set([MenuAction.WIDGET_TYPE_1, MenuAction.WIDGET_TYPE_4, MenuAction.WIDGET_TYPE_5,
+    MenuAction.CC_OP, MenuAction.CC_OP_LOW_PRIORITY]);
+/** Buttons that leave a walk alone, as in the game: the tabs, the prayers, and the orbs with quick prayers and the XP counter. */
+const TABS_PRAYERS_AND_ORBS: ReadonlySet<number> = new Set([TOPLEVEL, TOPLEVEL_OSRS_STRETCH, TOPLEVEL_PRE_EOC, TOPLEVEL_OSM, PRAYERBOOK,
+    ORBS, ORBS_NOMAP, ORBS_OSM, ORBS_OSM_NOMAP]);
+/** Cancel, selecting a spell, an item or the Wiki button, and the options of plugins, this one's included: the server hears of none. */
+const NOT_THE_GAMES: ReadonlySet<MenuAction> = new Set([MenuAction.CANCEL, MenuAction.WIDGET_TARGET, MenuAction.RUNELITE_WIDGET, MenuAction.RUNELITE_HIGH_PRIORITY, MenuAction.RUNELITE,
+    MenuAction.RUNELITE_OVERLAY, MenuAction.RUNELITE_OVERLAY_CONFIG, MenuAction.RUNELITE_PLAYER, MenuAction.RUNELITE_INFOBOX, MenuAction.RUNELITE_LOW_PRIORITY]);
 const MAX_POSE_UPDATES = 64;
 const POSE_INTERVAL_MS = 100;
 const REDUCED_SCENERY_RETENTION_MS = 5000;
@@ -51,6 +60,7 @@ export class DistantWorldPlugin extends Plugin {
         tags: ["draw distance", "scenery", "fog", "npc", "lod"], enabledByDefault: false, configKey: "distantworldplugin",
     };
     static config = DistantWorldConfig;
+    static subscribe = { onMenuOptionClicked: {} };
     readonly client = inject<OsrsClient>(CLIENT_TOKEN);
     private readonly manager = inject(ConfigManager);
     readonly config = this.manager.getConfig(DistantWorldConfig);
@@ -302,14 +312,14 @@ export class DistantWorldPlugin extends Plugin {
         const intent = this.approach.intent;
         if (intent?.action || intent?.examine) this.approach.cancel("Interaction on arrival disabled.", true);
     }
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        const opcode = action.opcode >= MENU_ACTION_DEPRIORITIZE_OFFSET
-            ? action.opcode - MENU_ACTION_DEPRIORITIZE_OFFSET : action.opcode;
-        const widgetOperation = [MenuOpcode.WidgetType1, MenuOpcode.WidgetType4, MenuOpcode.WidgetType5,
-            MenuOpcode.CC_OP, MenuOpcode.CC_OP_LowPriority].includes(opcode);
-        const runToggle = widgetOperation && /^(?:toggle|enable|disable) run$/i.test(action.option.replace(/<[^>]*>/g, "").trim());
-        if (!this.dispatching && !runToggle) this.approach.cancel(undefined, true);
-        return false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        const type = event.getMenuAction();
+        if (this.dispatching || NOT_THE_GAMES.has(type)) return;
+        const runToggle = WIDGET_OPERATIONS.has(type) && /^(?:toggle|enable|disable) run$/i.test(event.getMenuOption().replace(/<[^>]*>/g, "").trim());
+        const leavesWalk = WIDGET_OPERATIONS.has(type) && TABS_PRAYERS_AND_ORBS.has(event.getParam1() >>> 16);
+        if (!runToggle && !leavesWalk) this.approach.cancel(undefined, true);
     }
     onClientTick(): void {
         if (!this.isStarted()) return;

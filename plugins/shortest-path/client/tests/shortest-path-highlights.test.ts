@@ -562,10 +562,8 @@ async function testPluginWidgetHighlightColor(): Promise<void> {
         },
         widgetManager: {
             ...widgetManager,
-            interfaceClosedListeners: new Set(),
         },
         varManager: {
-            varpChangeListeners: new Set(),
             getVarbit: () => 0,
         },
         bankInventory: {
