@@ -1,10 +1,12 @@
+import type { MenuOptionClicked } from "@runelite/api/events";
+import type { Menu } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
 import type { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { ChatboxItemSearch } from "@runelite/client/game/chatbox/ChatboxItemSearch";
 import { BANK, INV, WORN } from "@runelite/api/gameval/InventoryID";
 import { BANK_CURRENTTAB, BANK_INSERTMODE } from "@runelite/api/gameval/VarbitID";
 import { WidgetType } from "../../../../widgets/custom/dynamicWidgets";
 import type { WidgetNode } from "../../../../widgets/WidgetNode";
-import type { SimpleMenuEntry } from "../../../../ui/menu/MenuEngine";
 import type { WidgetActionEvent } from "../../../widgets/widgetActionPayload";
 import type { BankTagsClient } from "../bankClient";
 import {
@@ -40,7 +42,7 @@ import type { LayoutManager } from "./LayoutManager";
 import type { TabManager } from "./TabManager";
 import { TagTab } from "./TabManager";
 import { TabSprites } from "./TabSprites";
-import { examineSlot, isBankItemMenu, itemTarget } from "../bankMenus";
+import { addAboveExamine, addOption, type BankMenuContext, isBankItemMenu } from "../bankMenus";
 
 export const TAG_SEARCH = "tag:";
 export const VAR_TAG_SUFFIX = "*";
@@ -86,15 +88,6 @@ export interface TabInterfacePlugin {
     openTag(tag: string | null, layout: Layout | null, options?: number): void;
     openBankTag(tag: string): void;
 }
-
-/** A menu entry Bank Tags adds, with what RuneLite's MenuEntryAdded gives it. */
-export type BankMenuContext = {
-    /** The component (a dynamic child's parent) and the child's index: actionParam1 and actionParam0. */
-    componentId: number;
-    childIndex: number;
-    itemId: number;
-    widget?: WidgetNode;
-};
 
 /**
  * RuneLite's TabInterface: the tag tabs down the left of the bank, the up/down and new-tab
@@ -509,39 +502,35 @@ export class TabInterface {
     }
 
     /** MenuEntryAdded: Bank Tags' options on bank items and the deposit buttons. */
-    addMenuEntries(entries: SimpleMenuEntry[], ctx: BankMenuContext): SimpleMenuEntry[] {
-        const out = [...entries];
-        // RuneLite's createMenuEntry(-1) as Examine is added: just above it.
-        const aboveExamine = (entry: SimpleMenuEntry) => out.splice(examineSlot(out), 0, entry);
-        const target = itemTarget(out);
-
-        if ((this.activeOptions & OPTION_ALLOW_MODIFICATIONS) !== 0 && ctx.componentId === Bankmain.ITEMS && isBankItemMenu(out)) {
+    addMenuEntries(menu: Menu, ctx: BankMenuContext): void {
+        const entries = menu.getMenuEntries();
+        if ((this.activeOptions & OPTION_ALLOW_MODIFICATIONS) !== 0 && ctx.componentId === Bankmain.ITEMS && isBankItemMenu(entries)) {
             if (this.activeLayout !== null) {
-                aboveExamine(this.entry(DUPLICATE_ITEM, target, () => this.opDuplicateItem(ctx.itemId, ctx.childIndex)));
+                addAboveExamine(menu, DUPLICATE_ITEM, () => this.opDuplicateItem(ctx.itemId, ctx.childIndex));
             }
             if (this.activeLayout !== null && this.activeLayout.count(this.client.canonicalize(ctx.itemId)) > 1) {
-                aboveExamine(this.entry(REMOVE_LAYOUT, target, () => this.opRemoveLayout(ctx.childIndex)));
+                addAboveExamine(menu, REMOVE_LAYOUT, () => this.opRemoveLayout(ctx.childIndex));
             } else if (this.activeTag !== null) {
                 const hidden = this.tagManager.isHidden(this.activeTag);
                 const option = !hidden && (this.activeOptions & OPTION_HIDE_TAG_NAME) === 0 ? `${REMOVE_TAG} (${this.activeTag})` : REMOVE_TAG;
                 const activeTag = this.activeTag;
-                aboveExamine(
-                    this.entry(option, target, () => {
-                        if (this.activeLayout !== null) {
-                            this.activeLayout.removeItem(ctx.itemId);
-                            this.layoutManager.saveLayout(this.activeLayout);
-                        }
-                        this.tagManager.removeTag(ctx.itemId, activeTag);
-                        // Lay out again to filter the removed item out.
-                        this.bankSearch.layoutBank();
-                    }),
-                );
+                addAboveExamine(menu, option, () => {
+                    if (this.activeLayout !== null) {
+                        this.activeLayout.removeItem(ctx.itemId);
+                        this.layoutManager.saveLayout(this.activeLayout);
+                    }
+                    this.tagManager.removeTag(ctx.itemId, activeTag);
+                    // Lay out again to filter the removed item out.
+                    this.bankSearch.layoutBank();
+                });
             }
         } else if (this.activeTag !== null && ctx.componentId === Bankmain.ITEMS) {
-            // Duplicate and Remove on layout placeholders: handled here, never sent to the server.
-            for (const entry of out) {
-                if (entry.option === DUPLICATE_ITEM) this.ownEntry(entry, () => this.opDuplicateItem(ctx.itemId, ctx.childIndex));
-                else if (entry.option === REMOVE_LAYOUT) this.ownEntry(entry, () => this.opRemoveLayout(ctx.childIndex));
+            // Duplicate and Remove on layout placeholders: handled here, never sent to the server, and right-click only.
+            for (const entry of entries) {
+                const isDuplicate = entry.getOption() === DUPLICATE_ITEM;
+                if (!isDuplicate && entry.getOption() !== REMOVE_LAYOUT) continue;
+                entry.setType(MenuAction.RUNELITE_LOW_PRIORITY)
+                    .onClick(() => isDuplicate ? this.opDuplicateItem(ctx.itemId, ctx.childIndex) : this.opRemoveLayout(ctx.childIndex));
             }
         }
 
@@ -549,31 +538,21 @@ export class TabInterface {
             const inventory = ctx.componentId === Bankmain.DEPOSITINV;
             const option = inventory ? TAG_INVENTORY : TAG_GEAR;
             const vanilla = inventory ? "Deposit inventory" : "Deposit worn items";
-            const at = out.findIndex((e) => e.option === vanilla);
+            const at = entries.findIndex((entry) => entry.getOption() === vanilla);
             if (at >= 0) {
-                const added = [this.entry(option, out[at].target ?? "", () => this.handleDeposit(option, "", inventory))];
+                // Below the deposit option, as RuneLite's are once sorted: it stays the left click.
+                addOption(menu, at, option, entries[at].getTarget(), () => this.handleDeposit(option, "", inventory));
                 if (
                     this.activeTag !== null &&
                     !this.tagManager.isHidden(this.activeTag) &&
                     (this.activeOptions & (OPTION_ALLOW_MODIFICATIONS | OPTION_HIDE_TAG_NAME)) === OPTION_ALLOW_MODIFICATIONS
                 ) {
                     const target = wrapWithColorTag(this.activeTag, MENU_TARGET_COLOR);
-                    added.unshift(this.entry(option, target, () => this.handleDeposit(option, target, inventory)));
+                    addOption(menu, at + 1, option, target, () => this.handleDeposit(option, target, inventory));
                 }
-                // createMenuEntry(-1) as the deposit option is added: above it, the last one on top.
-                out.splice(at, 0, ...added);
             }
         }
-        return this.layoutManager.addMenuEntries(out, ctx, this);
-    }
-
-    private entry(option: string, target: string | undefined, onClick: () => void): SimpleMenuEntry {
-        return { option, target: target ?? "", onClick: () => onClick() };
-    }
-
-    private ownEntry(entry: SimpleMenuEntry, onClick: () => void): void {
-        entry.onClick = () => onClick();
-        entry.deprioritized = true;
+        this.layoutManager.addMenuEntries(menu, ctx, this);
     }
 
     private opDuplicateItem(itemId: number, pos: number): void {
@@ -590,10 +569,9 @@ export class TabInterface {
         this.bankSearch.layoutBank();
     }
 
-    /** MenuOptionClicked. Return true to keep the click from the server. */
-    onMenuOptionClicked(event: WidgetActionEvent): boolean {
-        const option = String(event.option ?? "");
-        const componentId = this.widgets.id(event.widget as WidgetNode);
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        const option = event.getMenuOption();
+        const componentId = event.getWidget() ? event.getParam1() : -1;
         // Clicking in the bank closes the chatbox input, as withdrawing or changing tab closes
         // the game's own inputs.
         if (this.chatbox.getCurrentInput() && option !== SCROLL_UP && option !== SCROLL_DOWN) {
@@ -603,13 +581,7 @@ export class TabInterface {
         if (option.startsWith("View tab") || option === "View all items" || componentId === Bankmain.POTIONSTORE_BUTTON) {
             this.closeTag(false);
         }
-        // A layout placeholder's options are right-click only and never reach the server
-        // (RuneLite's RUNELITE_LOW_PRIORITY): a left click does nothing.
-        if (componentId === Bankmain.ITEMS && this.activeTag !== null && (option === DUPLICATE_ITEM || option === REMOVE_LAYOUT)) {
-            return true;
-        }
         this.layoutManager.onMenuOptionClicked(event);
-        return false;
     }
 
     /** WidgetDrag: every cycle while dragging, and once on release. */
