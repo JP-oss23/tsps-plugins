@@ -106,7 +106,7 @@ test("two NPCs of a kind each get their own submenus, with their options once", 
 test("a Walk here swap puts the NPC's options below Walk here", () => withSwaps({ [`npc:${BANKER}`]: swap("Walk here", -1) }, {}, () => {
     const rows = game.world(banker());
     assert.equal(leftClick(rows)!.option, "Walk here");
-    assert.deepEqual(options(rows), ["Walk here", "Talk-to", "Bank", "Collect", "Examine", "Cancel"]);
+    assert.deepEqual(options(rows), ["Walk here", "Examine", "Talk-to", "Bank", "Collect", "Cancel"]);
     assert.equal(game.shift(true, () => game.world(banker()))[0].option, "Talk-to", "a left-click swap isn't for Shift");
     assert.deepEqual(options(scene()).slice(0, 3), ["Attack", "Talk-to", "Walk here"], "another NPC stays above it");
 }));
@@ -163,8 +163,9 @@ test("where targets overlap, an object's option goes to the top and an NPC's sto
 /** A fairy ring: op 2 has favourites 1 and 3, slot 2 being empty. */
 function ring(): SimpleMenuEntry[] {
     const rows = game.loc("Fairy ring", 29495, ["Zanaris", "Configure"]);
-    const { actionIndex: _, ...row } = rows[1];
-    rows[1].subEntries = [{ ...row, option: "AIQ", subOp: 1 }, { ...row, option: "CKR", subOp: 3 }] as any;
+    const configure = rows.find((row) => row.option === "Configure")!;
+    const { actionIndex: _, ...row } = configure;
+    configure.subEntries = [{ ...row, option: "AIQ", subOp: 1 }, { ...row, option: "CKR", subOp: 3 }] as any;
     return game.world(rows);
 }
 

@@ -1,7 +1,7 @@
 import { mapVariation } from "@runelite/client/game/ItemVariationMapping";
 import type { MenuEntry } from "@runelite/api/Menu";
 import { MenuAction } from "@runelite/api/MenuAction";
-import { INVENTORY, SHOPSIDE, WORNITEMS } from "@runelite/api/gameval/InterfaceID";
+import { EQUIPMENT, INVENTORY, SHOPSIDE, WORNITEMS } from "@runelite/api/gameval/InterfaceID";
 import type { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { MenuSwap, MenuSwapKind } from "./types";
 
@@ -74,7 +74,7 @@ export const isShopMenu = (entries: readonly MenuEntry[]): boolean =>
  */
 export function uiSwapKey(componentId: number, childIndex: number, itemId: number): string | undefined {
     const group = componentId >>> 16;
-    if (group === INVENTORY || group === WORNITEMS) return undefined;
+    if (group === INVENTORY || group === WORNITEMS || group === EQUIPMENT) return undefined;
     return childIndex < 0 ? `ui:${componentId}` : `ui:${componentId}_${mapVariation(itemId)}`;
 }
 

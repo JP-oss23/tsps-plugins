@@ -85,9 +85,10 @@ export class MenuFixture {
     }
 
     private options(target: Partial<OsrsMenuEntry>, ops: Ops): OsrsMenuEntry[] {
+        // The game adds Examine last, so on top, and sorts it down.
         return [
-            ...ops.flatMap((option, actionIndex) => (option ? [{ ...target, targetLevel: -1, option, actionIndex }] : [])),
             { ...target, targetLevel: -1, option: "Examine" },
+            ...ops.flatMap((option, actionIndex) => (option ? [{ ...target, targetLevel: -1, option, actionIndex }] : [])),
         ] as OsrsMenuEntry[];
     }
 

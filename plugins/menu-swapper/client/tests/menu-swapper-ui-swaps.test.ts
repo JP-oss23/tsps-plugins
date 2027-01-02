@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { MenuSwapperPlugin, swapMessage } from "../game/plugins/menuswapper/MenuSwapperPlugin";
 import { SWAP_LEFT_CLICK, SWAP_SHIFT_CLICK, uiSwapKey } from "../game/plugins/menuswapper/menuSwaps";
 import type { MenuSwapperPluginConfig } from "../game/plugins/menuswapper/types";
+import { Plugin } from "@runelite/client/plugins/Plugin";
 import { click, find, MenuFixture, options } from "./menuFixture";
 
 const BANK_ITEMS = (12 << 16) | 12;
@@ -69,7 +70,8 @@ test("the bank's items and its inventory side are swapped apart, and an item's v
     assert.notEqual(uiSwapKey(BANK_ITEMS, 3, WHIP), uiSwapKey(side, 3, WHIP));
     assert.equal(uiSwapKey(BANK_ITEMS, 0, 1712), uiSwapKey(BANK_ITEMS, 9, 1706), "amulet of glory (4) and (1)");
     assert.equal(uiSwapKey((149 << 16), 3, WHIP), undefined, "the inventory has its own swaps");
-    assert.equal(uiSwapKey((387 << 16) | 18, 1, WHIP), undefined, "so has worn equipment");
+    assert.equal(uiSwapKey((387 << 16) | 18, 1, WHIP), undefined, "worn equipment has none");
+    assert.equal(uiSwapKey((84 << 16) | 10, 1, WHIP), undefined, "nor has it in Equipment Stats");
 });
 
 test("an item with one op, worn equipment and an interface without an item are left alone", () => withSwaps({}, () => {
@@ -81,6 +83,25 @@ test("an item with one op, worn equipment and an interface without an item are l
     assert.deepEqual(options(open(true, worn)), ["Remove", "Check", "Examine", "Cancel"]);
     const skill = game.slot((320 << 16) | 1, -1, "", ["View", "Set goal"]);
     assert.deepEqual(options(open(true, skill)), ["View", "Set goal", "Cancel"]);
+}));
+
+test("another plugin's option is not offered as a swap", () => withSwaps({}, () => {
+    class EditTags extends Plugin {
+        static subscribe = { onPostMenuSort: {} };
+        onPostMenuSort(): void {
+            const menu = game.client.runeLite.menus.getMenu();
+            menu.createMenuEntry(menu.getMenuEntries().length - 2).setOption("Edit-tags");
+        }
+    }
+    const other = new EditTags();
+    game.bus.register(other);
+    try {
+        const rows = open(true);
+        assert.ok(options(rows).includes("Edit-tags"));
+        assert.deepEqual(options(find(rows, SWAP_LEFT_CLICK)!.subEntries), ["Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-All"]);
+    } finally {
+        game.bus.unregister(other);
+    }
 }));
 
 test("every option offered becomes the left click it names", async () => {

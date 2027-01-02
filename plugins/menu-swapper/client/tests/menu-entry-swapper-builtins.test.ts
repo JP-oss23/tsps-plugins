@@ -112,8 +112,8 @@ test("Shift-click Walk here, per kind of target", () => {
     const scene = () => game.world(bankerRows(), game.loc("Bank booth", 10355, ["Bank", "Collect"]), game.groundItem("Coins", 995, [null, null, "Take"]));
     // The banker's options go below Walk here in the opened menu too, so the booth is the left click.
     const rows = run(scene, { npcShiftClickWalkHere: true }, true);
-    assert.deepEqual(rows.slice(0, 7).map((row) => `${row.option} ${row.targetId}`),
-        ["Bank 10355", "Collect 10355", "Take 995", "Walk here -1", "Bank 3010", "Talk-to 3010", "Collect 3010"]);
+    assert.deepEqual(rows.slice(0, 8).map((row) => `${row.option} ${row.targetId}`),
+        ["Bank 10355", "Collect 10355", "Take 995", "Walk here -1", "Examine 3010", "Bank 3010", "Talk-to 3010", "Collect 3010"]);
     const every = { npcShiftClickWalkHere: true, objectShiftClickWalkHere: true, groundItemShiftClickWalkHere: true };
     assert.equal(top(scene, every, true), "Walk here");
     assert.equal(options(run(scene, every)).indexOf("Walk here"), 6, "only with Shift held");
@@ -143,7 +143,7 @@ test("an NPC's other options keep their built-in swaps, and so does an object sw
     const rows = run(() => game.world(game.npc("Banker", 3010, 1, ["Collect", "Talk-to", "Bank"])), {}, false, saved("npc:3010", "Collect", 0));
     assert.deepEqual(options(rows).slice(0, 3), ["Collect", "Bank", "Talk-to"]);
     const walk = run(stairs, { swapStairsLeftClick: StairsMode.CLIMB_DOWN }, false, saved("loc:16671", "Walk here", -1));
-    assert.deepEqual(options(walk).slice(0, 4), ["Walk here", "Climb-down", "Climb-up", "Climb"]);
+    assert.deepEqual(options(walk).slice(0, 5), ["Walk here", "Examine", "Climb-down", "Climb-up", "Climb"]);
 });
 
 test("with Shift held a left-click swap doesn't count, and the built-in ones do", () => {
