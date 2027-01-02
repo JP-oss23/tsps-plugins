@@ -8,6 +8,7 @@ import { ChatNotificationsConfig } from "../game/plugins/chatnotifications/ChatN
 import { ChatNotificationsPlugin, getLastColor, stripColor } from "../game/plugins/chatnotifications/ChatNotificationsPlugin";
 import { OPTION_CHAT_COLOUR_PUBLIC_OPAQUE } from "@runelite/api/gameval/VarPlayerID";
 import { ChatHistoryStore } from "../rs/cs2/ChatHistory";
+import { bindChatEvents } from "../runelite/impl/ChatEventSource";
 
 assert.equal(ChatNotificationsConfig.group, "chatnotification");
 assert.equal(ChatNotificationsConfig.items.highlightOwnName.default, true);
@@ -29,8 +30,11 @@ const config = inject(ConfigManager);
 const sent: string[] = [];
 // The Notifier writes its message into chat; it must not be matched again.
 const notifier = { notify: (m: string) => { sent.push(m); history.addMessage(0, `<col=ff0000>${m}</col>`); } };
-const plugin = new ChatNotificationsPlugin(client, notifier, history);
+const plugin = new ChatNotificationsPlugin(client, notifier);
+const bus = new EventBus();
+bindChatEvents(history, (event) => bus.post(event));
 void plugin.start();
+bus.register(plugin);
 const shown = (type: number, text: string, from = "", prefix = "") => {
     const uid = history.addMessage(type, text, from, prefix);
     const message = history.getByUid(uid)!;
@@ -91,27 +95,37 @@ sent.length = 0;
 shown(6, "dragon", "Bob");
 assert.deepEqual(sent, [], "your own outgoing PMs never notify");
 
-const bus = new EventBus();
-bus.register(plugin);
-const errors: unknown[][] = [];
-const originalError = console.error;
-console.error = (...args: unknown[]) => errors.push(args);
-try {
-    const text = "Bob wishes to trade with you.";
-    shown(101, text, "Bob");
-    bus.post(new ChatMessage(101, "Bob", text, null));
-    assert.deepEqual(sent, [text], "the two chat producers send exactly one trade notification");
-    assert.deepEqual(errors, [], "the API chat event must not reach the history-only handler");
-} finally {
-    console.error = originalError;
-    bus.unregister(plugin);
-}
+assert.equal(shown(43, "|a dragon was slain", "", "Group"), "|a <col=ef1020>dragon<col=000000> was slain", "a Group Ironman broadcast");
+sent.length = 0;
+// Group Ironman chat is clan chat with a mark before the text; the mark stays on the line.
+assert.equal(shown(41, "|hi cool guy", "Alice", "Group"), "|hi <col=000000><u>Cool Guy</u><col=7f0000>", "in clan chat's colours");
+assert.deepEqual(sent, ["[Group] Alice: hi cool guy"], "the notification is without the mark");
 sent.length = 0;
 
-// Disabling stops it.
-void plugin.stop();
-shown(2, "dragon", "Bob");
+// A notification from the client's own Notifier.
+assert.equal(shown(99, "a dragon", "RuneLite"), "a dragon", "not matched again");
 assert.deepEqual(sent, []);
-assert.equal(history.beforeInsertListeners.size, 0);
+
+// A line another plugin changed first: the highlight goes into that text, the notification has the text as it came.
+for (const format of [false, true]) {
+    const changing = bus.subscribe(ChatMessage, (event) => {
+        event.getMessageNode().setValue("[x] dragon");
+        if (format) event.getMessageNode().setRuneLiteFormatMessage("[x] dragon");
+    }, 1);
+    assert.equal(shown(2, "dragon", "Bob"), "[x] <col=000000>dragon<col=0000ff>");
+    assert.deepEqual(sent, ["Bob: dragon"]);
+    sent.length = 0;
+    changing();
+}
+
+// A client from before 0.1.328 sends the event without the line.
+bus.post(Object.assign(new ChatMessage(101, "Bob", "Bob wishes to trade with you.", null, null as never, 0), { getMessageNode: undefined }));
+assert.deepEqual(sent, []);
+
+// Disabling stops it.
+bus.unregister(plugin);
+void plugin.stop();
+assert.equal(shown(2, "dragon", "Bob"), "dragon");
+assert.deepEqual(sent, []);
 
 console.log("chat-notifications-plugin: ok");

@@ -33,7 +33,9 @@ const fakeWindow = {
 };
 const fakeDocument = { hidden: true, focused: true, hasFocus() { return this.focused; } };
 let userActive = true;
-let registration: { showNotification(title: string, options: { body: string }): Promise<void> } | undefined;
+/** The service worker shows what it is sent. */
+const worker = { active: { postMessage: ({ title, body }: { title: string; body: string }) => void shown.push(`worker:${title}:${body}`) } };
+let registration: typeof worker | undefined;
 const fakeNavigator = {
     userActivation: { get isActive() { return userActive; } },
     serviceWorker: { getRegistration: () => Promise.resolve(registration) },
@@ -133,32 +135,23 @@ async function notifyCases(): Promise<void> {
     await flush();
     assert.deepEqual(shown, ["page:RuneLite:no worker"], "without a service worker the page's Notification is used");
 
-    registration = {
-        showNotification: (title, options) => {
-            shown.push(`worker:${title}:${options.body}`);
-            return Promise.resolve();
-        },
-    };
+    registration = worker;
     constructorThrows = true;
     notifier.notify("android");
     await flush();
     assert.deepEqual(shown.slice(1), ["worker:RuneLite:android"], "the service worker shows it (Android refuses new Notification)");
 
-    registration = { showNotification: () => Promise.reject(new TypeError("no permission in worker")) };
-    constructorThrows = false;
-    notifier.notify("worker failed");
+    registration = undefined;
+    notifier.notify("no worker to show it");
     await flush();
-    assert.deepEqual(shown.slice(2), ["page:RuneLite:worker failed"], "a failing worker falls back to the page");
+    assert.equal(shown.length, 2, "without a worker Android shows nothing");
 
+    constructorThrows = false;
     fakeDocument.hidden = false;
     fakeDocument.focused = false;
-    registration = { showNotification: (title, options) => {
-        shown.push(`worker:${title}:${options.body}`);
-        return Promise.resolve();
-    } };
     notifier.notify("visible but unfocused");
     await flush();
-    assert.equal(shown.at(-1), "worker:RuneLite:visible but unfocused",
+    assert.equal(shown.at(-1), "page:RuneLite:visible but unfocused",
         "another desktop window can have focus without hiding the game");
     fakeDocument.focused = true;
     const count = shown.length;

@@ -1,11 +1,11 @@
 import type { Client } from "@runelite/api/Client";
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged, ScriptCallbackEvent } from "@runelite/api/events";
+import type { ChatMessage, ConfigChanged, GameStateChanged, ScriptCallbackEvent } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
-import { chatHistory, type ChatHistoryStore, type ChatMessage } from "../../../rs/cs2/ChatHistory";
+import { chatHistory, type ChatHistoryStore, type ChatMessage as ChatLine } from "../../../rs/cs2/ChatHistory";
 import { markChatTransmit } from "../../TransmitCycles";
 import type { OsrsClient } from "../../OsrsClient";
 import { fromCSV, standardize } from "../banktags/bankTagText";
@@ -84,7 +84,8 @@ export class ChatFilterPlugin extends Plugin {
 
     static config = ChatFilterConfig;
 
-    static subscribe = { onScriptCallbackEvent: {} };
+    // The count is by the text the line has once other plugins have changed it.
+    static subscribe = { onScriptCallbackEvent: {}, onChatMessage: { priority: -2 } };
 
     readonly config = inject(ConfigManager).getConfig(ChatFilterConfig);
     private readonly client: ChatFilterClient;
@@ -93,7 +94,6 @@ export class ChatFilterPlugin extends Plugin {
     private filteredNamePatterns: RegExp[] = [];
     private readonly duplicateChatCache = new Map<string, Duplicate>();
     private readonly filterCache = new Map<number, Map<number, string | null>>();
-    private readonly listener = (message: ChatMessage) => this.handleChatMessage(message);
     /** Rebuilds the chatbox (RuneLite's client.refreshChat). */
     refreshChat: () => void = markChatTransmit;
 
@@ -105,12 +105,10 @@ export class ChatFilterPlugin extends Plugin {
 
     protected async startUp(): Promise<void> {
         this.updateFilteredPatterns();
-        this.history.beforeInsertListeners.add(this.listener);
         this.refreshChat();
     }
 
     protected async shutDown(): Promise<void> {
-        this.history.beforeInsertListeners.delete(this.listener);
         this.filteredPatterns = [];
         this.filteredNamePatterns = [];
         this.duplicateChatCache.clear();
@@ -191,15 +189,16 @@ export class ChatFilterPlugin extends Plugin {
         return this.censorMessage(name, text) ?? " ";
     }
 
-    /** Handle the history node before insertion, rather than the API EventBus payload. */
-    private handleChatMessage(message: ChatMessage): void {
-        if (!COLLAPSIBLE_MESSAGETYPES.has(message.type)) return;
+    onChatMessage(event: ChatMessage): void {
+        const node = event.getMessageNode?.();
+        // Before web client 0.1.328 the event has no line.
+        if (!node || !COLLAPSIBLE_MESSAGETYPES.has(event.getType())) return;
         // remove and re-insert into map to move to end of list
-        const key = `${message.from ?? ""}:${message.text}`;
+        const key = `${node.getName()}:${node.getValue()}`;
         const duplicate = this.duplicateChatCache.get(key) ?? { messageId: -1, count: 0 };
         this.duplicateChatCache.delete(key);
         duplicate.count++;
-        duplicate.messageId = message.uid;
+        duplicate.messageId = node.getId();
         this.duplicateChatCache.set(key, duplicate);
         if (this.duplicateChatCache.size > MAX_ENTRIES) {
             this.duplicateChatCache.delete(this.duplicateChatCache.keys().next().value!);
@@ -254,7 +253,7 @@ export class ChatFilterPlugin extends Plugin {
         return filtered ? escapeJagex(strippedMessage) : message;
     }
 
-    private censorCached(messageNode: ChatMessage, username: string | null, message: string): string | null {
+    private censorCached(messageNode: ChatLine, username: string | null, message: string): string | null {
         let map = this.filterCache.get(messageNode.type);
         if (!map) {
             map = new Map();

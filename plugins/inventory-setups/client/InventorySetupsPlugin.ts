@@ -1,3 +1,5 @@
+import type { WidgetClosed, WidgetLoaded } from "@runelite/api/events";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { ConfigGroup, ConfigItem } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { inject, CLIENT_TOKEN } from "@runelite/client/plugins/PluginInjector";
@@ -18,6 +20,8 @@ export type SetupSlot = { slot: number; itemId: number; quantity: number };
 export type InventorySetup = { id: string; name: string; inventory: SetupSlot[]; equipment: SetupSlot[]; updatedAt: number };
 export type InventorySetupsState = { setups: readonly InventorySetup[]; selectedId: string; version: number };
 type Listener = () => void;
+
+const BANK = Bankmain.ITEMS >>> 16;
 
 function parseSetups(raw: string): InventorySetup[] {
     try {
@@ -58,8 +62,11 @@ export class InventorySetupsPlugin extends Plugin {
 
     static config = InventorySetupsConfig;
 
+    static subscribe = { onWidgetLoaded: {}, onWidgetClosed: {} };
+
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
     private readonly configManager = inject(ConfigManager);
+    private readonly clientThread = inject(ClientThread);
     private readonly clientToolbar = inject(ClientToolbar);
     private readonly listeners = new Set<Listener>();
     private readonly unsubscribers: Array<() => void> = [];
@@ -82,13 +89,6 @@ export class InventorySetupsPlugin extends Plugin {
         this.unsubscribers.push(this.client.inventory.subscribe(() => this.commit()));
         this.unsubscribers.push(this.client.equipment.subscribe(() => this.commit()));
         this.unsubscribers.push(this.client.lastKnownBank.subscribe(() => this.commit()));
-        const bankGroupId = Bankmain.ITEMS >>> 16;
-        const onGroupLoaded = (groupId: number) => { if (groupId === bankGroupId) this.commit(); };
-        const onInterfaceClosed = (groupId: number) => { if (groupId === bankGroupId) this.commit(); };
-        this.client.widgetManager?.groupLoadedListeners?.add(onGroupLoaded);
-        this.client.widgetManager?.interfaceClosedListeners?.add(onInterfaceClosed);
-        this.unsubscribers.push(() => this.client.widgetManager?.groupLoadedListeners?.delete(onGroupLoaded));
-        this.unsubscribers.push(() => this.client.widgetManager?.interfaceClosedListeners?.delete(onInterfaceClosed));
         this.navButton = createInventorySetupsNavigationButton(this);
         this.clientToolbar.addNavigation(this.navButton);
         this.commit();
@@ -98,6 +98,15 @@ export class InventorySetupsPlugin extends Plugin {
         for (const unsubscribe of this.unsubscribers.splice(0)) unsubscribe();
         if (this.navButton) this.clientToolbar.removeNavigation(this.navButton);
         this.navButton = undefined;
+    }
+
+    onWidgetLoaded(event: WidgetLoaded): void {
+        if (event.getGroupId() === BANK) this.commit();
+    }
+
+    onWidgetClosed(event: WidgetClosed): void {
+        // The bank is still open at the event.
+        if (event.getGroupId() === BANK) this.clientThread.invokeLater(() => this.commit());
     }
 
     subscribe(listener: Listener): () => void {
