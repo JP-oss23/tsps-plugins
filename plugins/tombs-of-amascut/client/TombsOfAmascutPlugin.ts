@@ -20,8 +20,7 @@ import { getCurrentTick } from "../../../network/serverConnection/timing";
 import { ConfigType } from "../../../rs/cache/ConfigType";
 import { ArchiveHealthBarDefinitionLoader } from "../../../rs/config/healthbar/HealthBarDefinitionLoader";
 import { IndexType } from "../../../rs/cache/IndexType";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { OsrsClient } from "../../OsrsClient";
 import type { SceneGeometry } from "../../scene/SceneGeometry";
 import type { HealthBarEvent, NpcOutline, WidgetOverlay, WidgetOverlayDrawContext } from "../ClientPluginManager";
@@ -65,6 +64,7 @@ export class TombsOfAmascutPlugin extends Plugin {
         configKey: "tombsofamascutplugin",
     };
     static config = TombsOfAmascutConfig;
+    static subscribe = { onPostMenuSort: {} };
 
     private readonly config = inject(ConfigManager).getConfig(TombsOfAmascutConfig);
     private readonly panel = new RaidPanel(() => this.panelRows());
@@ -80,8 +80,11 @@ export class TombsOfAmascutPlugin extends Plugin {
     private pathStart?: number;
     private readonly splits = new Map<number, number>();
 
+    private readonly runeLite: ClientImpl;
+
     constructor(private readonly client = inject<OsrsClient>(CLIENT_TOKEN)) {
         super();
+        this.runeLite = new ClientImpl(client);
     }
 
     private inRaid(): boolean {
@@ -106,11 +109,11 @@ export class TombsOfAmascutPlugin extends Plugin {
         if (event.getGameState() !== GameState.LOGGED_IN && event.getGameState() !== GameState.LOADING) this.reset();
     }
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
+    onPostMenuSort(): void {
         const quick = this.config.quickProceed();
-        if (!this.isStarted() || context.surface !== "world" || quick === "NONE" || !this.inRaid()) return entries;
+        if (quick === "NONE" || !this.inRaid()) return;
         const path = this.client.varManager.getVarbit(TOA_CLIENT_CURRENT_PATH);
-        return prioritizeQuickProceed(entries, quick === "NOT_CRONDIS" && (path === 0 || path === CRONDIS));
+        prioritizeQuickProceed(this.runeLite.getMenu(), quick === "NOT_CRONDIS" && (path === 0 || path === CRONDIS));
     }
 
     onChatMessage(event: ChatMessage): void {

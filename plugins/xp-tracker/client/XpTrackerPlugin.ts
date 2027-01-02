@@ -1,5 +1,6 @@
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged, StatChanged } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { ConfigChanged, GameStateChanged, MenuEntryAdded, StatChanged } from "@runelite/api/events";
 import { STATS } from "@runelite/api/gameval/InterfaceID";
 import * as VarPlayerID from "@runelite/api/gameval/VarPlayerID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -7,11 +8,9 @@ import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientToolbar } from "@runelite/client/ui/ClientToolbar";
 import type { NavigationButton } from "@runelite/client/ui/NavigationButton";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
-import { MenuTargetType } from "../../../rs/MenuEntry";
 import { MAX_REAL_LEVEL, SKILL_IDS, SKILL_NAME, SkillId } from "../../../rs/skill/skills";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import type { OsrsClient } from "../../OsrsClient";
 import type { WidgetOverlay } from "../ClientPluginManager";
 import { XpInfoBoxOverlay } from "./XpInfoBoxOverlay";
@@ -81,6 +80,7 @@ export class XpTrackerPlugin extends Plugin {
     };
 
     static config = XpTrackerConfig;
+    static subscribe = { onMenuEntryAdded: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(XpTrackerConfig);
@@ -104,9 +104,12 @@ export class XpTrackerPlugin extends Plugin {
     private view?: XpPanelView;
     private readonly onPageHide = () => this.saveState();
 
+    private readonly runeLite: ClientImpl;
+
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         try {
             this.toolbar = inject(ClientToolbar);
         } catch {
@@ -395,25 +398,19 @@ export class XpTrackerPlugin extends Plugin {
 
     // ------------------------------------------------------------------ skill tab menu
 
-    /** RuneLite's onMenuEntryAdded for the Stats tab: "Add to canvas"/"Remove from canvas". */
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "widget" || !context.menu) return entries;
-        if (context.widgetId >>> 16 !== STATS || !this.config.skillTabOverlayMenuOptions()) return entries;
-        const index = entries.findIndex((e) => String(e.option).startsWith("View"));
-        if (index < 0) return entries;
-        const view = entries[index];
+    /** The Stats tab: "Add to canvas" or "Remove from canvas", under "View". */
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        const view = event.getOption();
+        if (event.getActionParam1() >>> 16 !== STATS || !view.startsWith("View") || !this.config.skillTabOverlayMenuOptions()) return;
         // "View <col=ff981f>Attack</col> guide", or the skill as the entry's target.
-        const skillText = String(view.option).split(" ")[1] || String(view.target ?? "");
-        const skill = skillFromName(stripTags(skillText) || stripTags(String(view.target ?? "")));
-        if (skill === undefined) return entries;
-        const out = entries.slice();
-        out.splice(index + 1, 0, {
-            option: this.hasOverlay(skill) ? MENUOP_REMOVE_CANVAS_TRACKER : MENUOP_ADD_CANVAS_TRACKER,
-            target: skillText.includes("<col") ? skillText : `<col=ff981f>${SKILL_NAME[skill]}</col>`,
-            targetType: MenuTargetType.NONE,
-            onClick: () => (this.hasOverlay(skill) ? this.removeOverlay(skill) : this.addOverlay(skill)),
-        });
-        return out;
+        const skillText = view.split(" ")[1] || event.getTarget();
+        const skill = skillFromName(stripTags(skillText) || stripTags(event.getTarget()));
+        if (skill === undefined) return;
+        this.runeLite.getMenu().createMenuEntry(-1)
+            .setOption(this.hasOverlay(skill) ? MENUOP_REMOVE_CANVAS_TRACKER : MENUOP_ADD_CANVAS_TRACKER)
+            .setTarget(skillText.includes("<col") ? skillText : `<col=ff981f>${SKILL_NAME[skill]}</col>`)
+            .setType(MenuAction.RUNELITE)
+            .onClick(() => (this.hasOverlay(skill) ? this.removeOverlay(skill) : this.addOverlay(skill)));
     }
 
     // ------------------------------------------------------------------ panel store
