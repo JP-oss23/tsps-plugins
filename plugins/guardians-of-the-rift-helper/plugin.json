@@ -1,7 +1,7 @@
 {
   "id": "guardians-of-the-rift-helper",
   "name": "Guardians of the Rift Helper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Highlights active guardians and portals, tracks energy and shows rift timers.",
   "client": {

@@ -12,8 +12,9 @@ import { state } from "../network/serverConnection/state";
 import { LootTrackerPlugin } from "../game/plugins/loottracker/LootTrackerPlugin";
 import { LootTrackerPanel, createLootTrackerNavigationButton, formatQuantity, viewMemory } from "../game/plugins/loottracker/LootTrackerPanel";
 import { GameState } from "../runelite/api/GameState";
-import { ChatMessage, GameStateChanged } from "../runelite/api/events";
+import { ChatMessage, GameStateChanged, ScriptPreFired } from "../runelite/api/events";
 import { ChatMessageType } from "../runelite/api/ChatMessageType";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
 import { Cs2Vm } from "../rs/cs2/Cs2Vm";
 import { Script } from "../rs/cs2/Script";
 import { InventorySetupsPlugin, InventorySetupsConfig } from "../game/plugins/inventorysetups/InventorySetupsPlugin";
@@ -75,7 +76,8 @@ async function main(): Promise<void> {
     client.bankInventory.setSlot(0, 4151, 4);
 
     const configManager = new ConfigManager(undefined, new MemoryStorage());
-    const pluginManager = new PluginManager(new EventBus(), configManager);
+    const bus = new EventBus();
+    const pluginManager = new PluginManager(bus, configManager);
     pluginManager.getInjector().provide(CLIENT_TOKEN, client);
     pluginManager.loadCorePlugins([LootTrackerPlugin, InventorySetupsPlugin, DoorKickerPlugin]);
 
@@ -94,7 +96,13 @@ async function main(): Promise<void> {
 
     // The tracker reads the server's loot tracker scripts, as RuneLite does, and never the ground items.
     assert.equal(mutationListeners.size, 0, "loot tracking does not count ground items (NpcDrops spawns them too)");
-    const fire = (scriptId: number, args: number[]) => loot.onScriptPreFired(scriptId, undefined, args);
+    const sent = (scriptId: number, args: number[]) => new ScriptPreFired(scriptId, { getArguments: () => [scriptId, ...args] } as any);
+    const fire = (scriptId: number, args: number[]) => bus.post(sent(scriptId, args));
+    /** As another script calls it: no arguments on the event, they are on the int stack. */
+    const fireNested = (stack: number[]) => {
+        client.cs2Vm = { intStack: Int32Array.from([...stack, 9, 9, 9, 9]), intStackSize: stack.length };
+        bus.post(new ScriptPreFired(7192));
+    };
 
     // 7192 [npc, key, item, amount]: every item under one key is one kill, named without its tags.
     fire(7192, [3010, 1, 4151, 1]);
@@ -112,7 +120,7 @@ async function main(): Promise<void> {
     assert.equal(guard.items.find((item) => item.itemId === 4151)?.quantity, 3);
     assert.equal(guard.items.some((item) => item.itemId === 4152), false, "noted ids are un-noted");
     // Enum 3755 overrides an NPC's name; a call from another script reads the args off the int stack.
-    loot.onScriptPreFired(7192, { intStack: Int32Array.from([0, 7000, 3, 526, 1]), intStackSize: 5 } as any);
+    fireNested([0, 7000, 3, 526, 1]);
     assert.equal(loot.getState().sources.find((source) => source.name === "Corrupted Gauntlet")?.count, 1);
 
     // 7193/7194: a loc source and its loot under one key.
@@ -188,21 +196,17 @@ async function main(): Promise<void> {
     assert.ok(markup.includes("Loot tracker") && markup.includes("You have not received any loot yet."), "empty state");
     assert.equal(markup.includes("rl-loot-action"), false, "no actions before any loot");
 
-    // A top-level Cs2Vm.run gives the plugin no vm and the script's own args.
+    // The script VM's own event for a script the server runs: its args follow the script's id.
     const lootScript = new Script();
     lootScript.id = 7192; lootScript.instructions = Int32Array.from([21]); lootScript.intOperands = Int32Array.from([0]); lootScript.stringOperands = [null];
     lootScript.intArgCount = lootScript.localIntCount = 4;
-    const preFired: Array<[number, boolean, number[] | undefined]> = [];
     const vm = new Cs2Vm({
         widgetManager: { beginBatch() {}, endBatch() {} },
         loadScript: () => undefined,
-        onScriptPre: (scriptId: number, from?: Cs2Vm, intArgs?: readonly number[]) => {
-            preFired.push([scriptId, from === undefined, intArgs && [...intArgs]]);
-            loot.onScriptPreFired(scriptId, from, intArgs);
-        },
     } as any);
+    const unbind = bindScriptEvents(vm, () => client, bus);
     vm.run(lootScript, [3010, 50, 4151, 1]);
-    assert.deepEqual(preFired, [[7192, true, [3010, 50, 4151, 1]]]);
+    unbind();
     assert.deepEqual(loot.getState().sources.map((source) => [source.name, source.count, source.items.length]), [["Guard", 1, 1]]);
 
     // Bad args are ignored: no item, no amount, too few args, no args.
@@ -210,8 +214,9 @@ async function main(): Promise<void> {
     fire(7192, [3010, 51, 4151, 0]);
     fire(7192, [3010, 52, -1, 1]);
     fire(7192, [3010, 53, 4151]);
-    loot.onScriptPreFired(7192);
-    loot.onScriptPreFired(7192, { intStack: Int32Array.from([3010, 54]), intStackSize: 2 } as any);
+    fireNested([]);
+    fireNested([3010, 54]);
+    loot.onScriptPreFired(7192); // an older client's hook of the same name
     assert.equal(loot.getState(), beforeBad, "invalid loot script args change nothing");
 
     // A reset source counts its keys again: a restarted server reuses them (NpcDrops starts at key 1).
@@ -325,7 +330,7 @@ async function main(): Promise<void> {
             fullManager.loadCorePlugins([LootTrackerPlugin]);
             await fullManager.setPluginEnabled(LootTrackerPlugin, true);
             const fullLoot = fullManager.getPlugin(LootTrackerPlugin)!;
-            for (let key = 1; key <= 60; key++) fullLoot.onScriptPreFired(7192, undefined, [3010, key, 995, 1]);
+            for (let key = 1; key <= 60; key++) fullLoot.onScriptPreFired(sent(7192, [3010, key, 995, 1]));
             assert.equal(fullLoot.getState().kills.length, 60, "loot is kept in memory when it cannot be saved");
             assert.equal(fullLoot.getState().totalCount, 60);
             const saved = fullStorage.getItem("rl.config.loottracker.kills");

@@ -1,6 +1,6 @@
 import { GameState } from "@runelite/api/GameState";
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
-import type { ChatMessage, GameStateChanged } from "@runelite/api/events";
+import type { ChatMessage, GameStateChanged, ScriptPreFired } from "@runelite/api/events";
 import { ConfigGroup, ConfigItem } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
@@ -8,7 +8,7 @@ import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { ClientToolbar } from "@runelite/client/ui/ClientToolbar";
 import { getItemPricesRevision, guidePrice } from "../../../network/serverConnection/domain/itemPrices";
 import type { NavigationButton } from "@runelite/client/ui/NavigationButton";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { OsrsClient } from "../../OsrsClient";
 import { createLootTrackerNavigationButton } from "./LootTrackerPanel";
 
@@ -150,7 +150,10 @@ export class LootTrackerPlugin extends Plugin {
 
     static config = LootTrackerConfig;
 
+    static subscribe = { onScriptPreFired: {} };
+
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
+    private readonly runeLite = new ClientImpl(this.client);
     private readonly configManager = inject(ConfigManager);
     private readonly clientToolbar = inject(ClientToolbar);
     private readonly listeners = new Set<Listener>();
@@ -228,13 +231,14 @@ export class LootTrackerPlugin extends Plugin {
     }
 
     /** RuneLite's ScriptPreFired for the five loot tracker scripts; their arguments are all ints. */
-    onScriptPreFired(scriptId: number, vm?: Cs2Vm, intArgs?: readonly number[]): void {
-        if (!this.isStarted()) return;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        const scriptId = event.getScriptId();
         if (scriptId !== NPC_LOOT_SCRIPT && scriptId !== LOC_SOURCE_SCRIPT && scriptId !== LOC_LOOT_SCRIPT
             && scriptId !== SOURCE_ADD_SCRIPT && scriptId !== SOURCE_LOOT_SCRIPT) return;
-        // Invoked from another script: the four arguments are still on top of the int stack.
-        const args = intArgs ?? (vm && vm.intStackSize >= 4 ? Array.from(vm.intStack.slice(vm.intStackSize - 4, vm.intStackSize)) : undefined);
-        if (!args || args.length < 4) return;
+        const args = event.getScriptEvent()?.getArguments().slice(1) ?? this.calledWith();
+        if (args.length < 4) return;
         const [id, key, third, amount] = args.map((v) => Number(v) | 0);
         try {
             switch (scriptId) {
@@ -259,6 +263,12 @@ export class LootTrackerPlugin extends Plugin {
         } catch (error) {
             console.warn("[loot-tracker] failed to record loot", error);
         }
+    }
+
+    /** Called by another script: the four arguments are still on top of the int stack. */
+    private calledWith(): number[] {
+        const size = this.runeLite.getIntStackSize();
+        return Array.from(this.runeLite.getIntStack().slice(size - 4, size));
     }
 
     /**

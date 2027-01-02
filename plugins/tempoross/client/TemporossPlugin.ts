@@ -1,6 +1,6 @@
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import { GameState } from "@runelite/api/GameState";
-import type { ChatMessage, GameStateChanged, NpcChanged, NpcDespawned, NpcSpawned } from "@runelite/api/events";
+import type { ChatMessage, GameStateChanged, NpcChanged, NpcDespawned, NpcSpawned, ScriptPreFired } from "@runelite/api/events";
 import { TEMPOROSS_HUD } from "@runelite/api/gameval/InterfaceID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import * as NpcID from "@runelite/api/gameval/NpcID";
@@ -76,6 +76,8 @@ export class TemporossPlugin extends Plugin {
     };
     static config = TemporossConfig;
 
+    static subscribe = { onScriptPreFired: {} };
+
     private readonly config = inject(TemporossConfig);
     private readonly client: ClientImpl;
     private readonly notifier: Notifier;
@@ -113,12 +115,17 @@ export class TemporossPlugin extends Plugin {
             this.osrs.widgetManager?.getInterfaceParentContainerUid(TEMPOROSS_HUD) !== undefined;
     }
 
-    onScriptPreFired(scriptId: number, _vm?: unknown, args?: readonly number[]): void {
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        const scriptId = event.getScriptId();
         if (scriptId === WAVE_HIDE) {
             this.waveAt = undefined;
             return;
         }
-        if (scriptId !== HUD_UPDATE || !args || args.length !== 15) return;
+        if (scriptId !== HUD_UPDATE) return;
+        const args = event.getScriptEvent()?.getArguments().slice(1).map(Number);
+        if (args?.length !== 15) return;
         const [introFlag, points, energy, essence, maxEnergy, maxEssence, storm] = args;
         const intro = introFlag === 1;
         const previous = this.hud;
