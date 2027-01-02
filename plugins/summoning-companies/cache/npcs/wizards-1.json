@@ -1,0 +1,1 @@
+{"copyFrom":3257,"fields":{"name":"Wizard","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"desc":"Please don't make them stand in front."}}

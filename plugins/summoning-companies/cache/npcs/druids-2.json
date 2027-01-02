@@ -1,0 +1,1 @@
+{"copyFrom":16694,"fields":{"name":"Druid","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:druids-head"],"desc":"They know every plant by its first name."}}

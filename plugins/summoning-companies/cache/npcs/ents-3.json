@@ -1,0 +1,1 @@
+{"copyFrom":6594,"fields":{"name":"Ent","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:ent-head"],"desc":"Not in a hurry."}}

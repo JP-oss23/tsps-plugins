@@ -408,6 +408,11 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
             button(541, 'Activate');
             for (const orbs of [160, 895, 897, 898]) button(orbs, 'Activate');
             assert.equal(plugin.approach.intent, interaction, 'tabs, prayers and orbs leave the walk alone');
+            // The Wiki button of the four orb layouts, and a spell: a click only selects them.
+            for (const [group, child] of [[160, 52], [895, 56], [897, 52], [898, 56], [218, 11]]) {
+                clickMenuEntry({ option: 'Lookup-entity', opcode: MenuOpcode.WidgetTarget, identifier: 0, param0: -1, param1: (group << 16) | child }, () => {});
+                assert.equal(plugin.approach.intent, interaction, `selecting ${group}:${child} leaves the walk alone`);
+            }
             button(320, 'View Attack guide');
             assert.equal(plugin.approach.intent, undefined, 'other buttons end it');
             await plugin.approach.begin(interaction);

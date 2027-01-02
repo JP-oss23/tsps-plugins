@@ -1,0 +1,1 @@
+{"fields":{"examine":"I can call a company of level 4 with this.","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"groundActions":[null,null,"Take",null,null],"isTradable":true,"ambient":25,"name":"Monks pouch (4)","model":"models:monks-pouch","inventoryActions":["Summon",null,null,"Upgrade","Drop"],"stackability":2},"stats":{"value":72150}}
