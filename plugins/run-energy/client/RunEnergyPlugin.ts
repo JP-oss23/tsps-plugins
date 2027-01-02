@@ -1,5 +1,5 @@
 import type { Client, WorldPoint } from "@runelite/api/Client";
-import type { ConfigChanged, GameTick } from "@runelite/api/events";
+import type { ChatMessage, ConfigChanged, GameTick, ScriptPostFired } from "@runelite/api/events";
 import {
     GRACEFUL_BOOTS,
     GRACEFUL_CAPE,
@@ -18,7 +18,6 @@ import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { type Tooltip, TooltipManager } from "@runelite/client/ui/overlay/tooltip/TooltipManager";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
-import { chatHistory, type ChatHistoryStore, type ChatMessage } from "../../../rs/cs2/ChatHistory";
 import { SkillId } from "../../../rs/skill/skills";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
@@ -81,32 +80,29 @@ export class RunEnergyPlugin extends Plugin {
 
     static config = RunEnergyConfig;
 
+    static subscribe = { onScriptPostFired: {} };
+
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(RunEnergyConfig);
     private readonly client: RunEnergyClient;
     private readonly tooltips: TooltipManager;
-    private readonly history: ChatHistoryStore;
     private roeWarningSent = false;
     private localPlayerRunningToDestination = false;
     private prevLocalPlayerLocation: WorldPoint | null = null;
     private readonly source = () => this.tooltip();
-    private readonly listener = (message: ChatMessage) => this.handleChatMessage(message);
 
-    constructor(client?: RunEnergyClient, tooltips?: TooltipManager, history: ChatHistoryStore = chatHistory) {
+    constructor(client?: RunEnergyClient, tooltips?: TooltipManager) {
         super();
         this.client = client ?? osrsRunEnergyClient(inject<OsrsClient>(CLIENT_TOKEN));
         this.tooltips = tooltips ?? inject(TooltipManager);
-        this.history = history;
     }
 
     protected async startUp(): Promise<void> {
         this.tooltips.add(this.source);
-        this.history.beforeInsertListeners.add(this.listener);
     }
 
     protected async shutDown(): Promise<void> {
         this.tooltips.remove(this.source);
-        this.history.beforeInsertListeners.delete(this.listener);
         this.localPlayerRunningToDestination = false;
         this.prevLocalPlayerLocation = null;
         this.roeWarningSent = false;
@@ -143,8 +139,8 @@ export class RunEnergyPlugin extends Plugin {
         if (location) this.prevLocalPlayerLocation = location;
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId === ORBS_UPDATE_RUNENERGY && this.isStarted() && this.config.replaceOrbText() === true) {
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === ORBS_UPDATE_RUNENERGY && this.config.replaceOrbText() === true) {
             this.client.setRunOrbText(this.getEstimatedRunTimeRemaining(true));
         }
     }
@@ -156,10 +152,9 @@ export class RunEnergyPlugin extends Plugin {
         }
     }
 
-    /** Handle the history node before insertion, rather than the API EventBus payload. */
-    private handleChatMessage(event: ChatMessage): void {
-        if (!this.isStarted() || (event.type !== GAMEMESSAGE && event.type !== SPAM)) return;
-        const message = event.text;
+    onChatMessage(event: ChatMessage): void {
+        if (event.getType() !== GAMEMESSAGE && event.getType() !== SPAM) return;
+        const message = event.getMessage();
         if (message === "Your Ring of endurance doubles the duration of your stamina potion's effect.") {
             let charges = this.getRingOfEnduranceCharges();
             // Ring of endurance charge with no known charges

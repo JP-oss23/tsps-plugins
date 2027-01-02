@@ -1,17 +1,22 @@
-import type { ClientGroundItemStack, GroundItemMutation } from "../../data/ground/GroundItemStore";
+import type { ClientGroundItemStack } from "../../data/ground/GroundItemStore";
 import type { OsrsClient } from "../../OsrsClient";
 import { ClientState } from "../../ClientState";
 import { getClientCycle, getServerTickPhaseNow } from "../../../network/serverConnection/timing";
 import { getItemPricesRevision, guidePrice } from "../../../network/serverConnection/domain/itemPrices";
-import { ConfigChanged } from "@runelite/api/events";
+import type {
+    ConfigChanged, GameStateChanged, ItemDespawned, ItemQuantityChanged, ItemSpawned, MenuEntryAdded,
+} from "@runelite/api/events";
+import { GameState } from "@runelite/api/GameState";
+import type { Menu, MenuEntry } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { Tile } from "@runelite/api/Tile";
+import type { TileItem } from "@runelite/api/TileItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Notifier } from "@runelite/client/Notifier";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import { MenuTargetType } from "../../../rs/MenuEntry";
 import { ObjStackability } from "../../../rs/config/objtype/ObjStackability";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import type { WidgetOverlay } from "../ClientPluginManager";
 import { prependColorTag, stripTags, tagColorChoices, toCSV } from "../npcindicators/npcMatching";
 import { GroundItemsConfig } from "./GroundItemsConfig";
@@ -44,9 +49,14 @@ const GROUP = GroundItemsConfig.group;
 /** Per-item colours (Shift + Examine, Color), RuneLite's "highlight_<itemId>". */
 const ITEM_COLOR_PREFIX = "highlight_";
 const TELEGRAB_TEXT = "Telekinetic Grab -> ";
+/** The options of an item on the ground, which collapse when it lies there more than once. */
+const ITEM_OPTIONS: ReadonlySet<MenuAction> = new Set([
+    MenuAction.GROUND_ITEM_FIRST_OPTION, MenuAction.GROUND_ITEM_SECOND_OPTION, MenuAction.GROUND_ITEM_THIRD_OPTION,
+    MenuAction.GROUND_ITEM_FOURTH_OPTION, MenuAction.GROUND_ITEM_FIFTH_OPTION, MenuAction.EXAMINE_ITEM_GROUND,
+]);
 
 /** An item's price facts, from its (unnoted) definition and the guide price table. */
-type ItemFacts = { itemId: number; gePrice: number; haPrice: number; tradeable: boolean; stackable: boolean };
+type ItemFacts = { itemId: number; name: string; gePrice: number; haPrice: number; tradeable: boolean; stackable: boolean };
 
 /** How an item is drawn, from the lists, tiers and per-item colour. */
 export type Evaluation = { listResult: number; highlighted?: number; hidden: boolean; color: number };
@@ -69,10 +79,12 @@ export class GroundItemsPlugin extends Plugin {
     };
 
     static config = GroundItemsConfig;
+    static subscribe = { onItemSpawned: {}, onItemDespawned: {}, onItemQuantityChanged: {}, onMenuEntryAdded: {}, onPostMenuSort: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(GroundItemsConfig);
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
     private readonly notifier: Notifier;
     readonly overlay: GroundItemsOverlay;
     readonly widgetOverlay: WidgetOverlay;
@@ -105,15 +117,13 @@ export class GroundItemsPlugin extends Plugin {
     /** The guide price of an unnoted item: 0 for no quote, undefined while the table loads. */
     guidePrice: (itemId: number) => number | undefined = guidePrice;
 
-    private unsubscribeStore?: () => void;
-    private readonly mutationListener = (event: GroundItemMutation) => this.onMutation(event);
-    /** Stacks removed in the store update being applied (a snapshot re-adds them). */
-    private readonly removedThisUpdate = new Set<number>();
+    /** Tiles whose items changed since the last client tick. */
     private readonly dirtyTiles = new Set<string>();
 
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.notifier = new Notifier(this.osrsClient);
         this.overlay = new GroundItemsOverlay(this);
         this.widgetOverlay = this.overlay;
@@ -127,21 +137,14 @@ export class GroundItemsPlugin extends Plugin {
 
     protected async startUp(): Promise<void> {
         this.rebuildSettings();
-        const store = this.osrsClient.groundItems;
-        if (store) {
-            store.mutationListeners.add(this.mutationListener);
-            this.unsubscribeStore = store.subscribe(() => this.afterStoreUpdate());
-        }
         this.input.start();
         this.itemsBuiltFor = "";
         this.handleLootbeams();
     }
 
     protected async shutDown(): Promise<void> {
-        this.osrsClient.groundItems?.mutationListeners.delete(this.mutationListener);
-        this.unsubscribeStore?.();
-        this.unsubscribeStore = undefined;
         this.input.stop();
+        this.dirtyTiles.clear();
         this.lootbeams.clear();
         this.lootbeams.setHost(undefined);
         this.items.clear();
@@ -151,6 +154,11 @@ export class GroundItemsPlugin extends Plugin {
         this.hotKeyPressed = false;
         this.hideAll = false;
         this.textBox = this.hiddenBox = this.highlightBox = undefined;
+    }
+
+    onGameStateChanged(event: GameStateChanged): void {
+        // The scene lets go of its items without an event. Those still there come again when it is back.
+        if (event.getGameState() !== GameState.LOGGED_IN) this.lootbeams.clear();
     }
 
     onConfigChanged(event: ConfigChanged): void {
@@ -239,6 +247,7 @@ export class GroundItemsPlugin extends Plugin {
         }
         const facts: ItemFacts = {
             itemId,
+            name: obj?.name || `Item ${id}`,
             gePrice,
             haPrice: itemId === COINS ? 1 : Math.floor(price * 0.6),
             tradeable: unnoted?.isTradable === true,
@@ -335,7 +344,7 @@ export class GroundItemsPlugin extends Plugin {
         }
     }
 
-    displaysOwnership(item: GroundItem): boolean {
+    displaysOwnership(item: Pick<GroundItem, "ownership">): boolean {
         return shouldDisplayItem(this.config.ownershipFilterMode(), item.ownership, this.accountType());
     }
 
@@ -390,115 +399,110 @@ export class GroundItemsPlugin extends Plugin {
         return e.hidden && e.highlighted === undefined;
     }
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "world") return entries;
-        const player = this.playerTile();
-        const level = player?.level ?? 0;
+    /** Recolours the Take and Telekinetic Grab of a highlighted or hidden item, and adds a stack's quantity. */
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        const type = event.getType();
+        const target = event.getTarget();
+        const telegrab = type === MenuAction.WIDGET_TARGET_ON_GROUND_ITEM && stripTags(target).startsWith(TELEGRAB_TEXT);
+        if (type !== MenuAction.GROUND_ITEM_THIRD_OPTION && !telegrab) return;
+        const entry = event.getMenuEntry();
+        const item = this.menuItem(entry);
+        if (!item) return;
+        const e = this.evaluate(item);
         const mode = this.config.itemHighlightMode();
         const menuMode = this.config.menuHighlightMode();
-        const showQuantities = this.config.showMenuItemQuantities() === true;
-        const recolorHidden = this.config.recolorMenuHiddenItems() === true;
-        let out: SimpleMenuEntry[] | undefined;
-
-        for (let i = 0; i < entries.length; i++) {
-            const entry = entries[i];
-            if (entry.targetType !== MenuTargetType.OBJ || typeof entry.targetId !== "number") continue;
-            const take = entry.actionIndex === 2 && entry.option !== "Use";
-            const telegrab = entry.option === "Cast" && stripTags(String(entry.target ?? "")).startsWith(TELEGRAB_TEXT);
-            if (!take && !telegrab) continue;
-            const item = this.menuItem(entry, level);
-            if (!item) continue;
-            const e = this.evaluate(item);
-            let option = entry.option;
-            let target = String(entry.target ?? "");
-            const canBeRecolored = e.highlighted !== undefined || (e.hidden && recolorHidden);
-            if (mode !== "OVERLAY" && mode !== "NONE" && canBeRecolored && e.color !== this.settings.defaultColor) {
-                if (menuMode === "BOTH" || menuMode === "OPTION") option = prependColorTag(telegrab ? "Cast" : "Take", e.color);
-                if (menuMode === "BOTH" || menuMode === "NAME") {
-                    const split = telegrab ? target.lastIndexOf("-> ") + 3 : 0;
-                    const prefix = target.slice(0, split);
-                    const rest = target.slice(split);
-                    target = prefix + prependColorTag(rest.slice(rest.indexOf(">") + 1), e.color);
-                }
-            }
-            if (showQuantities && item.stackable && item.quantity > 1) target += ` (${item.quantity})`;
-            if (option !== entry.option || target !== entry.target) {
-                out ??= entries.slice();
-                out[i] = { ...entry, option, target };
+        const canBeRecolored = e.highlighted !== undefined || (e.hidden && this.config.recolorMenuHiddenItems() === true);
+        if (mode !== "OVERLAY" && mode !== "NONE" && canBeRecolored && e.color !== this.settings.defaultColor) {
+            if (menuMode === "BOTH" || menuMode === "OPTION") entry.setOption(prependColorTag(telegrab ? "Cast" : "Take", e.color));
+            if (menuMode === "BOTH" || menuMode === "NAME") {
+                const split = telegrab ? target.lastIndexOf("-> ") + 3 : 0;
+                const name = target.slice(split);
+                entry.setTarget(target.slice(0, split) + prependColorTag(name.slice(name.indexOf(">") + 1), e.color));
             }
         }
-
-        let list = out ?? entries;
-        if (context.menu && this.config.collapseEntries()) list = collapse(list);
-        if (context.menu && ClientState.isShiftPressed()) list = this.withColorMenus(list, level);
-        return list;
+        if (this.config.showMenuItemQuantities() === true && item.stackable && item.quantity > 1) {
+            entry.setTarget(`${entry.getTarget()} (${item.quantity})`);
+        }
     }
 
-    private menuItem(entry: SimpleMenuEntry, level: number): GroundItem | undefined {
-        const x = (ClientState.baseX | 0) + (entry.mapX ?? 0);
-        const y = (ClientState.baseY | 0) + (entry.mapY ?? 0);
-        const id = entry.targetId as number;
-        return this.groundItemAt(x, y, level, id) ?? [0, 1, 2, 3].map((l) => this.groundItemAt(x, y, l, id)).find(Boolean);
+    onPostMenuSort(): void {
+        const menu = this.runeLite.getMenu();
+        if (this.config.collapseEntries()) {
+            const entries = menu.getMenuEntries();
+            const collapsed = collapse(entries);
+            if (collapsed.length < entries.length) menu.setMenuEntries(collapsed);
+        }
+        if (ClientState.isShiftPressed()) this.addColorMenus(menu);
     }
 
-    /** Shift + right-click Examine on a ground item: the Color submenu. */
-    private withColorMenus(entries: SimpleMenuEntry[], level: number): SimpleMenuEntry[] {
-        let out: SimpleMenuEntry[] | undefined;
-        for (let i = 0; i < (out ?? entries).length; i++) {
-            const list = out ?? entries;
-            const entry = list[i];
-            if (entry.targetType !== MenuTargetType.OBJ || entry.option !== "Examine") continue;
-            const item = this.menuItem(entry, level);
+    private menuItem(entry: MenuEntry): GroundItem | undefined {
+        const x = (ClientState.baseX | 0) + entry.getParam0();
+        const y = (ClientState.baseY | 0) + entry.getParam1();
+        const level = this.playerTile()?.level ?? 0;
+        return [level, 0, 1, 2, 3].map((l) => this.groundItemAt(x, y, l, entry.getIdentifier())).find(Boolean);
+    }
+
+    /** Shift + right-click Examine on a ground item: the Color submenu, just above it. */
+    private addColorMenus(menu: Menu): void {
+        const entries = menu.getMenuEntries();
+        // From the top, so an index still counts once an entry is added above it.
+        for (let i = entries.length - 1; i >= 0; i--) {
+            if (entries[i].getType() !== MenuAction.EXAMINE_ITEM_GROUND) continue;
+            const item = this.menuItem(entries[i]);
             if (!item) continue;
             const itemId = item.itemId;
-            const current = this.itemColors.get(itemId);
             const inUse: number[] = [];
             for (const other of this.groundItems().values()) {
                 const color = this.itemColors.get(other.itemId);
                 if (color !== undefined) inUse.push(color);
             }
-            const sub: SimpleMenuEntry[] = [];
-            if (current !== undefined) sub.push({ option: "Reset", target: "", onClick: () => this.setItemColor(itemId) });
-            sub.push({ option: "Pick", target: "", onClick: () => this.pickItemColor(itemId) });
+            const submenu = menu.createMenuEntry(i + 1)
+                .setOption("Color").setTarget(entries[i].getTarget()).setType(MenuAction.RUNELITE).createSubMenu();
+            const add = (option: string, onClick: () => void) =>
+                submenu.createMenuEntry(0).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
+            if (this.itemColors.has(itemId)) add("Reset", () => this.setItemColor(itemId));
+            add("Pick", () => this.pickItemColor(itemId));
             for (const rgb of tagColorChoices(inUse)) {
-                sub.push({ option: prependColorTag("Color", rgb), target: "", onClick: () => this.setItemColor(itemId, (0xff000000 | rgb) >>> 0) });
+                add(prependColorTag("Color", rgb), () => this.setItemColor(itemId, (0xff000000 | rgb) >>> 0));
             }
-            out = list.slice();
-            out.splice(i, 0, { option: "Color", target: entry.target, targetType: MenuTargetType.NONE, onClick: () => {}, subEntries: sub });
-            i++;
         }
-        return out ?? entries;
     }
 
     // ------------------------------------------------------------------ spawns, notifications, beams
 
-    private onMutation(event: GroundItemMutation): void {
-        const { stack } = event;
-        this.dirtyTiles.add(tileKey(stack.tile.x, stack.tile.y, stack.tile.level));
-        if (event.kind === "despawn") {
-            this.removedThisUpdate.add(stack.id);
-            return;
-        }
-        // A snapshot takes every stack away and puts it back: only a new stack is a drop.
-        if (event.kind === "spawn" && !this.removedThisUpdate.has(stack.id)) this.notifyHighlightedItem(stack);
+    onItemSpawned(event: ItemSpawned): void {
+        this.itemsChanged(event.getTile());
+        this.notifyHighlightedItem(event.getItem());
     }
 
-    private afterStoreUpdate(): void {
-        this.removedThisUpdate.clear();
+    onItemDespawned(event: ItemDespawned): void {
+        this.itemsChanged(event.getTile());
+    }
+
+    onItemQuantityChanged(event: ItemQuantityChanged): void {
+        this.itemsChanged(event.getTile());
+    }
+
+    private itemsChanged(tile: Tile): void {
+        const point = tile.getWorldLocation();
+        this.dirtyTiles.add(tileKey(point.getX(), point.getY(), point.getPlane()));
+    }
+
+    /** The item events come halfway through an update; its beams wait until all of it is in. */
+    onClientTick(): void {
         if (this.dirtyTiles.size === 0) return;
         const tiles = [...this.dirtyTiles];
         this.dirtyTiles.clear();
-        this.groundItems();
         for (const key of tiles) this.handleLootbeam(key);
     }
 
     /** notifyHighlightedItem: a highlighted drop, or one over the notify tier that is not hidden. */
-    private notifyHighlightedItem(stack: ClientGroundItemStack): void {
+    private notifyHighlightedItem(dropped: TileItem): void {
         const c = this.config;
         const notifyHighlighted = c.notifyHighlightedDrops() === true;
         const tier = c.notifyTier();
         if (!notifyHighlighted && tier === "OFF") return;
-        const item = this.buildItem(stack, itemKey(stack.tile.x, stack.tile.y, stack.tile.level, stack.itemId));
+        const item = { ...this.itemFacts(dropped.getId()), quantity: dropped.getQuantity(), ownership: dropped.getOwnership() };
         if (!this.displaysOwnership(item)) return;
         const isHighlighted = this.highlightedList.matches(item.name, item.quantity) !== NONE;
         const isHiddenListed = this.hiddenList.matches(item.name, item.quantity) !== NONE;
@@ -629,19 +633,25 @@ function removeIf(list: string[], test: (s: string) => boolean): boolean {
     return removed;
 }
 
-/** collapseMenu: identical ground item entries become one, with " x N" on the target. */
-export function collapse(entries: SimpleMenuEntry[]): SimpleMenuEntry[] {
-    const kept: { entry: SimpleMenuEntry; count: number }[] = [];
-    for (const entry of entries) {
-        const collapsible = entry.targetType === MenuTargetType.OBJ && entry.option !== "Use" && entry.option !== "Cast";
-        const same = collapsible
-            ? kept.find((k) => k.entry.targetType === MenuTargetType.OBJ && k.entry.option === entry.option
-                && k.entry.target === entry.target && k.entry.targetId === entry.targetId
-                && k.entry.mapX === entry.mapX && k.entry.mapY === entry.mapY)
-            : undefined;
-        if (same) same.count++;
-        else kept.push({ entry, count: 1 });
+/** collapseMenu: a ground item's same option more than once becomes one, the top one, with " x N" on the target. */
+export function collapse(entries: readonly MenuEntry[]): MenuEntry[] {
+    const kept: MenuEntry[] = [];
+    const counts = new Map<string, { entry: MenuEntry; count: number }>();
+    for (let i = entries.length - 1; i >= 0; i--) {
+        const entry = entries[i];
+        if (ITEM_OPTIONS.has(entry.getType())) {
+            const key = JSON.stringify([
+                entry.getType(), entry.getOption(), entry.getTarget(), entry.getIdentifier(), entry.getParam0(), entry.getParam1(),
+            ]);
+            const same = counts.get(key);
+            if (same) {
+                same.count++;
+                continue;
+            }
+            counts.set(key, { entry, count: 1 });
+        }
+        kept.unshift(entry);
     }
-    if (kept.length === entries.length) return entries;
-    return kept.map(({ entry, count }) => (count > 1 ? { ...entry, target: `${entry.target ?? ""} x ${count}` } : entry));
+    for (const { entry, count } of counts.values()) if (count > 1) entry.setTarget(`${entry.getTarget()} x ${count}`);
+    return kept;
 }

@@ -1,5 +1,5 @@
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged } from "@runelite/api/events";
+import type { GameStateChanged, ScriptPreFired } from "@runelite/api/events";
 import { GIANTS_FOUNDRY_HUD, GIANTS_FOUNDRY_MOULD } from "@runelite/api/gameval/InterfaceID";
 import { WORN } from "@runelite/api/gameval/InventoryID";
 import { GIANTS_FOUNDRY_PREFORM } from "@runelite/api/gameval/ItemID";
@@ -93,6 +93,8 @@ export class GiantsFoundryPlugin extends Plugin {
 
     static config = GiantsFoundryConfig;
 
+    static subscribe = { onScriptPreFired: {} };
+
     private readonly osrsClient = inject<OsrsClient>(CLIENT_TOKEN);
     private readonly client = new ClientImpl(this.osrsClient);
     private readonly config = inject(GiantsFoundryConfig);
@@ -108,8 +110,12 @@ export class GiantsFoundryPlugin extends Plugin {
         if (event.getGameState() !== GameState.LOGGED_IN) this.bonus = false;
     }
 
-    onScriptPreFired(id: number, _vm?: unknown, args?: readonly number[]): void {
-        if (id === SWEET_SPOT_SCRIPT && args?.length === 1) this.bonus = args[0] === 1;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        if (event.getScriptId() !== SWEET_SPOT_SCRIPT) return;
+        const args = event.getScriptEvent()?.getArguments();
+        if (args?.length === 2) this.bonus = args[1] === 1;
     }
 
     private inFoundry(): boolean {

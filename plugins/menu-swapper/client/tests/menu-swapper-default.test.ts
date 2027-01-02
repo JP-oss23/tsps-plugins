@@ -4,6 +4,7 @@ import { MenuSwapperPlugin } from "../game/plugins/menuswapper/MenuSwapperPlugin
 import * as migrate from "../game/plugins/menuswapper/migrateMenuSwapper";
 import { ConfigManager } from "../runelite/client/config/ConfigManager";
 import { EventBus } from "../runelite/client/eventbus/EventBus";
+import { CLIENT_TOKEN } from "../runelite/client/plugins/PluginInjector";
 import { PluginManager } from "../runelite/client/plugins/PluginManager";
 
 /**
@@ -25,6 +26,7 @@ function profile(blob?: object, enabled?: string) {
     if (enabled !== undefined) configManager.setConfiguration("runelite", "menuentryswapper", enabled);
     (migrate as any).keepMenuSwapperForSavedSwaps?.(configManager);
     const manager = new PluginManager(bus, configManager);
+    manager.getInjector().provide(CLIENT_TOKEN, {});
     manager.loadCorePlugins([MenuSwapperPlugin]);
     return { on: manager.isEnabled(MenuSwapperPlugin), configManager };
 }

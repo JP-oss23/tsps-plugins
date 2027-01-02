@@ -15,9 +15,9 @@ game events ──> ShaderFxPlugin ──> ShaderFxState ──fill()──> uni
 ```
 
 - **`ShaderFxPlugin`** only watches the game and keeps a few decaying impulses in
-  **`ShaderFxState`**. It does no drawing. Hits come from the actor hitsplat feed (the engine's
-  `onHitsplat` hook only sees hits on players), graphics from `subscribeActorGraphics`,
-  projectiles from `subscribeProjectiles`, and hitpoints, special energy, poison (varp 102) and
+  **`ShaderFxState`**. It does no drawing. Hits come from `HitsplatApplied`, graphics from
+  `GraphicChanged`, projectiles from `subscribeProjectiles` (`ProjectileMoved` only comes once one
+  flies, too late to tell a shot's graphic from a spell's), and hitpoints, special energy, poison (varp 102) and
   levels are polled on the game tick. Ice and root graphics on you (Ice Rush to Barrage; Bind,
   Snare, Entangle) are statuses, not spell glows. Prayer auras read the prayer varbits each tick,
   and the aura follows the player's own model: on the WebGPU renderers (117 HD and core) the
@@ -29,13 +29,12 @@ game events ──> ShaderFxPlugin ──> ShaderFxState ──fill()──> uni
   graphic, not an animation: the ancient teleport shares one with the ancient combat spells), and
   lands when you then jump six tiles or more between two ticks. A jump with no wind-up before it
   (a ladder, a trapdoor into a dungeon, an instance, a boat, `::tele`) is not a landing and plays
-  no warp. If no landing follows within 3.6 s the wind-up fades out. Loot flashes come from the
-  ground item store and are limited to real drops: only a new stack that is yours (self or group
-  ownership), worth price times quantity over the threshold, made within the last few ticks (a
-  region snapshot's re-adds and stacks you walk back to are old), and not an item that just left
+  no warp. If no landing follows within 3.6 s the wind-up fades out. Loot flashes come from
+  `ItemSpawned` and are limited to real drops: only a new stack that is yours (self or group
+  ownership), worth price times quantity over the threshold, made within the last few ticks (stacks
+  you walk back to are old), and not an item that just left
   your inventory or worn items (your own drop, your death pile) counts. Stacks are judged two
-  game ticks after they appear, so that inventory change has arrived; a snapshot's despawn and
-  re-add within 100 ms is ignored too. Nothing counts before the session's first tick message:
+  game ticks after they appear, so that inventory change has arrived. Nothing counts before the session's first tick message:
   the login snapshot arrives ahead of it, and your own stacks in it cannot be told from drops.
 - **`ShaderFxState.fill(out, settings, now)`** writes the frame's uniforms and returns whether
   any effect would change the picture. When it returns false nothing is recorded, so the plugin

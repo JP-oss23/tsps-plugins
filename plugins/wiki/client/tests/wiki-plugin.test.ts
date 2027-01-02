@@ -6,9 +6,14 @@ import { ClientState } from "../game/ClientState";
 import { WikiConfig } from "../game/plugins/wiki/WikiConfig";
 import { lookupUrl, pageUrl, searchUrl, WIKI_ICONS, WikiPlugin } from "../game/plugins/wiki/WikiPlugin";
 import { MenuTargetType } from "../rs/MenuEntry";
-import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
-import { menuClickListeners, type MenuActionData } from "../ui/menu/menuEvents";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { ScriptPostFired } from "@runelite/api/events";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { widgetEntriesToSimple, worldEntriesToSimple } from "../ui/menu/MenuBridge";
+import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, dispatchMenuAction, menuClickListeners, openPluginMenu, setMenuEventHooks, type MenuActionData } from "../ui/menu/menuEvents";
 import { MenuState } from "../ui/menu/MenuState";
+import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 // --- Config and URLs -----------------------------------------------------------------------------
 assert.equal(WikiConfig.group, "wiki");
@@ -30,10 +35,30 @@ const items: Record<number, any> = {
     6512: { name: "null" },
 };
 const widgets = new Map<number, any>();
-const statsUniverse = 320 << 16;
-widgets.set((320 << 16) | 2, { uid: (320 << 16) | 2, parentUid: statsUniverse, actions: ["View <col=ff981f>Strength</col> guide"] });
-widgets.set((715 << 16) | 9, { uid: (715 << 16) | 9 });
-const task = { name: "<col=ff981f>Noxious Foe</col>", actions: ["", "Open"], parentUid: (715 << 16) | 9 };
+/** A component, or a child a script made in one. */
+const component = (group: number, fileId: number, parent: number, extra: object) => {
+    const w = { uid: (group << 16) | fileId, parentUid: (group << 16) | parent, groupId: group, fileId, childIndex: -1, itemId: -1, x: 0, y: 0, width: 40, height: 20, ...extra };
+    widgets.set(w.uid, w);
+    return w;
+};
+const childOf = (parent: any, childIndex: number, extra: object) => {
+    const w = { uid: (parent.groupId << 16) | (0x8000 + parent.fileId * 64 + childIndex), parentUid: parent.uid, groupId: parent.groupId, fileId: -1, childIndex,
+        itemId: -1, x: 0, y: 0, width: 40, height: 20, ...extra };
+    (parent.children ??= [])[childIndex] = w;
+    widgets.set(w.uid, w);
+    return w;
+};
+const STRENGTH = ["View <col=ff981f>Strength</col> guide"];
+const strength = component(320, 2, 0, { actions: STRENGTH });
+const statsButton = component(320, 40, 3, { actions: STRENGTH });
+const taskList = component(715, 9, 0, {});
+const task = childOf(taskList, 0, { opBase: "<col=ff981f>Noxious\u00a0Foe</col>", actions: ["", "Open"] });
+const taskFilter = childOf(component(715, 20, 0, {}), 0, { opBase: "Tier", actions: ["Open"] });
+const backpack = component(149, 0, 1, {});
+const item = (slot: number, itemId: number, name: string) => childOf(backpack, slot, { itemId, opBase: name, actions: ["Use", "Drop"] });
+const notedAxe = item(0, 1352, "Bronze axe");
+const remains = item(1, 0, "Dwarf remains");
+const toggle = component(116, 3, 0, { actions: ["Toggle"] });
 const client: any = {
     objTypeLoader: { load: (id: number) => items[id] },
     npcEcs: {
@@ -51,8 +76,10 @@ const client: any = {
     playerEcs: { getIndexForServerId: () => 0, getLevel: () => 0 },
     controlledPlayerServerId: 1,
     widgetManager: {
+        getWidgetFlags: () => ~1,
+        getWidgetOpMask: () => -1,
+        findComponentChild: () => undefined,
         getWidgetByUid: (uid: number) => widgets.get(uid),
-        getDynamicChildrenByParent: (w: any) => (w === widgets.get((715 << 16) | 9) ? [task] : []),
     },
 };
 const opened: string[] = [];
@@ -69,25 +96,43 @@ const chatbox: any = {
 const plugin = new WikiPlugin(client, chatbox);
 plugin.browse = (url) => opened.push(url);
 void plugin.start();
+const bus = new EventBus();
+client.runeLite = { menus: new MenuEventSource(client, bus) };
+setMenuEventHooks(client.runeLite.menus);
+bus.register(plugin);
 
 const selectWiki = () => {
     ClientState.isSpellSelected = true;
     ClientState.selectedSpellWidget = WIKI_ICONS[0];
     ClientState.selectedSpellSourceWidget = { uid: WIKI_ICONS[0] };
+    ClientState.selectedSpellTargetMask = ~0;
+    ClientState.selectedSpellActionName = "Lookup-entity";
+    ClientState.selectedSpellName = "<col=ff9040>Wiki</col>";
 };
-const click = (opcode: number, extra: Partial<{ param0: number; param1: number; itemId: number; option: string }> = {}) =>
-    plugin.onMenuOptionClicked({ param0: 0, param1: 0, opcode, identifier: 0, itemId: -1, option: "", target: "",
-        screenX: 0, screenY: 0, ...extra });
+/** A click without a menu row. True when nothing of it reaches the game. */
+const click = (opcode: number, extra: Partial<{ param0: number; param1: number; itemId: number; option: string }> = {}) => {
+    let sent = false;
+    dispatchMenuAction({ param0: 0, param1: 0, opcode, identifier: 0, itemId: -1, option: "", target: "", screenX: 0, screenY: 0, ...extra }, () => { sent = true; });
+    return !sent;
+};
+/** An element's menu as the client builds it, opened with a right click. */
+const open = (widget: any) => openPluginMenu(widgetEntriesToSimple(
+    deriveMenuEntriesForWidget(widget, false, client.widgetManager.getWidgetFlags, client.widgetManager.getWidgetByUid, client.widgetManager.getWidgetOpMask, "opening") as any,
+    { ui: {}, chosenWidget: widget, scheduleRender() {} }));
+/** Clicks a row. True when the game's own action ran. */
+const press = (row: SimpleMenuEntry) => {
+    let sent = false;
+    clickMenuEntry(row, () => { sent = true; });
+    return sent;
+};
 
 // --- World lookups, through the real menu: the scene's spell-target entries (as the world menu
 // builds them while the button is selected), registered in a MenuState and invoked as a left
 // click or a menu choice is. The click hook must look the target up itself: the entries' own
 // handlers only run after the click hook, which consumes the click.
-const pluginClicks = (action: MenuActionData) => plugin.onMenuOptionClicked(action);
 const unconsumed: MenuActionData[] = [];
 // After the plugin: sees only what it lets through, and keeps it from the network in this test.
 const spy = (action: MenuActionData) => (unconsumed.push(action), true);
-menuClickListeners.add(pluginClicks);
 menuClickListeners.add(spy);
 const spell = { spellId: 0, spellName: "<col=ff9040>Wiki</col>", spellLevel: 0, runes: null };
 const state = new MenuState();
@@ -136,9 +181,23 @@ state.invoke(walk.menuStateIndex!, 0, 0);
 assert.equal(unconsumed.length, 1, "not consumed");
 assert.equal(opened.length, 0);
 menuClickListeners.delete(spy);
-menuClickListeners.delete(pluginClicks);
 
 // --- Interface items: the selection's target op on an item ---------------------------------------
+for (const [widget, page] of [[notedAxe, "id=1351&name=Bronze+axe"], [remains, "id=0&name=Dwarf+remains"]] as const) {
+    selectWiki();
+    const rows = open(widget);
+    assert.deepEqual(rows.map((e) => e.option), ["Lookup-entity", "Cancel"]);
+    assert.equal(press(rows[0]), false, "nothing goes to the server");
+    assert.equal(opened.pop(), `https://oldschool.runescape.wiki/w/Special:Lookup?type=item&${page}`);
+    assert.equal(ClientState.isSpellSelected, false);
+}
+// Another spell on the item is the game's.
+selectWiki();
+ClientState.selectedSpellWidget = 218 << 16;
+ClientState.selectedSpellSourceWidget = { uid: 218 << 16 };
+assert.equal(press(open(notedAxe)[0]), true);
+assert.equal(opened.length, 0);
+// The same click without a menu row.
 selectWiki();
 assert.equal(click(25, { param1: 149 << 16, itemId: 1352 }), true, "consumed: nothing goes to the server");
 assert.equal(opened.pop(), "https://oldschool.runescape.wiki/w/Special:Lookup?type=item&id=1351&name=Bronze+axe");
@@ -152,6 +211,7 @@ assert.equal(click(25, { param1: 149 << 16, itemId: 6512 }), true);
 assert.equal(opened.length, 0, "a UI dummy item without a name opens nothing");
 selectWiki();
 assert.equal(click(25, { param1: WIKI_ICONS[0] }), false, "clicking the button again is the game's (deselect)");
+assert.equal(click(58, { param1: WIKI_ICONS[0] }), false);
 assert.equal(click(8, { param0: 12 }), true, "any other target click while selected stays off the server");
 ClientState.isSpellSelected = false;
 assert.equal(click(25, { param1: 149 << 16, itemId: 1351 }), false, "nothing selected: not the wiki's");
@@ -163,23 +223,19 @@ assert.equal(opened.pop(), "https://oldschool.runescape.wiki/?search=abyssal+whi
 assert.equal(click(57, { param1: 123, option: "Search" }), false, "another widget's Search");
 
 // --- Skill guides and combat achievement tasks get a Wiki option ---------------------------------
-const stats = plugin.transformMenuEntries(
-    [{ option: "View", target: "<col=ff981f>Strength</col> guide" }, { option: "Cancel" }],
-    { surface: "widget", menu: true, widgetId: (320 << 16) | 2, childIndex: -1, itemId: -1 },
-);
-assert.deepEqual(stats.map((e) => e.option), ["Wiki", "View", "Cancel"], "above the widget's op, as RuneLite");
-assert.equal(stats[0].target, "<col=ff981f>Strength</col>");
-stats[0].onClick!();
+const names = (rows: SimpleMenuEntry[]) => rows.map((e) => e.option.replace(/<[^>]+>/g, ""));
+const stats = open(strength);
+assert.deepEqual(names(stats), ["View Strength guide", "Wiki", "Cancel"], "under the skill's own option, which stays the left click");
+assert.equal(stats[1].target, "<col=ff981f>Strength</col>");
+press(stats[1]);
 assert.equal(opened.pop(), "https://oldschool.runescape.wiki/w/Strength");
-const tasks = plugin.transformMenuEntries(
-    [{ option: "Open", target: "" }, { option: "Cancel" }],
-    { surface: "widget", menu: true, widgetId: (715 << 16) | 9, childIndex: 0, itemId: -1 },
-);
-assert.deepEqual(tasks.map((e) => e.option), ["Wiki", "Open", "Cancel"]);
-tasks[0].onClick!();
+assert.equal(press(stats[0]), true, "the guide still opens");
+const tasks = open(task);
+assert.deepEqual(names(tasks), ["Open", "Wiki", "Cancel"]);
+press(tasks[1]);
 assert.equal(opened.pop(), "https://oldschool.runescape.wiki/w/Noxious_Foe");
-const other = [{ option: "Toggle", target: "" }, { option: "Cancel" }];
-assert.equal(plugin.transformMenuEntries(other, { surface: "widget", menu: true, widgetId: (116 << 16) | 3, childIndex: -1, itemId: -1 }), other);
+for (const other of [toggle, statsButton, taskFilter]) assert.ok(!names(open(other)).includes("Wiki"), `${other.uid}`);
+assert.equal(opened.length, 0);
 
 // --- Show wiki button: the game's button is hidden while it is off -------------------------------
 const icon: any = { uid: WIKI_ICONS[0], hidden: false, isHidden: false };
@@ -193,7 +249,16 @@ assert.equal(icon.hidden, true);
 config.setConfigValue(WikiConfig, "showWikiMinimapButton", true);
 plugin.onConfigChanged({ getGroup: () => "wiki" } as any);
 assert.equal(icon.hidden, false);
+// The game's script shows its button again, here while the setting is off.
+config.setConfigValue(WikiConfig, "showWikiMinimapButton", false);
+bus.post(new ScriptPostFired(1));
+assert.equal(icon.hidden, false);
+bus.post(new ScriptPostFired(3306));
+assert.equal(icon.hidden, true);
+config.setConfigValue(WikiConfig, "showWikiMinimapButton", true);
+bus.post(new ScriptPostFired(3306));
 
+bus.unregister(plugin);
 void plugin.stop();
 selectWiki();
 assert.equal(click(25, { param1: 149 << 16, itemId: 1351 }), false, "stopped: the game's again");

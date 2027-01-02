@@ -1,6 +1,7 @@
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { strict as assert } from "node:assert";
 import type { Client } from "@runelite/api/Client";
-import { ConfigChanged } from "@runelite/api/events";
+import { ConfigChanged, ScriptCallbackEvent } from "@runelite/api/events";
 import { CHATBOX_TRANSPARENCY } from "@runelite/api/gameval/VarbitID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { inject } from "@runelite/client/plugins/PluginInjector";
@@ -33,12 +34,22 @@ assert.equal(wrapWithColorTag("[14:05]", 0xff00ff), "<col=ff00ff>[14:05]</col>")
 // --- The plugin -----------------------------------------------------------------------------------
 let resized = true;
 let transparency = 0;
+let stacks: any;
 const client = {
+    getIntStack: () => stacks.intStack,
+    getIntStackSize: () => stacks.intStackSize,
+    getObjectStack: () => stacks.stringStack,
+    getObjectStackSize: () => stacks.stringStackSize,
     isResized: () => resized,
     getVarbitValue: (id: number) => (id === CHATBOX_TRANSPARENCY ? transparency : 0),
 } as unknown as Client;
 const history = new ChatHistoryStore();
 const plugin = new TimestampPlugin(client, history);
+const bus = new EventBus();
+const callback = (name: string, vm: any) => {
+    stacks = vm;
+    bus.post(new ScriptCallbackEvent(null as any, name));
+};
 let refreshes = 0;
 plugin.refreshChat = () => refreshes++;
 const config = inject(ConfigManager);
@@ -51,12 +62,13 @@ message.timestamp = date.getTime();
 /** RuneLite's chatMessageBuilding callback: ints [splitpmbox, uid], objects [..., timestamp]. */
 function build(timestamp = ""): string {
     const vm: any = { intStack: [0, uid], intStackSize: 2, stringStack: ["game", "", "Welcome", timestamp], stringStackSize: 4 };
-    plugin.onScriptCallback({ eventName: "chatMessageBuilding", vm });
+    callback("chatMessageBuilding", vm);
     return vm.stringStack[3];
 }
 
 assert.equal(build(), "", "a stopped plugin leaves the line");
 void plugin.start();
+bus.register(plugin);
 assert.equal(refreshes, 1, "startUp rebuilds the chatbox");
 assert.equal(build(), "[14:05]", "the message's arrival time, as [HH:mm]");
 assert.equal(build("[14:05:09]"), "[14:05]", "replaces the game's own timestamp setting's");
@@ -81,10 +93,10 @@ assert.equal(plugin.generateTimestamp(date.getTime() / 1000), "[14:05]", "an inv
 
 // Another callback, or a message the history no longer has, is left alone.
 const other: any = { intStack: [0, uid], intStackSize: 2, stringStack: ["x"], stringStackSize: 1 };
-plugin.onScriptCallback({ eventName: "chatFilterCheck", vm: other });
+callback("chatFilterCheck", other);
 assert.equal(other.stringStack[0], "x");
 const gone: any = { intStack: [0, 9999], intStackSize: 2, stringStack: [""], stringStackSize: 1 };
-plugin.onScriptCallback({ eventName: "chatMessageBuilding", vm: gone });
+callback("chatMessageBuilding", gone);
 assert.equal(gone.stringStack[0], "");
 
 void plugin.stop();

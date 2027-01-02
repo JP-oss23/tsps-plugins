@@ -5,6 +5,8 @@ import { ConfigManager } from "../runelite/client/config/ConfigManager";
 import { CLIENT_TOKEN, PluginInjector } from "../runelite/client/plugins/PluginInjector";
 import { PestControlPlugin } from "../game/plugins/pestcontrol/PestControlPlugin";
 import { createScriptEvent } from "../rs/cs2/Cs2Vm";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
 
 const { vm } = createCacheVm();
@@ -14,7 +16,9 @@ const plugin = new PluginInjector(new ConfigManager(undefined))
     .runWith(() => new PestControlPlugin());
 vm.context.getStatBase = () => 65;
 vm.context.varManager.setVarp(261, 1000);
-vm.context.onScriptFinished = (id: number) => plugin.onScriptFinished(id);
+const bus = new EventBus();
+bus.register(plugin);
+bindScriptEvents(vm, () => vm.context as any, bus);
 manager.onLoadListener = (_id: number, widget: any) => vm.runScriptEvent(createScriptEvent({ args: widget.onLoad, widget }), 200_000);
 manager.onLoadInvoker = (widget: any) => vm.invokeEventHandler(widget, "onLoad");
 manager.getGroup(243);

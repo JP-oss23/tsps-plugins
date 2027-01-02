@@ -1,3 +1,12 @@
+import type { Actor, NPC, Player } from "@runelite/api/Client";
+import { GraphicChanged, HitsplatApplied, ItemSpawned, MenuOptionClicked } from "@runelite/api/events";
+import { Hitsplat } from "@runelite/api/Hitsplat";
+import { DAMAGE_ME } from "@runelite/api/HitsplatID";
+import type { MenuEntry } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { Tile } from "@runelite/api/Tile";
+import type { TileItem } from "@runelite/api/TileItem";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { strict as assert } from "node:assert";
 import type { Client } from "@runelite/api/Client";
 import { INV, WORN } from "@runelite/api/gameval/InventoryID";
@@ -221,7 +230,17 @@ let level = 50;
 let weaponType = 0;
 let playerX = 3200;
 let prayerVarbits: Record<number, number> = {};
-let groundListener: ((event: any) => void) | undefined;
+/** The graphics on the local player, and what says so. */
+let graphics: { getId(): number; getStartCycle(): number }[] = [];
+let cycle = 0;
+const me = {
+    getWorldLocation: () => ({ getX: () => playerX, getY: () => 3200, getPlane: () => 0 }),
+    getSpotAnims: () => graphics,
+} as unknown as Player;
+const other = { getSpotAnims: () => graphics } as unknown as Player;
+const goblin = { getSpotAnims: () => graphics, getComposition: () => null } as unknown as NPC;
+const prices: Record<number, number> = {};
+const createdTicks: Record<number, number> = {};
 let serverTick = 5000;
 /** The inventory (INV) and worn items (WORN) as item id -> quantity. */
 const held: Record<number, Record<number, number>> = { [INV]: {}, [WORN]: {} };
@@ -230,7 +249,8 @@ const client = {
         count: (item: number) => held[id]?.[item] ?? 0,
         getItems: () => Object.entries(held[id] ?? {}).map(([item, quantity]) => ({ getId: () => Number(item), getQuantity: () => quantity })),
     }),
-    getLocalPlayer: () => ({ getWorldLocation: () => ({ getX: () => playerX, getY: () => 3200 }) }),
+    getLocalPlayer: () => me,
+    getItemDefinition: (id: number) => ({ getPrice: () => prices[id] }),
     getBoostedSkillLevel: (skill: SkillId) => (skill === SkillId.Hitpoints ? hp : 1),
     getRealSkillLevel: (skill: SkillId) => (skill === SkillId.Hitpoints ? 100 : skill === SkillId.Attack ? level : 1),
     getVarpValue: (id: number) => (id === SA_ENERGY ? spec : id === 102 ? poison : 0),
@@ -241,11 +261,17 @@ const plugin = new ShaderFxPlugin({
     localPlayerId: () => 7,
     now: () => now,
     currentTick: () => serverTick,
-    subscribeGroundItems: (listener) => {
-        groundListener = listener;
-        return () => { groundListener = undefined; };
-    },
+    createdTick: (_tile, itemId) => createdTicks[itemId],
 });
+const bus = new EventBus();
+bus.register(plugin);
+const hit = (actor: Actor, damage: number) => bus.post(new HitsplatApplied(actor, new Hitsplat(DAMAGE_ME, damage)));
+const graphic = (id: number, actor: Actor = me) => {
+    graphics = [{ getId: () => id, getStartCycle: () => cycle }];
+    cycle++;
+    bus.post(new GraphicChanged(actor));
+};
+const clickOn = (type: number) => bus.post(new MenuOptionClicked({ getType: () => type } as MenuEntry));
 assert.equal(plugin.shaderFx(), undefined, "no handle while the plugin is off");
 plugin.setEnabledState(true);
 const runtime = plugin.shaderFx()!;
@@ -253,13 +279,13 @@ assert.ok(runtime, "a handle while on");
 assert.equal(runtime.fill(out), false);
 
 plugin.onGameTick(); // baselines
-plugin.handleHitsplat({ targetType: "player", targetId: 7, damage: 30 });
+hit(me, 30);
 assert.equal(runtime.fill(out), true);
 assert.ok(out[FxSlot.TAKEN] > 0, "a hit on you");
 now += 5000;
-plugin.handleHitsplat({ targetType: "player", targetId: 99, damage: 30 });
+hit(other, 30);
 assert.equal(runtime.fill(out), false, "someone else's hit is not yours");
-plugin.handleHitsplat({ targetType: "npc", targetId: 5, damage: 25 });
+hit(goblin, 25);
 assert.ok(out[FxSlot.DEALT] >= 0 && runtime.fill(out) && out[FxSlot.DEALT] > 0, "a hit on an NPC punches");
 
 now += 5000;
@@ -290,15 +316,15 @@ assert.equal(runtime.fill(out), false, "antipoison immunity is not poison");
 poison = 0;
 
 // Ranged shot vs spell: both send a projectile and a graphic on the player a few ms apart.
-const launch = { source: { actor: { kind: "player", serverId: 7 } } } as never;
+let source: object = { tileX: playerX, tileY: 3200, plane: 0 };
+let target: object = { actor: { kind: "npc", serverId: 7 } };
 const fire = (order: "projectileFirst" | "graphicFirst", weapon: number, clicks: number[] = []) => {
     now += 10_000;
     weaponType = weapon;
     plugin.state.reset();
-    for (const opcode of clicks) { plugin.onMenuOptionClicked({ opcode } as never); now += 600; }
-    const projectile = () => (plugin as any).onProjectile(launch);
-    const graphic = () => (plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 19 });
-    if (order === "projectileFirst") { projectile(); now += 4; graphic(); } else { graphic(); now += 4; projectile(); }
+    for (const type of clicks) { clickOn(type); now += 600; }
+    const projectile = () => (plugin as any).onProjectile({ source, target });
+    if (order === "projectileFirst") { projectile(); now += 4; graphic(19); } else { graphic(19); now += 4; projectile(); }
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     runtime.fill(o);
     return { ranged: o[FxSlot.EVENTS + 2], spell: o[FxSlot.CAST + 3] };
@@ -309,25 +335,52 @@ for (const order of ["projectileFirst", "graphicFirst"] as const) {
     const staff = fire(order, 18);
     assert.ok(staff.spell > 0 && staff.ranged === 0, `a staff's cast is a spell glow, not ranged focus (${order})`);
 }
+// The server names the shooter only when it is an NPC or seated.
+for (const [from, mine] of [
+    [{ tileX: 1, tileY: 1, actor: { kind: "player", serverId: 7 } }, true], [{ tileX: playerX, tileY: 3200, actor: { kind: "player", serverId: 9 } }, false],
+    [{ tileX: playerX, tileY: 3200, actor: { kind: "npc", serverId: 7 } }, false],
+    [{ tileX: playerX + 1, tileY: 3200, plane: 0 }, false], [{ tileX: playerX, tileY: 3201, plane: 0 }, false],
+    [{ tileX: playerX, tileY: 3200, plane: 1 }, false],
+] as const) {
+    source = from;
+    assert.equal(fire("graphicFirst", 3).ranged > 0, mine, JSON.stringify(from));
+}
+source = { tileX: playerX, tileY: 3200, plane: 0 };
+// A Barrage on you starts on your tile too. It isn't your shot, and doesn't take the place of a spell you just cast.
+target = { actor: { kind: "player", serverId: 7 } };
+assert.equal(fire("graphicFirst", 3).ranged, 0);
+clickOn(MenuAction.WIDGET_TARGET_ON_NPC);
+(plugin as any).onProjectile({ source, target });
+target = { actor: { kind: "npc", serverId: 7 } };
+plugin.state.reset();
+(plugin as any).onProjectile({ source, target });
+graphic(19);
+{
+    const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
+    runtime.fill(o);
+    assert.ok(o[FxSlot.CAST + 3] > 0 && o[FxSlot.EVENTS + 2] === 0, "your own spell after it is still a spell");
+}
 // A spell cast by hand ("Cast" on an NPC or player) while wielding a bow is a spell glow, for up to 10 s after the click.
 for (const order of ["projectileFirst", "graphicFirst"] as const) {
-    for (const target of [8, 15, 2008]) {
+    for (const target of [MenuAction.WIDGET_TARGET_ON_NPC, MenuAction.WIDGET_TARGET_ON_PLAYER]) {
         const cast = fire(order, 3, [target]);
         assert.ok(cast.spell > 0 && cast.ranged === 0, `a manual cast (${target}) with a bow is a spell glow (${order})`);
         const shot = fire(order, 3);
         assert.ok(shot.ranged > 0 && shot.spell === 0, `the next shot is ranged focus again (${order})`);
     }
-    const walkedAway = fire(order, 3, [8, 9]);
+    const button = fire(order, 3, [MenuAction.WIDGET_TARGET_ON_NPC, MenuAction.CC_OP]);
+    assert.ok(button.spell > 0 && button.ranged === 0, `a click on an interface doesn't (${order})`);
+    const walkedAway = fire(order, 3, [MenuAction.WIDGET_TARGET_ON_NPC, MenuAction.NPC_FIRST_OPTION]);
     assert.ok(walkedAway.ranged > 0 && walkedAway.spell === 0, `attacking instead gives the cast up (${order})`);
     // fire() moves the clock on 10 s: a cast clicked that long ago (no projectile came) no longer claims a shot.
-    plugin.onMenuOptionClicked({ opcode: 8 } as never);
+    clickOn(MenuAction.WIDGET_TARGET_ON_NPC);
     const later = fire(order, 3);
     assert.ok(later.ranged > 0 && later.spell === 0, `a cast with no projectile for 10 s gives up (${order})`);
 }
 weaponType = 18;
 now += 10_000;
 plugin.state.reset();
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 1234 });
+graphic(1234);
 {
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     runtime.fill(o);
@@ -337,7 +390,7 @@ plugin.state.reset();
 // Ice and entangle graphics on you are statuses, not spell casts.
 now += 10_000;
 plugin.state.reset();
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 369 });
+graphic(369);
 now += 80;
 {
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
@@ -346,14 +399,31 @@ now += 80;
 }
 now += 10_000;
 plugin.state.reset();
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 179 });
-(plugin as any).onGraphic({ type: "npc", serverId: 7, graphic: 369 });
+graphic(179);
+graphic(369, goblin);
 now += 80;
 {
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     runtime.fill(o);
     assert.ok(o[FxSlot.STATUS + 1] > 0 && o[FxSlot.STATUS] === 0 && o[FxSlot.CAST + 3] === 0, "Entangle on you roots; an NPC's graphic does nothing");
 }
+
+// Two graphics at once: only the one that just came counts.
+now += 10_000;
+plugin.state.reset();
+graphic(369);
+now += 20_000;
+graphics.push({ getId: () => 1234, getStartCycle: () => cycle });
+bus.post(new GraphicChanged(me));
+now += 80;
+{
+    const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
+    runtime.fill(o);
+    assert.ok(o[FxSlot.CAST + 3] > 0 && o[FxSlot.STATUS] === 0, "the freeze that still plays doesn't freeze you again");
+}
+
+// A web client before 0.1.322 calls its own hook of this name.
+assert.equal(plugin.onMenuOptionClicked({ opcode: 8 } as never), undefined);
 
 // Prayer aura reads the prayer varbits each tick.
 now += 10_000;
@@ -381,13 +451,13 @@ plugin.onGameTick();
 // A teleport graphic on you winds the warp up before you move, with no spell glow.
 now += 10_000;
 plugin.state.reset();
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 111 });
+graphic(111);
 now += 900;
 {
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     assert.ok(runtime.fill(o) && o[FxSlot.STATUS + 2] > 0 && o[FxSlot.CAST + 3] === 0, "the wind-up starts on the cast, not the landing");
 }
-(plugin as any).onGraphic({ type: "npc", serverId: 7, graphic: 111 });
+graphic(111, goblin);
 // A long jump between ticks is a teleport; a run is not.
 now += 10_000;
 plugin.state.reset();
@@ -405,14 +475,14 @@ plugin.onGameTick();
     assert.equal(runtime.fill(o), false, "a long move with no teleport graphic is not a teleport landing");
 }
 now += 400;
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 111 }); // a teleport cast right after a jump
+graphic(111); // a teleport cast right after a jump
 now += 900;
 {
     const o = new Float32Array(SHADER_FX_UNIFORM_FLOATS);
     assert.ok(runtime.fill(o) && o[FxSlot.STATUS + 2] > 0, "a teleport cast soon after a jump still winds up");
 }
 now += 5000;
-(plugin as any).onGraphic({ type: "player", serverId: 7, graphic: 111 });
+graphic(111);
 now += 900;
 playerX += 40;
 plugin.onGameTick();
@@ -432,10 +502,13 @@ plugin.onGameTick();
 
 // Loot: only a new drop of yours worth the threshold flashes, not your own drops, your death pile,
 // a stack a region snapshot brings back, or one you left behind.
-const stack = (id: number, ownership: number, gePrice: number, quantity = 1, itemId = id, createdTick = serverTick) => ({
-    id, itemId, ownership, gePrice, quantity, createdTick,
-});
-const drop = (kind: string, spawned: ReturnType<typeof stack>) => groundListener!({ kind, stack: spawned });
+const tile = { getWorldLocation: () => ({}) } as Tile;
+const drop = (itemId: number, ownership: number, price: number, quantity = 1, createdTick = serverTick) => {
+    prices[itemId] = price;
+    createdTicks[itemId] = createdTick;
+    const item = { getId: () => itemId, getQuantity: () => quantity, getOwnership: () => ownership } as TileItem;
+    bus.post(new ItemSpawned(tile, item));
+};
 const tick = () => {
     now += 600;
     serverTick++;
@@ -459,34 +532,33 @@ const fresh = () => {
     settle();
     plugin.state.reset();
 };
+// A web client before 0.1.322 has no getSpotAnims; the plugin still starts.
+const { getSpotAnims } = me;
+(me as any).getSpotAnims = undefined;
+void (plugin as any).startUp().catch((error: unknown) => { console.error(error); process.exit(1); });
+me.getSpotAnims = getSpotAnims;
 void (plugin as any).startUp();
-assert.ok(groundListener, "the plugin listens to the ground items once started");
 fresh();
-drop("spawn", stack(1, 2, 5_000_000));
+drop(1, 2, 5_000_000);
 settle();
 assert.equal(flashing(), false, "someone else's loot does not flash");
-drop("spawn", stack(2, 1, 20_000, 3));
+drop(2, 1, 20_000, 3);
 settle();
 assert.equal(flashing(), false, "60k in total is under the threshold");
-drop("spawn", stack(3, 1, 20_000, 10));
+drop(3, 1, 20_000, 10);
 assert.equal(flashing(), false, "a stack is judged a couple of ticks after it appears");
 settle();
 assert.equal(flashing(), true, "price times quantity counts");
 
 fresh();
-drop("despawn", stack(4, 1, 9_000_000));
-now += 20;
-drop("spawn", stack(4, 1, 9_000_000));
-settle();
-assert.equal(flashing(), false, "a snapshot's despawn and re-add is not a drop");
-drop("spawn", stack(5, 1, 9_000_000, 1, 5, serverTick - 50));
+drop(5, 1, 9_000_000, 1, serverTick - 50);
 settle();
 assert.equal(flashing(), false, "a stack that was made long ago is one you walked back to, not a drop");
 // The login snapshot arrives before the first tick message, when the client's tick is still 0.
 fresh();
 const loginTick = serverTick;
 serverTick = 0;
-drop("spawn", stack(10, 1, 9_000_000, 1, 10, 0));
+drop(10, 1, 9_000_000, 1, 0);
 settle();
 serverTick = loginTick + 3;
 settle();
@@ -497,7 +569,7 @@ fresh();
 held[INV] = { 7: 1 };
 tick();
 held[INV] = {};
-drop("spawn", stack(6, 1, 9_000_000, 1, 7));
+drop(7, 1, 9_000_000);
 settle();
 assert.equal(flashing(), false, "an item you drop from your inventory is not loot");
 // Dying: the inventory and the worn items all become a pile.
@@ -507,8 +579,8 @@ held[WORN] = { 8: 1 };
 tick();
 held[INV] = {};
 held[WORN] = {};
-drop("spawn", stack(7, 1, 9_000_000, 1, 7));
-drop("spawn", stack(8, 1, 9_000_000, 1, 8));
+drop(7, 1, 9_000_000);
+drop(8, 1, 9_000_000);
 settle();
 assert.equal(flashing(), false, "a death pile is not loot");
 // Dropping the moment the plugin turns on: starting it records the inventory as a baseline.
@@ -516,19 +588,19 @@ fresh();
 held[INV] = { 7: 1 };
 void (plugin as any).startUp();
 held[INV] = {};
-drop("spawn", stack(11, 1, 9_000_000, 1, 7));
+drop(7, 1, 9_000_000);
 settle();
 assert.equal(flashing(), false, "dropping an item right after the plugin turns on is not loot");
 // A real drop: the inventory keeps what it had, even when it already holds the same item.
 fresh();
 held[INV] = { 7: 1 };
 tick();
-drop("spawn", stack(9, 1, 9_000_000, 1, 7));
+drop(7, 1, 9_000_000);
 settle();
 assert.equal(flashing(), true, "a drop that does not come out of your inventory flashes");
 
+bus.unregister(plugin);
 void (plugin as any).shutDown();
-assert.equal(groundListener, undefined, "and stops listening when shut down");
 plugin.setEnabledState(false);
 assert.equal(plugin.shaderFx(), undefined);
 console.log("shader-fx-plugin: ok");

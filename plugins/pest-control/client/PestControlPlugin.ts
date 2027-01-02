@@ -1,5 +1,5 @@
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged, PluginMessage } from "@runelite/api/events";
+import type { GameStateChanged, PluginMessage, ScriptPostFired } from "@runelite/api/events";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import type { OsrsClient } from "../../OsrsClient";
@@ -14,6 +14,8 @@ export class PestControlPlugin extends Plugin {
         description: "Shows the world's Pest Control experience rewards.",
         configKey: "pestcontrolplugin",
     };
+
+    static subscribe = { onScriptPostFired: {} };
 
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
     private experience: Record<string, number> = {};
@@ -31,8 +33,8 @@ export class PestControlPlugin extends Plugin {
         if (event.getGameState() !== GameState.LOGGED_IN) this.experience = {};
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId === DRAW_REWARDS_SCRIPT) this.updateRewards();
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === DRAW_REWARDS_SCRIPT) this.updateRewards();
     }
 
     private updateRewards(): void {

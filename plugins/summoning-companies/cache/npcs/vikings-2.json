@@ -1,0 +1,1 @@
+{"copyFrom":3939,"fields":{"name":"Fremennik","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:vikings-head"],"desc":"They sing after every fight. During it, too."}}

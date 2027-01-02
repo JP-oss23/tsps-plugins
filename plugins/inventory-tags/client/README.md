@@ -39,5 +39,5 @@ Tags are saved in config group `inventorytags`, one key per item: `tag_<itemId>`
 ## Differences from RuneLite
 
 - **Pick** uses the browser's native colour picker instead of RuneLite's colour chooser.
-- Plugins now receive the right-click menus of items in any interface, not just the main
-  inventory. Menu Swapper ignores those menus, so its behaviour is unchanged.
+- The submenu is also there for items you wear and in the side inventories listed above; RuneLite has
+  it in the inventory only.

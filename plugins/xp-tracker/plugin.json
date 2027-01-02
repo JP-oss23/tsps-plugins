@@ -1,7 +1,7 @@
 {
   "id": "xp-tracker",
   "name": "XP Tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Enable the XP Tracker panel",
   "client": {

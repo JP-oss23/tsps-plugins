@@ -1,5 +1,5 @@
 import type { Client } from "@runelite/api/Client";
-import type { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, ScriptCallbackEvent } from "@runelite/api/events";
 import { CHATBOX_TRANSPARENCY } from "@runelite/api/gameval/VarbitID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
@@ -8,7 +8,6 @@ import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { chatHistory, type ChatHistoryStore } from "../../../rs/cs2/ChatHistory";
 import { markChatTransmit } from "../../TransmitCycles";
 import type { OsrsClient } from "../../OsrsClient";
-import type { ScriptCallbackEvent } from "../ClientPluginManager";
 import { SimpleDateFormat } from "./simpleDateFormat";
 import { TimestampConfig } from "./TimestampConfig";
 
@@ -34,6 +33,8 @@ export class TimestampPlugin extends Plugin {
     };
 
     static config = TimestampConfig;
+
+    static subscribe = { onScriptCallbackEvent: {} };
 
     readonly config = inject(ConfigManager).getConfig(TimestampConfig);
     private readonly client: Client;
@@ -76,9 +77,9 @@ export class TimestampPlugin extends Plugin {
         }
     }
 
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (eventName !== "chatMessageBuilding" || !this.isStarted() || !this.formatter) return;
-        const uid = vm.intStack[vm.intStackSize - 1];
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        if (event.getEventName() !== "chatMessageBuilding" || !this.formatter) return;
+        const uid = this.client.getIntStack()[this.client.getIntStackSize() - 1];
         const messageNode = this.history.getByUid(uid);
         // RuneLite asserts the message exists; a missing one keeps the line as it is.
         if (!messageNode) return;
@@ -86,7 +87,7 @@ export class TimestampPlugin extends Plugin {
         let timestamp = this.generateTimestamp(Math.floor(messageNode.timestamp / 1000));
         const timestampColour = this.getTimestampColour();
         if (timestampColour !== undefined) timestamp = wrapWithColorTag(timestamp, timestampColour);
-        vm.stringStack[vm.stringStackSize - 1] = timestamp;
+        this.client.getObjectStack()[this.client.getObjectStackSize() - 1] = timestamp;
     }
 
     private getTimestampColour(): number | undefined {

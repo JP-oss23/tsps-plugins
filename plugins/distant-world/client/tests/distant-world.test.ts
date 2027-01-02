@@ -17,10 +17,12 @@ import { MenuOpcode, MenuState } from "../ui/menu/MenuState";
 import { chooseDefaultMenuEntry } from "../ui/menu/MenuEngine";
 import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import { setMenuTransform } from "../ui/menu/menuTransforms";
-import { dispatchMenuAction, menuClickListeners } from "../ui/menu/menuEvents";
+import { clickMenuEntry, dispatchMenuAction, menuClickListeners, setMenuEventHooks } from "../ui/menu/menuEvents";
 import { ORBS, ORBS_NOMAP } from "../runelite/api/gameval/InterfaceID";
 import { OrbComponent } from "../game/plugins/orbWidgets";
 import { BLACK_DEMON, GREEN_DRAGON, MAN } from "@runelite/api/gameval/NpcID";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import { NpcModelLoader } from "../rs/config/npctype/NpcModelLoader";
 
 const spawn: DistantSpawn = { key: "1:3300:3200:0", typeId: 1, x: 3300, y: 3200, plane: 0, name: "Guard" };
@@ -361,8 +363,9 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
         plugin.approach.tick(15);
         assert.deepEqual(routed[0], [3224, 3200, true, true], 'clicking a distant preview honors the enabled run toggle');
         const stopsBeforeToggle = stoppedWalking;
-        const notifyPlugins = (action: any) => plugin.onMenuOptionClicked(action);
-        menuClickListeners.add(notifyPlugins);
+        const bus = new EventBus();
+        bus.register(plugin);
+        const unhook = setMenuEventHooks(new MenuEventSource(client, bus));
         const toggleRun = (group: number, child: number, running: boolean, opcode = MenuOpcode.CC_OP) => {
             overWidget = true;
             canvas.dispatchEvent(new Event('pointerdown'));
@@ -390,11 +393,32 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
             canvas.dispatchEvent(new Event('pointerdown'));
             assert.equal(plugin.approach.intent, interaction, 'a widget press waits for its operation before cancelling');
             const stopsBeforeOtherAction = stoppedWalking;
-            dispatchMenuAction({param0:-1,param1:(ORBS<<16)|OrbComponent.RUNBUTTON.orbs,opcode:MenuOpcode.CC_OP,
+            dispatchMenuAction({param0:-1,param1:(12<<16)|5,opcode:MenuOpcode.CC_OP,
                 identifier:1,itemId:-1,option:'Open',target:'Bank',screenX:100,screenY:95}, () => {});
             assert.equal(plugin.approach.intent, undefined, 'unrelated widget operations still cancel the deferred interaction');
             assert.equal(stoppedWalking, stopsBeforeOtherAction + 1);
-        } finally { menuClickListeners.delete(notifyPlugins); overWidget = false; }
+                    await plugin.approach.begin(interaction);
+            for (const row of [{ option: 'Cancel', opcode: MenuOpcode.Cancel }, ...[998, 999, 1500, 1501, 1502, 1503, 1504, 1506].map(opcode => ({ option: `Plugin's ${opcode}`, opcode })), { option: 'Walk to', opcode: MenuOpcode.Custom }]) {
+                clickMenuEntry(row, () => {});
+                assert.equal(plugin.approach.intent, interaction, `${row.option}: does nothing in the game`);
+            }
+            // A left click on a button comes with its row, not through dispatchMenuAction.
+            const button = (group: number, option: string) => clickMenuEntry({ option, opcode: MenuOpcode.CC_OP, identifier: 1, param0: -1, param1: (group << 16) | 5 }, () => {});
+            for (const tabs of [161, 164, 548, 601]) button(tabs, 'Inventory');
+            button(541, 'Activate');
+            for (const orbs of [160, 895, 897, 898]) button(orbs, 'Activate');
+            assert.equal(plugin.approach.intent, interaction, 'tabs, prayers and orbs leave the walk alone');
+            // The Wiki button of the four orb layouts, and a spell: a click only selects them.
+            for (const [group, child] of [[160, 52], [895, 56], [897, 52], [898, 56], [218, 11]]) {
+                clickMenuEntry({ option: 'Lookup-entity', opcode: MenuOpcode.WidgetTarget, identifier: 0, param0: -1, param1: (group << 16) | child }, () => {});
+                assert.equal(plugin.approach.intent, interaction, `selecting ${group}:${child} leaves the walk alone`);
+            }
+            button(320, 'View Attack guide');
+            assert.equal(plugin.approach.intent, undefined, 'other buttons end it');
+            await plugin.approach.begin(interaction);
+            clickMenuEntry({ option: 'Open', opcode: MenuOpcode.GameObjectFirstOption }, () => {});
+            assert.equal(plugin.approach.intent, undefined, 'a click on something else does');
+        } finally { unhook(); bus.unregister(plugin); overWidget = false; }
         playerX = 3200;
         await plugin.approach.begin(interaction);
         plugin.approach.tick(15);
@@ -1027,7 +1051,7 @@ test("real Varrock and Barbarian Village catalogs keep all NPC types and produce
     const { SceneBuilder, LocLoadType } = await import('../rs/scene/SceneBuilder');
     const { LocModelLoader } = await import('../rs/config/loctype/LocModelLoader');
     const { DistantWorldPlugin } = await import('../game/plugins/distantworld/DistantWorldPlugin');
-    const server = require('../../server/plugins/world/DistantWorld.plugin.js');
+    const server = require(require('node:path').join(process.env.TSPS_PLUGINS_ROOT, 'plugins/distant-world/server/DistantWorld.plugin.js'));
     const rows: { id: number; x: number; y: number; level: number; wanderRadius?: number }[] = require('../../server/data/definitions/npc-spawns.json');
     const cache = loadCache(loadCacheList(loadCacheInfos()).latest);
     const factory = getCacheLoaderFactory(cache.info, CacheSystem.fromFiles(cache.info, cache.files));

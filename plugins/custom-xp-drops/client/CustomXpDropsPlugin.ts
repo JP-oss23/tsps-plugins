@@ -6,7 +6,7 @@
  */
 import type { Client } from "@runelite/api/Client";
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged, StatChanged } from "@runelite/api/events";
+import type { ConfigChanged, GameStateChanged, ScriptPostFired, ScriptPreFired, StatChanged } from "@runelite/api/events";
 import * as VarbitID from "@runelite/api/gameval/VarbitID";
 import * as VarPlayerID from "@runelite/api/gameval/VarPlayerID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -19,7 +19,6 @@ import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
 import { EquipmentDisplaySlot } from "../../../rs/config/player/Equipment";
 import { decodeInteractionIndex } from "../../../rs/interaction/InteractionIndex";
 import { SKILL_IDS, SkillId } from "../../../rs/skill/skills";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
 import { setHidden } from "../../../widgets/custom/dynamicWidgets";
 import type { OsrsClient } from "../../OsrsClient";
 import { levelGoals } from "../xpglobes/xpGlobes";
@@ -103,6 +102,8 @@ export class CustomXpDropsPlugin extends Plugin {
     };
 
     static config = CustomXpDropsConfig;
+
+    static subscribe = { onScriptPreFired: {}, onScriptPostFired: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(CustomXpDropsConfig);
@@ -300,19 +301,20 @@ export class CustomXpDropsPlugin extends Plugin {
         return this.osrsClient;
     }
 
-    /** Hides each vanilla drop as it is sized (onScriptPreFired XPDROPS_SETDROPSIZE). */
-    onScriptPreFired(scriptId: number, vm?: Cs2Vm): void {
-        if (!this.isStarted() || scriptId !== XPDROPS_SETDROPSIZE || !vm) return;
+    /** Hides each vanilla drop as it is sized (XPDROPS_SETDROPSIZE, called by another script). */
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number" || event.getScriptId() !== XPDROPS_SETDROPSIZE || event.getScriptEvent()) return;
         if (this.config.useCustomizableXpDrops() !== true || this.config.xpDropsHideVanilla() !== true) return;
-        const uid = vm.intStack[vm.intStackSize - 4];
+        const uid = this.client.getIntStack()[this.client.getIntStackSize() - 4];
         const manager = this.osrsClient.widgetManager;
         const widget = manager?.getWidgetByUid(uid);
         if (manager && widget) setHidden(manager, widget, true);
     }
 
-    /** The vanilla tracker shows itself again whenever its script runs (onScriptPostFired). */
-    onScriptFinished(scriptId: number): void {
-        if (!this.isStarted() || scriptId !== XP_TRACKER_SCRIPT_ID) return;
+    /** The vanilla tracker shows itself again whenever its script runs. */
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() !== XP_TRACKER_SCRIPT_ID) return;
         if (this.config.useXpTracker() === true && this.config.xpTrackerHideVanilla() === true) this.setXpTrackerHidden(true);
     }
 

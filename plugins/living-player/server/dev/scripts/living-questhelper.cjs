@@ -7,7 +7,7 @@
 // A requirement's met/pass state is the test account's and is dropped. Not bundled.
 //
 //   node scripts/living-questhelper.cjs <worktree> <online player>
-//   node scripts/living-questhelper.cjs --needs <worktree>/tools/quest-helper-bridge/quest-helper-upstream   (afterwards)
+//   node scripts/living-questhelper.cjs --needs <worktree>/tools/quest-helper-exporter/quest-helper-upstream   (afterwards)
 //   node scripts/living-questhelper.cjs --lists <lists.json>   (afterwards)
 // The headless ask knows only the state it is sent, so some quests come back without a list (The Dig Site wants varbit 2544). A bot's own ask
 // (sdk.client.actions.questHelper, on a throwaway server) learns what is missing: its overviews, { key: { items, recommended } }, fill those.
@@ -86,7 +86,7 @@ for (const { questKey, name } of list) {
     } catch (error) { failed[questKey] = String(error.message ?? error).slice(0, 160); }
     process.stdout.write(".");
 }
-const out = { source: "Quest Helper (Zoinkwiz/quest-helper, through the TSPS bridge)", commit: null, quests, failed };
+const out = { source: "Quest Helper (Zoinkwiz/quest-helper, through the TSPS evaluator)", commit: null, quests, failed };
 try { out.commit = mcp("quest_helper", { player, quest: "cooks_assistant" }).sourceCommit ?? null; } catch { /* keep null */ }
 const file = path.join(__dirname, "..", "data", "questhelper-requirements.json");
 fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n");

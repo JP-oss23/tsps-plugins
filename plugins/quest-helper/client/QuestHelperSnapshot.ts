@@ -62,7 +62,7 @@ export function collectWidgetTree(node: WidgetNode, manager: WidgetManager, emit
                 id: current.id ?? current.uid, runtimeId: current.uid, index: current.childIndex ?? -1,
                 parentId: current.parentUid, fileId:current.fileId, groupId:current.groupId, originalX: current.rawX, originalY: current.rawY,
                 originalWidth: current.rawWidth, originalHeight: current.rawHeight,
-                animationId: current.sequenceId ?? current.modelAnim, modelId: current.modelId,
+                animationId: current.sequenceId ?? current.modelAnim, modelId: current.modelId, rotationY: current.rotationY ?? current.modelAngleY,
                 name: current.opBase ?? current.dataText, spriteId: current.spriteId, type: current.type,
                 text: current.text, hidden: manager.isEffectivelyHidden(current.uid),
                 bounds: {x: current._absX ?? current.x, y: current._absY ?? current.y,
@@ -115,7 +115,7 @@ function walkStillHolds(walk: WidgetWalk, manager: WidgetManager): boolean {
         if (o.id !== (n.id ?? n.uid) || o.runtimeId !== n.uid || o.index !== (n.childIndex ?? -1) || o.parentId !== n.parentUid
             || o.fileId !== n.fileId || o.groupId !== n.groupId || o.originalX !== n.rawX || o.originalY !== n.rawY
             || o.originalWidth !== n.rawWidth || o.originalHeight !== n.rawHeight || o.animationId !== (n.sequenceId ?? n.modelAnim)
-            || o.modelId !== n.modelId || o.name !== (n.opBase ?? n.dataText) || o.spriteId !== n.spriteId || o.type !== n.type
+            || o.modelId !== n.modelId || o.rotationY !== (n.rotationY ?? n.modelAngleY) || o.name !== (n.opBase ?? n.dataText) || o.spriteId !== n.spriteId || o.type !== n.type
             || o.text !== n.text || b.x !== (n._absX ?? n.x) || b.y !== (n._absY ?? n.y) || b.width !== (n._absWidth ?? n.width)
             || b.height !== (n._absHeight ?? n.height) || o.itemId !== n.itemId || o.itemQuantity !== (n.itemQuantity ?? n.itemAmount))
             return false;

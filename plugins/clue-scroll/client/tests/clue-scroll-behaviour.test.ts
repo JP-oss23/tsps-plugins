@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import { WorldPoint } from "@runelite/api/coords/WorldPoint";
-import { ChatMessage, CommandExecuted, ConfigChanged, GameTick, ItemContainerChanged, NpcDespawned, NpcSpawned, WidgetLoaded } from "@runelite/api/events";
+import { ChatMessage, CommandExecuted, ConfigChanged, GameTick, ItemContainerChanged, MenuOptionClicked, NpcDespawned, NpcSpawned, WidgetLoaded } from "@runelite/api/events";
 import * as InventoryID from "@runelite/api/gameval/InventoryID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import { ItemContainer } from "@runelite/api/Item";
@@ -105,7 +105,10 @@ async function main(): Promise<void> {
     setConfig("displayHintArrows", false);
     inventory.setSnapshot([{ slot: 0, itemId: ItemID.TRAIL_CLUE_EASY_VAGUE004, quantity: 1 }]);
     bus.post(container());
-    plugin.onMenuOptionClicked({ param0: 0, param1: 0, opcode: 57, identifier: 1, itemId: ItemID.TRAIL_CLUE_EASY_VAGUE004, option: "Read", target: "Clue scroll (easy)", screenX: 0, screenY: 0 });
+    plugin.resetClue(true);
+    plugin.onMenuOptionClicked({ option: "Read", itemId: ItemID.TRAIL_CLUE_EASY_VAGUE004 } as any);
+    assert.equal(plugin.getClue(), null, "an older client's call to its hook of this name is ignored");
+    bus.post(new MenuOptionClicked({ getOption: () => "Read", getItemId: () => ItemID.TRAIL_CLUE_EASY_VAGUE004, getIdentifier: () => 1 } as any));
     assert.equal(plugin.getClue(), crate, "Read on the item finds its row by item id");
     plugin.getClient().setHintArrow(new WorldPoint(3201, 3201, 0));
     assert.equal(hintArrow.type, 2);

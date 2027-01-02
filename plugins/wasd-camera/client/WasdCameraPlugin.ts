@@ -1,5 +1,5 @@
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged, PluginMessage } from "@runelite/api/events";
+import type { GameStateChanged, PluginMessage, ScriptPostFired } from "@runelite/api/events";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
@@ -36,6 +36,8 @@ export class WasdCameraPlugin extends Plugin implements ClientPlugin, WasdCamera
         tags: ["wasd", "camera", "keys", "chat"],
         configKey: "wasdcameraplugin",
     };
+
+    static subscribe = { onScriptPostFired: {} };
 
     readonly preference: WasdCameraPreference;
     readonly camera: WasdCamera;
@@ -106,8 +108,8 @@ export class WasdCameraPlugin extends Plugin implements ClientPlugin, WasdCamera
         if (state === GameState.LOGIN_SCREEN || state === GameState.HOPPING) this.setAvailable(false);
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (this.isStarted() && scriptId === CHAT_LINE_REDRAW_SCRIPT) this.camera.chatLineRedrawn();
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === CHAT_LINE_REDRAW_SCRIPT) this.camera.chatLineRedrawn();
     }
 
     /** After the frame's scripts: All Settings rebuilds its list whenever it changes. */

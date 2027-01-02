@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import type { WorldPoint } from "@runelite/api/Client";
-import { ChatMessage, ConfigChanged } from "@runelite/api/events";
+import { ConfigChanged, ScriptPostFired } from "@runelite/api/events";
 import {
     GRACEFUL_BOOTS,
     GRACEFUL_CAPE,
@@ -19,6 +19,7 @@ import { TooltipManager } from "@runelite/client/ui/overlay/tooltip/TooltipManag
 import { RunEnergyConfig } from "../game/plugins/runenergy/RunEnergyConfig";
 import { RunEnergyPlugin } from "../game/plugins/runenergy/RunEnergyPlugin";
 import { ChatHistoryStore } from "../rs/cs2/ChatHistory";
+import { bindChatEvents } from "../runelite/impl/ChatEventSource";
 
 // --- Config: RuneLite's group, keys and defaults -------------------------------------------------
 assert.equal(RunEnergyConfig.group, "runenergy");
@@ -50,9 +51,12 @@ const plugin = new RunEnergyPlugin({
     getAccount: () => "tester",
     sendChatMessage: (m) => chat.push(m),
     setRunOrbText: (t) => orbText.push(t),
-}, tooltips, history);
+}, tooltips);
+const bus = new EventBus();
+bindChatEvents(history, (event) => bus.post(event));
 const config = inject(ConfigManager);
 void plugin.start();
+bus.register(plugin);
 
 // --- Run time: RuneLite's depletion per tick, energy units of 1/100 % ----------------------------
 // (60 + 0) * (1 - 1/300) = 59.8 -> 59 units a tick; ceil(10000 / 59) = 170 ticks = 102 s.
@@ -93,34 +97,13 @@ assert.equal(chat.length, 1);
 history.addMessage(2, "Your Ring of endurance is charged with 5 stamina doses.", "Someone");
 assert.equal(plugin.getRingOfEnduranceCharges(), 497, "only game messages count");
 
-// The running client both inserts chat history and posts RuneLite-shaped events.
-const bus = new EventBus();
-bus.register(plugin);
-const errors: unknown[][] = [];
-const originalError = console.error;
-console.error = (...args: unknown[]) => errors.push(args);
-try {
-    const message = (type: number, text: string) => {
-        history.addMessage(type, text);
-        bus.post(new ChatMessage(type, "", text, null));
-    };
-    message(0, "Welcome to Old School RuneScape.");
-    message(0, "Your Ring of endurance is charged with 500 stamina doses.");
-    assert.equal(plugin.getRingOfEnduranceCharges(), 500);
-    const warnings = chat.length;
-    message(0, "Your Ring of endurance doubles the duration of your stamina potion's effect.");
-    assert.equal(plugin.getRingOfEnduranceCharges(), 499, "one game message consumes exactly one charge");
-    assert.equal(chat.length, warnings + 1, "crossing 500 warns exactly once");
-    message(105, "Your Ring of endurance doubles the duration of your stamina potion's effect.");
-    assert.equal(plugin.getRingOfEnduranceCharges(), 498, "spam messages still update charges once");
-    assert.equal(chat.length, warnings + 1, "further charges do not repeat the warning");
-    message(2, "Your Ring of endurance is charged with 5 stamina doses.");
-    assert.equal(plugin.getRingOfEnduranceCharges(), 498, "public chat cannot set ring charges");
-    assert.deepEqual(errors, [], "ordinary and ring messages must not throw in the EventBus subscriber");
-} finally {
-    console.error = originalError;
-    bus.unregister(plugin);
-}
+history.addMessage(0, "Your Ring of endurance is charged with 500 stamina doses.");
+history.addMessage(0, "Your Ring of endurance doubles the duration of your stamina potion's effect.");
+assert.equal(plugin.getRingOfEnduranceCharges(), 499, "one message, one charge");
+assert.equal(chat.length, 2, "recharged to 500, it warns again");
+history.addMessage(105, "Your Ring of endurance doubles the duration of your stamina potion's effect.");
+assert.equal(plugin.getRingOfEnduranceCharges(), 498, "spam messages count too");
+assert.equal(chat.length, 2);
 worn[12] = -1;
 
 // --- Recovery: 25 + Agility/6 units a second, graceful pieces boost it ---------------------------
@@ -163,19 +146,19 @@ assert.deepEqual(tooltips.getTooltips().map((t) => t.text),
     [`Weight: 0 kg</br>Run Time Remaining: 1:31</br>100% Energy In: 0:${String(recovered).padStart(2, "0")}`]);
 
 // --- The orb text ---------------------------------------------------------------------------------
-plugin.onScriptFinished(447);
+bus.post(new ScriptPostFired(447));
 assert.deepEqual(orbText, [], "only with Replace orb text");
 config.setConfigValue(RunEnergyConfig, "replaceOrbText", true);
-plugin.onScriptFinished(447);
+bus.post(new ScriptPostFired(447));
 assert.deepEqual(orbText, ["91s"]);
 assert.match(tooltips.getTooltips()[0].text, /Run Energy: 90%/, "the tooltip shows the energy instead");
 config.setConfigValue(RunEnergyConfig, "replaceOrbText", false);
 plugin.onConfigChanged(new ConfigChanged("runenergy", "replaceOrbText", "true", "false"));
 assert.deepEqual(orbText, ["91s", "90"], "back to the energy");
 
+bus.unregister(plugin);
 void plugin.stop();
 assert.deepEqual(tooltips.getTooltips(), [], "shutDown removes the tooltip");
-assert.equal(history.beforeInsertListeners.size, 0);
 const stoppedCharges = plugin.getRingOfEnduranceCharges();
 history.addMessage(0, "Your Ring of endurance is charged with 5 stamina doses.");
 assert.equal(plugin.getRingOfEnduranceCharges(), stoppedCharges, "stopped plugins no longer consume chat");

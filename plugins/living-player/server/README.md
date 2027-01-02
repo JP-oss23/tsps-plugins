@@ -24,9 +24,9 @@ There are no dates: how fast it goes depends on who [helps](#help-make-it-better
 
 ## What you need
 
-- TSPS from 30 December 2026 (commit `c1ad5cee48`) or newer.
+- TSPS with [Hub plan support](https://github.com/RSPSApp/tsps/pull/12111) (tested on `c6c236437f`) or newer. If you installed 0.1.1 on an older server, reinstall it after updating so the installer keeps the plan.
 - The server's own **Bots** plugin switched on, as it is by default. It logs the characters in and out.
-- For quests: the Quest Helper bridge on the server. Run `yarn bridge:setup` once; it needs Java 21 and git. Without it the characters do everything but quests.
+- Quest guidance is built into the TSPS Player SDK.
 
 ## Install
 
@@ -36,7 +36,11 @@ There are no dates: how fast it goes depends on who [helps](#help-make-it-better
 
 ## Start some
 
-No character plays until you start one. The commands are for owners and administrators only.
+Installing adds a stopped **Living Players** template under **World**. No character plays until you start one. The commands are for owners and administrators only.
+
+On the untouched template, `::living start` creates ten characters and `::living add 3` creates three. Both use your configured starter set, coins and name prefix. Starting directly from `::bots`, the server panel or the startup list uses the setup saved in the plan itself. Edit it there first if you want a different setup.
+
+For a town from 0.1.0, the next `::living add` or `::living start` adds the activity switches without replacing the existing characters. Removing everyone and adding characters again restores the template switches.
 
 | Command | What it does |
 | --- | --- |
@@ -60,7 +64,7 @@ To have no bots at all come by themselves, put `BOT_PLANS_RUN=` there, with noth
 
 **Just to try it:** `::bot living_player 5` logs in five where you stand. They are not saved: when they log out, they are gone.
 
-**For more control:** the characters are an ordinary bot plan called **Living Players**, which you can also see and change in `::bots` and in the server panel. What you change there stays when you use `::living`, which only changes how many there are. It leaves a plan alone that has that name and holds anything but saved Living Players. [living-town.json](plans/living-town.json) shows how to write one of your own.
+**For more control:** the characters are an ordinary bot plan called **Living Players**, which you can also see and change in `::bots` and in the server panel. What you change there stays when you use `::living`, which only changes how many there are. It leaves a plan alone that has that name and holds anything but saved Living Players. [living-players.json](plans/living-players.json) shows how to write one of your own.
 
 ## Settings
 
@@ -73,7 +77,7 @@ Change them in the server's Plugins panel, or in `world.json` under `pluginConfi
 | Starter coins | `starterCoins` | 5,000 | The coins in the starter set |
 | Name prefix | `namePrefix` | Living | What new names start with: 1 to 8 letters or digits, a letter first |
 | Members content | `members` | on | Off: free-to-play content only |
-| Quests | `quests` | on | They do quests. This needs the Quest Helper bridge. |
+| Quests | `quests` | on | They follow quest guides through the Player SDK. |
 | Try unfinished quests | `unfinishedQuests` | off | They also try the quests they cannot finish yet, and may be stuck in one for hours. |
 | Combat | `combat` | on | Off: they do not fight, and run from whatever attacks them. |
 | Grand Exchange | `grandExchange` | on | They may buy and sell there. |
@@ -90,6 +94,7 @@ Each row of a plan can also set the script's own parameters. The useful ones:
 | `activity` | `auto` | Hold it to one thing: `fishing`, `mining`, `combat`, `questing` and others |
 | `priority` | `auto` | Prefer one thing, and do others when it cannot |
 | `members` | on | Off: free-to-play content only |
+| `activities` | `{}` | A plan can switch off individual activities. World restrictions always apply. Try unfinished quests is off in the world by default. |
 | `remember` | on | Keep its character and memory on the account |
 
 ## How many can my server take?

@@ -114,3 +114,36 @@ assert.equal(Math.max(...scaled.flat().map(([, y]) => y)), hullTop - 10, "the NP
     assert.deepEqual(reads, [3206], "only the closest target needs model points");
 }
 console.log("Quest Helper arrows passed");
+
+import { drawQuestMapRoute } from "../game/plugins/questhelper/QuestHelperArrows";
+import { sceneRoute } from "../game/plugins/questhelper/QuestHelperRoutes";
+import { packTemplateChunk } from "../common/instance/InstanceTypes";
+
+const waypoint = (x:number,y=3200,plane=0)=>({x,y,plane});
+const questPath = {linePoints:[waypoint(3200),waypoint(3202),waypoint(0,0),waypoint(3204),waypoint(3205,3200,1)],targets:[]} as any;
+source.step = () => questPath;
+Object.assign(settings,{showWorldLines:true,showMiniMapArrow:false});
+render = 3;
+minimap.drawnAt = performance.now();
+const routes: number[][][] = [];
+const routeContext = {renderer:{drawPolygon:(points:number[][])=>routes.push(points)}} as any;
+assert.notEqual(world.signature(),"");
+world.draw(routeContext);
+mini.signature();
+mini.draw(routeContext);
+assert.equal(routes.length,2,"scene and minimap paths skip both breaks and floor changes, independent of arrow flashes");
+questPath.hideMinimapLines = true;
+assert.equal(mini.signature(),"");
+Object.assign(settings,{showWorldLines:false});
+assert.equal(world.signature(),"");
+
+const mapLines:number[][][] = [];
+questPath.worldLinePoints = [waypoint(10),waypoint(100)];
+drawQuestMapRoute({
+    bounds:{x:20,y:10,w:50,h:60},pixelsPerTileX:2,pixelsPerTileY:2,
+    worldToScreen:(x:number)=>({x,y:50}),
+    renderer:{drawPolyline:(points:number[][])=>mapLines.push(points)},
+} as any, questPath,0xff00ffff);
+assert.deepEqual(mapLines,[[[20,49],[70,49]]],"the world map uses its own path and clips outside endpoints");
+const rotated = sceneRoute(questPath,{...snapshot,instanceTemplateChunks:[[[packTemplateChunk(0,400,400,1)]]]});
+assert.deepEqual(rotated.slice(0,2),[waypoint(3152,3159),waypoint(3152,3157)]);

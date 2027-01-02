@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: RSPSApp/tsps
-          ref: 02d00c4173a1f33db4f38a66a24879b15c3cf675
+          ref: a29347e25afcb6df29edd37c80433c93cb44b9c2
           path: tsps
           persist-credentials: false
       - run: corepack enable

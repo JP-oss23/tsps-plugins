@@ -1,0 +1,1 @@
+{"copyFrom":658,"fields":{"name":"Goblin","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"desc":"They saw something shiny."}}

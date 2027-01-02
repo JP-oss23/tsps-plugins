@@ -1,11 +1,14 @@
 # Quest Helper
 
 A port of [Quest Helper](https://github.com/Zoinkwiz/quest-helper) (Zoinkwiz, BSD-2) at
-`06da90f`. The quest logic, step conditions and puzzle solvers are the upstream Java. The local
-bridge (`tools/quest-helper-bridge`, see its README for building and running it) runs them against
-snapshots this plugin sends. The plugin is off by default; turn it on in the Configuration panel once
-the bridge is running. This
-plugin draws what the upstream plugin draws.
+`06da90f`. Enable it in the Configuration panel. Bundled guides run in the client from
+the game state you can see. Tutorial Island and Recipe for Disaster use the world's existing renderers.
+Java is only used to regenerate data and compare against upstream during development.
+
+The TypeScript in `engine/` also powers bots. Change it here, test with
+`yarn plugin:test quest-helper`, then update the pinned copy in TSPS using
+`server/scripts/sync-quest-helper.cjs`. See the TSPS quest-helper-exporter README for regeneration.
+Generated guide data includes the upstream licence in `engine/NOTICE.json`.
 
 ## Sidebar
 
@@ -47,14 +50,14 @@ plugin draws what the upstream plugin draws.
 - **Auto start helper** and **Auto open sidebar**: a quest started in game becomes the guide.
 - **Use 'Shortest Path' plugin** (off by default, as upstream):
   - Upstream's `DetailedQuestStep` posts `PluginMessage("shortestpath", "path" | "clear")` as steps start and end, and when the option is toggled.
-  - The bridge collects what upstream's steps post and returns it with each evaluation, and the client hands it to the Shortest Path plugin.
+  - The plugin sends the current destination to Shortest Path unless a puzzle supplies its own route.
   - A route is replayed when Shortest Path starts after the step posted it, so enabling the plugin later still draws the route.
   - The client clears the route itself when the quest is switched, Quest Helper stops or the player logs out, because the engine isn't asked again then.
 - **Bank tab** (`QuestBankTab`):
   - A "quest-helper" button by the bank's tabs lays the quest's items out in sections: recommended, each part of the quest, then "Non-quest items".
   - Missing items are placeholders with "Details".
   - The amount needed and a tick or cross are shown, and withdrawing uses the item's real bank slot.
-  - The sections come from upstream's own `QuestHelperBankTagService`, run in the bridge while the bank is open.
+  - The evaluator builds sections from quest requirements, inventory, equipment and known bank items while the tab is open.
   - It uses RuneLite's patched bank scripts and Bank Tags' `BankSearch`, as upstream does.
 - **Grand Exchange** (`QuestGrandExchangeInterface`):
   - At the Grand Exchange, "View missing items" by the item search lists the quest's missing tradeable items.
@@ -62,12 +65,11 @@ plugin draws what the upstream plugin draws.
 
 ## Snapshots
 
-Every evaluation sends the engine a snapshot of the game (QuestHelperSnapshot). The large,
+Bundled guides evaluate QuestHelperSnapshot locally. Only remote guides send snapshots to the world. The large,
 rarely changing parts (the scene's objects and terrain, the loaded widget tree and the cache
 definitions) are sent in full once with a digest; the server keeps them per browser session and
 echoes what it holds (`cached`) in every result, after which the client names an unchanged section
-by digest (`reuse`) instead of resending it (QuestHelperReuse). The bridge still gets a full
-snapshot. The mouse-over text and the bank's item slots are left out of the widget tree
+by digest (`reuse`) instead of resending it (QuestHelperReuse). The mouse-over text and the bank's item slots are left out of the widget tree
 (`CHILDREN_NOT_SENT`): the first is rebuilt every frame, the second can pass the 4 MB message
 limit, and the engine reads neither. The bank's items are sent as `bank`. A session that doesn't
 hold what the client names answers with an error, and the client sends everything in full again.
@@ -89,10 +91,10 @@ Older keys are moved once:
 
 | Upstream | Reason |
 |---|---|
-| *Highlight missing items* and its three *Include …* options | These are ground highlights for every unfinished quest's items. They need every quest's helper evaluated at once, but the bridge runs one helper per session. |
+| *Highlight missing items* and its three *Include …* options | These are ground highlights for every unfinished quest's items. They need every quest's helper evaluated at once, but the panel runs one guide at a time. |
 | Potion storage in the bank tab | The offline server has no potion storage. |
 | *Fan appears on quest completion*; player-made quests | Both spawn RuneliteObject models, which the browser client can't inject. |
-| Achievement diaries, skill and generic helpers | The offline server has 184 quests and no diary tasks or diary varbits. The bridge's catalog is those quests. |
+| Achievement diaries, skill and generic helpers | The catalogue covers quests only. |
 | Region filtering | Leagues-only, and there are no league worlds offline. |
 | *Outline feathering* | The client's model outline pass has width and colour, no feathering. The setting is stored but has no effect. |
 | *Have the minimap arrow flash* | The arrow is the native hint arrow, which doesn't flash. The setting is stored but has no effect. |

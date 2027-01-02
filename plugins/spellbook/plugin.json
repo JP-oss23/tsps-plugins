@@ -1,7 +1,7 @@
 {
   "id": "spellbook",
   "name": "Spellbook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Reorder and hide spells",
   "client": {

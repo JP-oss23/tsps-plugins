@@ -1,7 +1,7 @@
 {
   "id": "the-gauntlet",
   "name": "The Gauntlet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Track preparation time and supplies, highlight resources and bosses.",
   "client": {

@@ -1,3 +1,4 @@
+import type { ScriptPostFired } from "@runelite/api/events";
 import { PRAYERBOOK } from "@runelite/api/gameval/VarbitID";
 import type { PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { PRAYER_SORT_EVENT, QUICK_PRAYER_SORT_EVENT } from "../../../rs/cs2/sortCallbacks";
@@ -35,6 +36,8 @@ export class PrayerPlugin extends BookReorderPlugin {
         configKey: "prayerplugin",
     };
 
+    static override subscribe = { ...BookReorderPlugin.subscribe, onScriptPostFired: {} };
+
     protected readonly noun = "Prayer";
     protected readonly stones = PRAYER_STONES;
     protected readonly rootUid = PRAYERBOOK_ROOT;
@@ -54,8 +57,8 @@ export class PrayerPlugin extends BookReorderPlugin {
         this.redraw();
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (!this.isStarted()) return;
+    onScriptPostFired(event: ScriptPostFired): void {
+        const scriptId = event.getScriptId();
         // prayer_updatebutton clears the prayer's ops, Hide/Unhide among them.
         if (!PRAYER_REDRAW_SCRIPTS.has(scriptId) && !(this.reordering && PRAYER_UPDATEBUTTON_SCRIPTS.has(scriptId))) return;
         for (const entry of this.currentBook() ?? []) this.decorate(entry, this.reordering, this.isHidden(entry));

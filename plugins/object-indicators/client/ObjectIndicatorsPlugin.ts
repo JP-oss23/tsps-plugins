@@ -1,13 +1,13 @@
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, MenuEntryAdded } from "@runelite/api/events";
+import type { Menu } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
 import type { LocType } from "../../../rs/config/loctype/LocType";
-import { MenuTargetType } from "../../../rs/MenuEntry";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
 import type { SceneLoc } from "../../scene/SceneGeometry";
@@ -60,10 +60,12 @@ export class ObjectIndicatorsPlugin extends Plugin {
     };
 
     static config = ObjectIndicatorsConfig;
+    static subscribe = { onMenuEntryAdded: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(ObjectIndicatorsConfig);
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
     /** Saved points by region id. */
     readonly points = new Map<number, ObjectPoint[]>();
     /** Marked objects in the loaded scene, rebuilt every tick and after any change. */
@@ -73,6 +75,7 @@ export class ObjectIndicatorsPlugin extends Plugin {
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.widgetOverlay = new ObjectIndicatorsOverlay(this);
     }
 
@@ -305,34 +308,23 @@ export class ObjectIndicatorsPlugin extends Plugin {
 
     // ------------------------------------------------------------------ menu
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "world" || !ClientState.isShiftPressed()) return entries;
-        const index = entries.findIndex((e) =>
-            e.targetType === MenuTargetType.LOC && String(e.option).toLowerCase() === "examine");
-        if (index < 0) return entries;
-        const examine = entries[index];
-        const loc = this.locFromEntry(examine);
-        if (!loc) return entries;
-        const out = entries.slice();
-        out.splice(index, 0, ...this.markMenu(loc, String(examine.target ?? "")));
-        return out;
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        if (event.getType() !== MenuAction.EXAMINE_OBJECT || !ClientState.isShiftPressed()) return;
+        const loc = this.findLoc(event.getIdentifier(), ClientState.baseX + event.getActionParam0(), ClientState.baseY + event.getActionParam1());
+        if (loc) this.addMarkMenu(loc, event.getTarget());
     }
 
     /** The object an Examine entry names: its id near the entry's tile, on the player's plane. */
-    private locFromEntry(entry: SimpleMenuEntry): SceneLoc | undefined {
+    private findLoc(id: number, x: number, y: number): SceneLoc | undefined {
         const geom = this.osrsClient.sceneGeometry;
-        if (!geom || typeof entry.targetId !== "number" || typeof entry.mapX !== "number" || typeof entry.mapY !== "number") {
-            return undefined;
-        }
-        const x = ClientState.baseX + entry.mapX;
-        const y = ClientState.baseY + entry.mapY;
+        if (!geom) return undefined;
         const plane = this.playerPlane();
         let best: SceneLoc | undefined;
         let bestDistance = Infinity;
         for (let dx = -5; dx <= 5; dx++) {
             for (let dy = -5; dy <= 5; dy++) {
                 for (const loc of geom.locsAtTile(x + dx, y + dy, plane)) {
-                    if (loc.id !== entry.targetId) continue;
+                    if (loc.id !== id) continue;
                     const distance = Math.max(Math.abs(dx), Math.abs(dy));
                     if (distance < bestDistance) {
                         best = loc;
@@ -345,46 +337,40 @@ export class ObjectIndicatorsPlugin extends Plugin {
     }
 
     /** "Mark object"/"Unmark object" and, when marked, the colour and style submenus. */
-    private markMenu(loc: SceneLoc, target: string): SimpleMenuEntry[] {
+    private addMarkMenu(loc: SceneLoc, target: string): void {
         const marked = this.isMarked(loc) ? this.pointFor(loc).point : undefined;
-        const entry = (option: string, onClick: () => void): SimpleMenuEntry =>
-            ({ option, target, targetType: MenuTargetType.NONE, onClick });
-        const out: SimpleMenuEntry[] = [entry(marked ? UNMARK : MARK, () => this.markObject(loc))];
-        if (!marked) return out;
-        const sub = (option: string, onClick: () => void): SimpleMenuEntry => ({ option, target: "", onClick });
+        const menu = this.runeLite.getMenu();
+        let at = -1;
+        const add = (option: string) => menu.createMenuEntry(at--).setOption(option).setTarget(target).setType(MenuAction.RUNELITE);
+        const addTo = (submenu: Menu, option: string, onClick: () => void) =>
+            submenu.createMenuEntry(0).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
+        add(marked ? UNMARK : MARK).onClick(() => this.markObject(loc));
+        if (!marked) return;
+        const change = (update: (p: ObjectPoint) => void) => this.updateObjectConfig(loc, update);
         const setColor = (argb: number) => `<col=${(argb & 0xffffff).toString(16).padStart(6, "0")}>Set color`;
 
-        const border = this.usedColors(false).map((c) =>
-            sub(setColor(c), () => this.updateObjectConfig(loc, (p) => (p.borderColor = c))));
-        border.push(sub("Pick color", () => this.pickColor(marked.borderColor ?? (Number(this.config.markerColor()) >>> 0),
-            (c) => this.updateObjectConfig(loc, (p) => (p.borderColor = c)))));
-        out.push({ ...entry("Mark border color", () => {}), subEntries: border });
+        const border = add("Mark border color").createSubMenu();
+        for (const c of this.usedColors(false)) addTo(border, setColor(c), () => change((p) => (p.borderColor = c)));
+        addTo(border, "Pick color", () => this.pickColor(marked.borderColor ?? (Number(this.config.markerColor()) >>> 0),
+            (c) => change((p) => (p.borderColor = c))));
 
-        const fill = this.usedColors(true).map((c) =>
-            sub(setColor(c), () => this.updateObjectConfig(loc, (p) => (p.fillColor = c))));
-        fill.push(sub("Pick color", () => this.pickColor(marked.fillColor ?? 0x32000000,
-            (c) => this.updateObjectConfig(loc, (p) => (p.fillColor = c)))));
-        fill.push(sub("Reset", () => this.updateObjectConfig(loc, (p) => (p.fillColor = undefined))));
-        out.push({ ...entry("Mark fill color", () => {}), subEntries: fill });
+        const fill = add("Mark fill color").createSubMenu();
+        for (const c of this.usedColors(true)) addTo(fill, setColor(c), () => change((p) => (p.fillColor = c)));
+        addTo(fill, "Pick color", () => this.pickColor(marked.fillColor ?? 0x32000000, (c) => change((p) => (p.fillColor = c))));
+        addTo(fill, "Reset", () => change((p) => (p.fillColor = undefined)));
 
-        const toggle = (key: "hull" | "outline" | "clickbox" | "tile") =>
-            () => this.updateObjectConfig(loc, (p) => (p[key] = p[key] !== true));
-        out.push({
-            ...entry("Mark style", () => {}),
-            subEntries: [
-                sub("Hull", toggle("hull")),
-                sub("Outline", toggle("outline")),
-                sub("Clickbox", toggle("clickbox")),
-                sub("Tile", toggle("tile")),
-                sub("Reset", () => this.updateObjectConfig(loc, (p) => {
-                    p.hull = undefined;
-                    p.outline = undefined;
-                    p.clickbox = undefined;
-                    p.tile = undefined;
-                })),
-            ],
-        });
-        return out;
+        const style = add("Mark style").createSubMenu();
+        const toggle = (key: "hull" | "outline" | "clickbox" | "tile") => () => change((p) => (p[key] = p[key] !== true));
+        addTo(style, "Hull", toggle("hull"));
+        addTo(style, "Outline", toggle("outline"));
+        addTo(style, "Clickbox", toggle("clickbox"));
+        addTo(style, "Tile", toggle("tile"));
+        addTo(style, "Reset", () => change((p) => {
+            p.hull = undefined;
+            p.outline = undefined;
+            p.clickbox = undefined;
+            p.tile = undefined;
+        }));
     }
 
     /** RuneLite's colour chooser; here the browser's picker (the colour keeps its alpha). */

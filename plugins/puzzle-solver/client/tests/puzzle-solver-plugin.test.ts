@@ -20,7 +20,8 @@ import { Inventory } from "../rs/inventory/Inventory";
 import { createScriptEvent } from "../rs/cs2/Cs2Vm";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
 import { Color } from "../runelite/awt/Color";
-import type { MenuActionData } from "../ui/menu/menuEvents";
+import { MenuOptionClicked } from "@runelite/api/events";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 
 // ---------------------------------------------------------------- RuneLite LightboxSolverTest
 
@@ -70,6 +71,9 @@ const plugin = new PluginInjector(configManager)
     .runWith(() => new PuzzleSolverPlugin({ client: osrsClient, configManager, solveBackend: new InlineSolveBackend() }));
 assert.equal(PuzzleSolverPlugin.descriptor.enabledByDefault, true, "on by default, as RuneLite");
 void plugin.start();
+const bus = new EventBus();
+bus.register(plugin);
+const press = (index: number) => bus.post(new MenuOptionClicked({ getParam1: () => LIGHT_PUZZLE_BUTTONS[index] } as any));
 
 // ---- Light box: cs2 draws light_puzzle from varp trail_lights (a set bit is an unlit bulb).
 // The server's switch masks; each press toggles its mask, as Light.TreasureTrails.js does.
@@ -91,7 +95,7 @@ const title = () => manager.getDynamicChildrenByParent(LIGHT_PUZZLE_STEEL_BORDER
 assert.match(String(title()), /light box/i, "the steel border's second child is the title");
 
 const click = (index: number) => {
-    plugin.onMenuOptionClicked({ param1: LIGHT_PUZZLE_BUTTONS[index] } as MenuActionData);
+    press(index);
     unlit ^= MASKS[index];
     setLights(unlit);
     plugin.onGameTick();
@@ -107,10 +111,13 @@ const fewest = (value: number) => {
     return COMBINATIONS.filter((_, bit) => best !== null && (best & (1 << bit))).join("");
 };
 plugin.onGameTick(); // the first state, before any click
+// An older client's call to its hook of this name is ignored, and so is a click on anything else.
+plugin.onMenuOptionClicked({ param1: LIGHT_PUZZLE_BUTTONS[0] } as any);
+bus.post(new MenuOptionClicked({ getParam1: () => LIGHT_PUZZLE_LIGHTS } as any));
 click(0);
 assert.equal(title(), "Light box - Solution: unknown", "with one switch known there is no answer yet");
 // Two presses before the lights change can't be told apart: that change teaches nothing.
-plugin.onMenuOptionClicked({ param1: LIGHT_PUZZLE_BUTTONS[1] } as MenuActionData);
+press(1);
 click(2);
 assert.equal(title(), "Light box - Solution: unknown", "the double press is not recorded as switch B");
 // Press each switch once more; each change teaches the solver that switch.

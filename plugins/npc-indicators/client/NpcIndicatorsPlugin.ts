@@ -2,22 +2,23 @@ import { GameState } from "@runelite/api/GameState";
 import type {
     ConfigChanged,
     GameStateChanged,
+    MenuEntryAdded,
     NpcChanged,
     NpcDespawned,
     NpcSpawned,
 } from "@runelite/api/events";
+import type { Menu } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
 import { SMOKEPUFF } from "@runelite/api/gameval/SpotanimID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { subscribeSpot } from "../../../network/serverConnection/subscriptions/audio";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { toRuneLiteGameState } from "../../../runelite/impl/GameStateMapping";
 import { baseNpcTypeId } from "../../../custom/npcs/NpcModelOverrideRegistry";
 import type { NpcType } from "../../../rs/config/npctype/NpcType";
-import { MenuTargetType } from "../../../rs/MenuEntry";
 import { getEffectiveNpcType } from "../../../render/webgpu/actors/actorPacking";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
 import type { HealthBarEvent, NpcOutline, WidgetOverlay } from "../ClientPluginManager";
@@ -79,10 +80,12 @@ export class NpcIndicatorsPlugin extends Plugin {
     };
 
     static config = NpcIndicatorsConfig;
+    static subscribe = { onMenuEntryAdded: {} };
 
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(NpcIndicatorsConfig);
     private readonly osrsClient: OsrsClient;
+    private readonly runeLite: ClientImpl;
 
     /** Tagged NPCs, by server index (in memory only, as RuneLite). */
     readonly npcTags = new Set<number>();
@@ -100,6 +103,7 @@ export class NpcIndicatorsPlugin extends Plugin {
     constructor(osrsClient?: OsrsClient) {
         super();
         this.osrsClient = osrsClient ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.osrsClient);
         this.overlays = [new NpcOverlay(this, false), new NpcOverlay(this, true)];
     }
 
@@ -384,32 +388,17 @@ export class NpcIndicatorsPlugin extends Plugin {
 
     // ------------------------------------------------------------------ menu
 
-    transformMenuEntries(entries: SimpleMenuEntry[], context: MenuTransformContext): SimpleMenuEntry[] {
-        if (!this.isStarted() || context.surface !== "world") return entries;
-        let out: SimpleMenuEntry[] | undefined;
-        const shift = ClientState.isShiftPressed();
-        for (let i = 0; i < (out ?? entries).length; i++) {
-            const list = out ?? entries;
-            const entry = list[i];
-            if (entry.targetType !== MenuTargetType.NPC || typeof entry.npcServerId !== "number") continue;
-            const ecsId = this.osrsClient.npcEcs.getEcsIdForServer(entry.npcServerId);
-            if (ecsId === undefined || ecsId < 0) continue;
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        const npc = event.getMenuEntry().getNpc();
+        const ecsId = npc ? this.osrsClient.npcEcs.getEcsIdForServer(npc.getIndex()) : undefined;
+        if (ecsId === undefined || ecsId < 0) return;
+        if (event.getType() === MenuAction.EXAMINE_NPC && ClientState.isShiftPressed()) {
             const name = this.npcName(ecsId);
-            if (shift && String(entry.option).toLowerCase() === "examine") {
-                if (!name) continue;
-                const tagEntries = this.tagMenu(ecsId, name, String(entry.target ?? ""));
-                out = list.slice();
-                out.splice(i, 0, ...tagEntries);
-                i += tagEntries.length;
-                continue;
-            }
-            const recolored = this.recolor(ecsId, String(entry.target ?? ""));
-            if (recolored !== entry.target) {
-                out = out ?? entries.slice();
-                out[i] = { ...entry, target: recolored };
-            }
+            if (name) this.addTagMenu(ecsId, name, event.getTarget());
+            return;
         }
-        return out ?? entries;
+        const recolored = this.recolor(ecsId, event.getTarget());
+        if (recolored !== event.getTarget()) event.getMenuEntry().setTarget(recolored);
     }
 
     private recolor(ecsId: number, target: string): string {
@@ -429,7 +418,7 @@ export class NpcIndicatorsPlugin extends Plugin {
      * Shift + right-click Examine: Tag/Un-tag, Tag-All/Un-tag-All and, for a highlighted NPC,
      * the Tag color and Tag style submenus. Shown just above Examine, as RuneLite inserts them.
      */
-    private tagMenu(ecsId: number, name: string, target: string): SimpleMenuEntry[] {
+    private addTagMenu(ecsId: number, name: string, target: string): void {
         const index = this.npcIndex(ecsId);
         const id = this.npcId(ecsId);
         const nameMatch = this.highlights.some((h) => h.toLowerCase() === name.toLowerCase());
@@ -437,35 +426,29 @@ export class NpcIndicatorsPlugin extends Plugin {
         const wildcardMatch = this.highlights.some(
             (h) => h.toLowerCase() !== name.toLowerCase() && wildcardMatches(h, name),
         );
-        const entry = (option: string, onClick: () => void): SimpleMenuEntry =>
-            ({ option, target, targetType: MenuTargetType.NONE, onClick });
-        const out: SimpleMenuEntry[] = [entry(idMatch ? "Un-tag" : "Tag", () => this.tag(index))];
-        if (!wildcardMatch) out.push(entry(nameMatch ? "Un-tag-All" : "Tag-All", () => this.tagAll(name)));
-        if (idMatch || nameMatch || wildcardMatch) {
-            const current = this.tagColor(id);
-            const inUse: number[] = [];
-            for (const other of this.osrsClient.npcEcs.getAllActiveIds()) {
-                const color = this.tagColor(this.npcId(other));
-                if (color !== undefined) inUse.push(color);
-            }
-            const colors: SimpleMenuEntry[] = tagColorChoices(inUse).map((rgb) => ({
-                option: prependColorTag("Set color", rgb),
-                target: "",
-                onClick: () => this.setTagColor(id, rgb),
-            }));
-            colors.push({ option: "Pick color", target: "", onClick: () => this.pickTagColor(id) });
-            if (current !== undefined) colors.push({ option: "Reset", target: "", onClick: () => this.setTagColor(id) });
-            out.push({ ...entry("Tag color", () => {}), subEntries: colors });
+        const menu = this.runeLite.getMenu();
+        let at = -1;
+        const add = (option: string) => menu.createMenuEntry(at--).setOption(option).setTarget(target).setType(MenuAction.RUNELITE);
+        const addTo = (submenu: Menu, option: string, onClick: () => void) =>
+            submenu.createMenuEntry(0).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
 
-            const styles: SimpleMenuEntry[] = TAG_STYLES.map((style) => ({
-                option: TAG_STYLE_LABELS[style],
-                target: "",
-                onClick: () => this.setTagStyle(id, style),
-            }));
-            if (this.tagStyle(id)) styles.push({ option: "Reset", target: "", onClick: () => this.setTagStyle(id) });
-            out.push({ ...entry("Tag style", () => {}), subEntries: styles });
+        add(idMatch ? "Un-tag" : "Tag").onClick(() => this.tag(index));
+        if (!wildcardMatch) add(nameMatch ? "Un-tag-All" : "Tag-All").onClick(() => this.tagAll(name));
+        if (!idMatch && !nameMatch && !wildcardMatch) return;
+
+        const inUse: number[] = [];
+        for (const other of this.osrsClient.npcEcs.getAllActiveIds()) {
+            const color = this.tagColor(this.npcId(other));
+            if (color !== undefined) inUse.push(color);
         }
-        return out;
+        const colors = add("Tag color").createSubMenu();
+        for (const rgb of tagColorChoices(inUse)) addTo(colors, prependColorTag("Set color", rgb), () => this.setTagColor(id, rgb));
+        addTo(colors, "Pick color", () => this.pickTagColor(id));
+        if (this.tagColor(id) !== undefined) addTo(colors, "Reset", () => this.setTagColor(id));
+
+        const styles = add("Tag style").createSubMenu();
+        for (const style of TAG_STYLES) addTo(styles, TAG_STYLE_LABELS[style], () => this.setTagStyle(id, style));
+        if (this.tagStyle(id)) addTo(styles, "Reset", () => this.setTagStyle(id));
     }
 
     /** Tag / Un-tag one NPC by index (RuneLite's tag()). */

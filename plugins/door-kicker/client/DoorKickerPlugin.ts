@@ -1,10 +1,10 @@
+import type { MenuOptionClicked } from "@runelite/api/events";
 import { ConfigGroup, ConfigItem } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import * as AnimationID from "@runelite/api/gameval/AnimationID";
 import { inject, CLIENT_TOKEN } from "@runelite/client/plugins/PluginInjector";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import type { OsrsClient } from "../../OsrsClient";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
 
 export type DoorKickAnimation = "KICK" | "PUNCH" | "QUICK_KICK" | "QUICK_PUNCH" | "CHEST_KICK";
 
@@ -50,27 +50,29 @@ export class DoorKickerPlugin extends Plugin {
 
     static config = DoorKickerConfig;
 
+    static subscribe = { onMenuOptionClicked: {} };
+
     private readonly client = inject<OsrsClient>(CLIENT_TOKEN);
     private readonly config = inject(ConfigManager).getConfig(DoorKickerConfig);
 
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        if (!this.isStarted()) return false;
-        if (!isDoorOpenAction(action)) return false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        if (!isDoorOpenAction(event)) return;
         const playerId = this.client.controlledPlayerServerId | 0;
-        if (playerId < 0 || !this.client.playerAnimController) return false;
+        if (playerId < 0 || !this.client.playerAnimController) return;
         const animation = String(this.config.animation()) as DoorKickAnimation;
         const sequence = Object.prototype.hasOwnProperty.call(ANIMATION_SEQUENCE, animation)
             ? ANIMATION_SEQUENCE[animation]
             : ANIMATION_SEQUENCE.KICK;
         this.client.playerAnimController.setAnimation(playerId, sequence);
-        return false;
     }
 }
 
-function isDoorOpenAction(action: MenuActionData): boolean {
-    const option = stripTags(action.option).trim().toLowerCase();
+function isDoorOpenAction(event: MenuOptionClicked): boolean {
+    const option = stripTags(event.getMenuOption()).trim().toLowerCase();
     if (!/^open(?:\b|$)/.test(option)) return false;
-    const target = stripTags(action.target).toLowerCase();
+    const target = stripTags(event.getMenuTarget()).toLowerCase();
     return /\b(?:door|gate|trap\s*door|portcullis)\b/.test(target);
 }
 

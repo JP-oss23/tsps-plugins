@@ -1,5 +1,5 @@
-import { MenuTargetType } from "../../../rs/MenuEntry";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
+import type { MenuEntry } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
 import {
     BANK_DEPOSITBOX,
     BANKSIDE,
@@ -96,38 +96,19 @@ export type InventoryTagMenu = {
 };
 
 /**
- * RuneLite's Shift + right-click "Inventory tag" submenu: a "Color" entry per colour already in
- * use (other than the item's own), "Pick", and "Reset" when the item is tagged. It goes below the
- * item's options, just above Cancel.
+ * Makes `entry` RuneLite's Shift + right-click "Inventory tag" submenu: a "Color" entry per colour
+ * already in use (other than the item's own), "Pick", and "Reset" when the item is tagged.
  */
-export function addInventoryTagMenu(
-    entries: SimpleMenuEntry[],
-    target: string,
-    menu: InventoryTagMenu,
-): SimpleMenuEntry[] {
-    const subEntries: SimpleMenuEntry[] = [];
+export function addInventoryTagMenu(entry: MenuEntry, menu: InventoryTagMenu): void {
+    const submenu = entry.setOption(INVENTORY_TAG_OPTION).setType(MenuAction.RUNELITE).createSubMenu();
+    const add = (option: string, onClick: () => void) =>
+        submenu.createMenuEntry(0).setOption(option).setType(MenuAction.RUNELITE).onClick(onClick);
     for (const color of menu.colors) {
         if (menu.tag !== undefined && (menu.tag & 0xffffff) === (color & 0xffffff)) continue;
-        subEntries.push({
-            option: `<col=${colorHex(color)}>Color</col>`,
-            target: "",
-            onClick: () => menu.setTag(color),
-        });
+        add(`<col=${colorHex(color)}>Color</col>`, () => menu.setTag(color));
     }
-    subEntries.push({ option: "Pick", target: "", onClick: () => menu.pick() });
-    if (menu.tag !== undefined) subEntries.push({ option: "Reset", target: "", onClick: () => menu.reset() });
-    const parent: SimpleMenuEntry = {
-        option: INVENTORY_TAG_OPTION,
-        target,
-        targetType: MenuTargetType.NONE,
-        deprioritized: true,
-        onClick: () => {},
-        subEntries,
-    };
-    const out = entries.slice();
-    const cancel = out.findIndex((e) => String(e.option).toLowerCase() === "cancel");
-    out.splice(cancel >= 0 ? cancel : out.length, 0, parent);
-    return out;
+    add("Pick", () => menu.pick());
+    if (menu.tag !== undefined) add("Reset", () => menu.reset());
 }
 
 /**

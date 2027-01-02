@@ -8,7 +8,7 @@ export type HelperDefinitionIds = {
     npcs: ReadonlySet<number>;
 };
 type Definition = Record<string, unknown>;
-/** Export concrete cache data only. Missing fields remain missing for strict bridge diagnostics. */
+/** Export concrete cache data only. Missing fields remain missing for diagnostics. */
 export function collectQuestHelperDefinitions(client: OsrsClient, ids: HelperDefinitionIds): {
     itemDefinitions: Record<string, Definition>;
     objectDefinitions: Record<string, Definition>;

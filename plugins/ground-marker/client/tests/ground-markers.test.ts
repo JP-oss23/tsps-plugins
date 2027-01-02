@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { MenuManager } from "@runelite/client/menus/MenuManager";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { packTemplateChunk } from "../common/instance/InstanceTypes";
@@ -8,8 +9,12 @@ import { GroundMarkerConfig } from "../game/plugins/groundmarkers/GroundMarkerCo
 import { GroundMarkerPlugin } from "../game/plugins/groundmarkers/GroundMarkerPlugin";
 import { mergeImported, parsePoints, serializePoints } from "../game/plugins/groundmarkers/groundMarkerPoints";
 import { ORBS_NOMAP_WORLDMAP, ORBS_WORLDMAP } from "../game/plugins/groundmarkers/GroundMarkerSharingManager";
+import { MenuTargetType } from "../rs/MenuEntry";
 import { chatHistory } from "../rs/cs2/ChatHistory";
+import { MenuEventSource } from "../runelite/impl/MenuEventSource";
+import { worldEntriesToSimple } from "../ui/menu/MenuBridge";
 import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
+import { clickMenuEntry, setMenuEventHooks } from "../ui/menu/menuEvents";
 
 const config = inject(ConfigManager);
 const GROUP = GroundMarkerConfig.group;
@@ -78,7 +83,13 @@ async function main(): Promise<void> {
     const plugin = new GroundMarkerPlugin(client, { configManager: config, chatboxPanelManager: chatbox, menuManager: menus });
     const unlisten = config.addListener((event) => plugin.onConfigChanged(event));
     assert.equal(GroundMarkerPlugin.descriptor.enabledByDefault, undefined, "on by default, as in RuneLite");
+    // The client's own menu events, and its click on a row.
+    const bus = new EventBus();
+    client.runeLite = { menus: new MenuEventSource(client, bus) };
+    setMenuEventHooks(client.runeLite.menus);
+    const click = (row: SimpleMenuEntry) => clickMenuEntry(row, () => row.onClick?.());
     await plugin.start();
+    bus.register(plugin);
 
     // The world map orb gets Export / Import / Clear Ground Markers, on both orbs.
     const target = "<col=ff9040>Ground Markers</col>";
@@ -87,53 +98,60 @@ async function main(): Promise<void> {
     assert.equal(orb(menus, ORBS_NOMAP_WORLDMAP).length, 6);
 
     // The Shift menu on Walk here: (3222, 3218) is scene (54, 50).
-    const world = (mapX: number, mapY: number) => plugin.transformMenuEntries(
-        [{ option: "Walk here", target: "", mapX, mapY }, { option: "Cancel", target: "" }], { surface: "world", menu: true });
-    assert.equal(world(54, 50).length, 2, "nothing without Shift");
+    const world = (mapX: number, mapY: number) => worldEntriesToSimple([
+        { option: "Cancel", targetId: -1, targetType: MenuTargetType.NONE, targetName: "" },
+        { option: "Walk here", targetId: -1, targetType: MenuTargetType.NONE, targetName: "", mapX, mapY },
+        { option: "Talk-to", targetId: 1, targetType: MenuTargetType.NPC, targetName: "Hans", npcServerId: 5, opcode: 9 },
+    ]);
+    const options = (menu: SimpleMenuEntry[]) => menu.map((e) => e.option);
+    const press = (menu: SimpleMenuEntry[], option: string) => click(menu.find((e) => e.option === option)!);
+    const colors = (menu: SimpleMenuEntry[]) => menu.find((e) => e.option === "Color")!.subEntries!;
+    assert.deepEqual(options(world(54, 50)), ["Talk-to", "Walk here", "Cancel"], "nothing without Shift");
     ClientState.setKeybindState(81, true);
     let menu = world(54, 50);
-    assert.deepEqual(menu.map((e) => `${e.option} ${e.target}`), ["Mark Tile", "Walk here ", "Cancel "], "just above Walk here");
+    assert.deepEqual(menu.map((e) => `${e.option} ${e.target ?? ""}`), ["Talk-to <col=ffff00>Hans", "Walk here ", "Mark Tile", "Cancel "],
+        "below the game's own options, as RuneLite sorts them");
     ClientState.setKeybindState(82, true);
-    assert.deepEqual(world(54, 50).map((e) => e.option), ["Walk here", "Cancel"], "Ctrl+Shift keeps Walk here on top, for the staff teleport");
+    assert.deepEqual(options(world(54, 50)), ["Talk-to", "Walk here", "Cancel"], "Ctrl+Shift is the staff teleport");
     ClientState.setKeybindState(82, false);
-    menu[0].onClick!();
+    press(menu, "Mark");
     assert.equal(config.getConfiguration(GROUP, "region_12850"), '[{"regionId":12850,"regionX":22,"regionY":18,"z":0,"color":"#FFFFFF00"}]',
         "saved as RuneLite saves it, in the marker colour");
     assert.equal(plugin.points.length, 1);
 
     menu = world(54, 50);
-    assert.deepEqual(menu.map((e) => e.option), ["Unmark", "Label", "Color", "Walk here", "Cancel"]);
-    assert.deepEqual(menu[2].subEntries!.map((e) => e.option), ["Pick"], "one tile: no Reset all, no other colours");
+    assert.deepEqual(options(menu), ["Talk-to", "Walk here", "Unmark", "Label", "Color", "Cancel"]);
+    assert.deepEqual(options(colors(menu)), ["Pick"], "one tile: no Reset all, no other colours");
 
     // Label: a chatbox text input, prefilled; empty clears it.
-    menu[1].onClick!();
+    press(menu, "Label");
     let prompt = prompts.pop()!;
     assert.deepEqual([prompt.kind, prompt.title, prompt.value], ["text", "Tile label", ""]);
     prompt.onDone!("Safe spot");
     assert.equal(plugin.getPoints(LUMBRIDGE)[0].label, "Safe spot");
-    world(54, 50)[1].onClick!();
+    press(world(54, 50), "Label");
     prompt = prompts.pop()!;
     assert.equal(prompt.value, "Safe spot");
     prompt.onDone!("");
     assert.equal(plugin.getPoints(LUMBRIDGE)[0].label, undefined);
 
     // A second tile, recoloured: colours in use, Pick, then Reset all (shown in that order).
-    world(55, 50)[0].onClick!();
+    press(world(55, 50), "Mark");
     plugin.colorTile(plugin.getPoints(LUMBRIDGE)[1], 0xffff0000);
     menu = world(54, 50);
-    assert.deepEqual(menu[2].subEntries!.map((e) => e.option), ["<col=ff0000>Color", "Pick", "Reset all"]);
-    menu[2].subEntries![0].onClick!();
+    assert.deepEqual(options(colors(menu)), ["<col=ff0000>Color", "Pick", "Reset all"]);
+    click(colors(menu)[0]);
     assert.equal(plugin.getPoints(LUMBRIDGE).find((p) => p.regionX === 22)!.color, 0xffff0000, "a colour in use");
-    world(54, 50)[2].subEntries!.find((e) => e.option === "Reset all")!.onClick!();
+    press(colors(world(54, 50)), "Reset all");
     assert.equal(prompts.at(-1)!.title, "Are you sure you want to reset the color of 2 tiles?");
     answer("No");
     assert.equal(plugin.getPoints(LUMBRIDGE)[1].color, 0xffff0000, "No leaves them");
-    world(54, 50)[2].subEntries!.find((e) => e.option === "Reset all")!.onClick!();
+    press(colors(world(54, 50)), "Reset all");
     answer("Yes");
     assert.ok(plugin.getPoints(LUMBRIDGE).every((p) => p.color === 0xffffff00), "Yes resets them to the marker colour");
 
     // Drawing: the tile, fill and label, on the plane, within 32 tiles; the minimap when on.
-    world(54, 50)[1].onClick!();
+    press(world(54, 50), "Label");
     prompts.pop()!.onDone!("Here");
     const [scene, minimap] = plugin.widgetOverlays() as any[];
     let [shapes, texts] = JSON.parse(scene.signature());
@@ -190,7 +208,7 @@ async function main(): Promise<void> {
     assert.equal(messages.at(-1), "You have no ground markers to clear.");
     await plugin.sharingManager.exportGroundMarkers();
     assert.equal(messages.at(-1), "You have no ground markers to export.");
-    world(54, 50)[0].onClick!();
+    press(world(54, 50), "Mark");
     plugin.sharingManager.promptForClear();
     answer("Yes");
     assert.equal(messages.at(-1), "1 ground marker was cleared.");
@@ -211,7 +229,7 @@ async function main(): Promise<void> {
     player.x = 6400 + 20;
     player.y = 6400 + 26;
     plugin.onGameTick();
-    plugin.transformMenuEntries([{ option: "Walk here", target: "", mapX: 16 + 6, mapY: 24 + 2 }], { surface: "world", menu: true })[0].onClick!();
+    press(world(16 + 6, 24 + 2), "Mark");
     assert.deepEqual(plugin.getPoints(LUMBRIDGE).map((p) => [p.regionX, p.regionY]), [[22, 18]], "the template tile");
     assert.deepEqual(plugin.points.map((p) => p.worldPoint), [{ x: 6422, y: 6426, plane: 0 }], "drawn at the copy");
     const rotated = templates.map((plane) => plane.map((column) => column.slice()));
@@ -230,9 +248,11 @@ async function main(): Promise<void> {
     assert.equal(plugin.points, unchanged, "an unchanged instance keeps its cached points");
     ClientState.inInstance = false;
     ClientState.instanceTemplateChunks = null;
-    ClientState.setKeybindState(81, false);
 
+    bus.unregister(plugin);
     await plugin.stop();
+    assert.deepEqual(options(world(54, 50)), ["Talk-to", "Walk here", "Cancel"], "nothing once stopped");
+    ClientState.setKeybindState(81, false);
     assert.equal(orb(menus).length, 3, "stopping removes the orb options");
     assert.equal(plugin.widgetOverlays().length, 0);
     unlisten();

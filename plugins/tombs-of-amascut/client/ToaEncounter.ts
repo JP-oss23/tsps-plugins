@@ -1,7 +1,7 @@
 import * as NpcID from "@runelite/api/gameval/NpcID";
 import * as ObjectID from "@runelite/api/gameval/ObjectID";
-import { MenuTargetType } from "../../../rs/MenuEntry";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
+import type { Menu } from "@runelite/api/Menu";
+import { MenuAction } from "@runelite/api/MenuAction";
 
 const QUICK_OBJECTS = new Set([
     ObjectID.TOA_NEXUS_CRONDIS_DOOR, ObjectID.TOA_NEXUS_SCABARAS_DOOR, ObjectID.TOA_NEXUS_HET_DOOR,
@@ -15,24 +15,25 @@ const PROCEED_OPTIONS = new Map([["Enter", "Quick-Enter"], ["Use", "Quick-Use"],
 export const CRONDIS = 4;
 export const APMEKEN = 3;
 
-export function prioritizeQuickProceed(entries: SimpleMenuEntry[], excludeCrondis: boolean): SimpleMenuEntry[] {
-    const first = entries.find((entry) => entry.actionIndex === 0 &&
-        (entry.targetType === MenuTargetType.LOC || entry.targetType === MenuTargetType.NPC));
-    if (!first || first.targetId === undefined) return entries;
-    const isObject = first.targetType === MenuTargetType.LOC;
-    if (isObject && (!QUICK_OBJECTS.has(first.targetId) ||
-        (excludeCrondis && (first.targetId === ObjectID.TOA_PATH_BARRIER || first.targetId === ObjectID.TOA_NEXUS_CRONDIS_DOOR)))) {
-        return entries;
+/** Puts the quick option of the door or NPC under the mouse on top of the menu, which makes it the left click. */
+export function prioritizeQuickProceed(menu: Menu, excludeCrondis: boolean): void {
+    const entries = menu.getMenuEntries();
+    const topDown = [...entries].reverse();
+    const first = topDown.find((entry) =>
+        entry.getType() === MenuAction.GAME_OBJECT_FIRST_OPTION || entry.getType() === MenuAction.NPC_FIRST_OPTION);
+    if (!first) return;
+    const id = first.getIdentifier();
+    const npc = first.getNpc();
+    if (npc) {
+        if (!QUICK_NPCS.has(npc.getId()) || first.getOption() !== "Talk-to") return;
+    } else if (!QUICK_OBJECTS.has(id) ||
+        (excludeCrondis && (id === ObjectID.TOA_PATH_BARRIER || id === ObjectID.TOA_NEXUS_CRONDIS_DOOR))) {
+        return;
     }
-    if (!isObject && (!QUICK_NPCS.has(first.targetId) || first.option !== "Talk-to")) return entries;
-
-    const quick = entries.find((entry) => entry.targetType === first.targetType && entry.targetId === first.targetId &&
-        entry.mapX === first.mapX && entry.mapY === first.mapY && entry.npcServerId === first.npcServerId &&
-        !entry.deprioritized && (isObject ? entry.option === PROCEED_OPTIONS.get(first.option)
-            : entry.option === "Quick-Proceed" || entry.option === "Quick-Continue" || entry.option === "Quick-Leave"));
-    if (!quick) return entries;
-    return entries.map((entry) => entry === first ? { ...entry, deprioritized: true }
-        : entry === quick ? { ...entry, swapPinned: true } : entry);
+    const quick = topDown.find((entry) => entry.getIdentifier() === id && entry.getNpc() === npc &&
+        entry.getParam0() === first.getParam0() && entry.getParam1() === first.getParam1() && !entry.isDeprioritized() &&
+        (npc ? /^Quick-(Proceed|Continue|Leave)$/.test(entry.getOption()) : entry.getOption() === PROCEED_OPTIONS.get(first.getOption())));
+    if (quick) menu.setMenuEntries([...entries.filter((entry) => entry !== quick), quick]);
 }
 
 export class KephriWaves {

@@ -1,6 +1,6 @@
 import type { Graphics2D } from "@runelite/awt/Graphics2D";
 import { GameState } from "@runelite/api/GameState";
-import type { GameStateChanged } from "@runelite/api/events";
+import type { GameStateChanged, ScriptPreFired } from "@runelite/api/events";
 import * as ItemID from "@runelite/api/gameval/ItemID";
 import * as NpcID from "@runelite/api/gameval/NpcID";
 import * as ObjectID from "@runelite/api/gameval/ObjectID";
@@ -81,6 +81,8 @@ export class GauntletPlugin extends Plugin {
     };
     static config = GauntletConfig;
 
+    static subscribe = { onScriptPreFired: {} };
+
     private readonly config = inject(ConfigManager).getConfig(GauntletConfig);
     private readonly panel = new GauntletPanel(() => this.rows());
     private readonly minimap = new ResourceMinimap(() => this.minimapDots());
@@ -116,10 +118,13 @@ export class GauntletPlugin extends Plugin {
         if (event.getGameState() !== GameState.LOGGED_IN && event.getGameState() !== GameState.LOADING) this.reset();
     }
 
-    onScriptPreFired(script: number, _vm?: unknown, args?: readonly number[]): void {
-        if (script !== PREPARATION_TIMER || !this.inRun()) return;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        if (event.getScriptId() !== PREPARATION_TIMER || !this.inRun()) return;
         this.startTick = getCurrentTick();
-        this.preparationTicks = args?.[0];
+        const ticks = event.getScriptEvent()?.getArguments()[1];
+        this.preparationTicks = ticks === undefined ? undefined : Number(ticks);
     }
 
     onGameTick(): void {

@@ -1,7 +1,7 @@
 {
   "id": "bank",
   "name": "Bank",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Show the value of your bank and search it by value",
   "client": {

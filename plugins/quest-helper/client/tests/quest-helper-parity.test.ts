@@ -10,9 +10,8 @@ import { QuestHelperPlugin } from "../game/plugins/questhelper/QuestHelperPlugin
 import { QuestHelperPanel, defaultSettings } from "../game/plugins/questhelper/QuestHelperPanel";
 import { parseHelperCatalog, parseHelperResponse, wikiHref } from "../game/plugins/questhelper/QuestHelperProtocol";
 import { normalizeQuestName, passesSkillFilter, questListSections } from "../game/plugins/questhelper/QuestHelperOrdering";
-import { QUEST_LIST_UID, questListMenuEntries } from "../game/plugins/questhelper/QuestHelperMenus";
-import { applyMenuTransform, setMenuTransform } from "../ui/menu/menuTransforms";
-import { applyChoiceRules, highlightedItems, wrapText } from "../game/plugins/questhelper/QuestHelperOverlays";
+import { questListOptions } from "../game/plugins/questhelper/QuestHelperMenus";
+import { applyChoiceRules, highlightedItems, QuestHelperPanelOverlay, wrapText } from "../game/plugins/questhelper/QuestHelperOverlays";
 import { WorldMapPointManager } from "@runelite/client/ui/overlay/worldmap/WorldMapPointManager";
 import { QuestHelperWorldMapPoint } from "../game/plugins/questhelper/QuestHelperWorldMapPoint";
 import { TileHighlightManager } from "../game/highlights/TileHighlightManager";
@@ -34,6 +33,11 @@ const result: any = { protocol: 1, session: "s", sequence: 1, questKey: "cooks_a
 // Protocol: the new sidebar parts are optional and validated.
 assert.ok(parseHelperResponse(result), "overview, sections, overlay panel and choice rules parse");
 assert.ok(parseHelperResponse({ ...result, overview: undefined, sections: undefined, overlayPanel: undefined }), "an older engine without them still parses");
+assert.equal(parseHelperResponse({ ...result, overlayPanel: [{ kind: "line", left: "Egg", state: "maybe" }] }), null);
+// A requirement on the on-screen panel takes the player's own pass and fail colours.
+const onScreen = new QuestHelperPanelOverlay({ active: () => true, settings: () => ({ ...defaultSettings(), failColour: 0xff0012ab }),
+    overlayPanel: () => [{ kind: "line", left: "Egg", state: "fail" }, { kind: "line", left: "Pot", state: "pass" }] } as any);
+assert.deepEqual(JSON.parse(onScreen.signature()).map((l: any) => l.leftColor), ["#0012ab", "#00ff00"]);
 assert.equal(parseHelperResponse({ ...result, sections: [{ ...section(0, true), steps: "x" }] }), null);
 assert.equal(parseHelperResponse({ ...result, activeStep: { ...step, choiceRules: [{ groupId: "219" }] } }), null);
 assert.equal(parseHelperResponse({ ...result, activeStep: { ...step, requirements: [{ name: "x", met: true, state: "maybe" }] } }), null);
@@ -70,23 +74,17 @@ assert.ok(passesSkillFilter(quests[0], quests, new Set()));
 assert.deepEqual(names(questListSections(quests, { ...base, search: "ghost" })), [":a"], "a search ignores the sections");
 
 // QuestMenuHandler on the quest list.
-const read = [{ option: "Read journal:", target: "<col=ff9040>Recipe for Disaster</col>" }, { option: "Cancel" }];
+const journal = "<col=ff9040>Recipe for Disaster</col>";
 const rfd: any[] = ["RECIPE_FOR_DISASTER_START", "RECIPE_FOR_DISASTER_DWARF"].map(v => ({ questKey: "recipe_for_disaster", name: "Recipe for Disaster", helperVariant: v, supported: true, status: "IN_PROGRESS" }));
 let chosen: any[] = [];
-let menu = questListMenuEntries(read as any, rfd, "", undefined, (...args) => chosen = args);
-assert.deepEqual(menu.map(e => e.option), ["Read journal:", "Start Quest Helper", "Start Quest Helper", "Cancel"], "each RFD route gets a start entry under Read journal");
-assert.equal(menu[2].target, "<col=ff9040>Recipe for Disaster — Mountain Dwarf</col>");
-menu[2].onClick!(); assert.deepEqual(chosen, ["recipe_for_disaster", "RECIPE_FOR_DISASTER_DWARF"]);
-menu = questListMenuEntries(read as any, rfd, "recipe_for_disaster", "RECIPE_FOR_DISASTER_START", (...args) => chosen = args);
-assert.deepEqual(menu.map(e => e.option), ["Read journal:", "Stop Quest Helper", "Cancel"]);
-menu[1].onClick!(); assert.deepEqual(chosen, [""]);
-assert.equal(questListMenuEntries(read as any, rfd.map(q => ({ ...q, status: "FINISHED" })), "", undefined, () => {}).length, 2, "finished quests get no entry");
-// The quest list's right-click menu reaches the plugins, so the entries above are offered in game.
-setMenuTransform((entries, context) => context.surface === "widget" && context.menu ? questListMenuEntries(entries, rfd, "", undefined, () => {}) : entries);
-const row = { surface: "widget" as const, widgetId: QUEST_LIST_UID, childIndex: 3, itemId: -1 };
-assert.deepEqual(applyMenuTransform(read as any, { ...row, menu: true }).map(e => e.option), ["Read journal:", "Start Quest Helper", "Start Quest Helper", "Cancel"], "a quest's right-click menu offers Start Quest Helper");
-assert.deepEqual(applyMenuTransform(read as any, { ...row, menu: false }).map(e => e.option), ["Read journal:", "Cancel"], "its left-click and hover text are unchanged");
-setMenuTransform(undefined);
+let offered = questListOptions(journal, rfd, "", undefined, (...args) => chosen = args);
+assert.deepEqual(offered.map(e => e.option), ["Start Quest Helper", "Start Quest Helper"], "each RFD route gets a start entry");
+assert.equal(offered[1].target, "<col=ff9040>Recipe for Disaster — Mountain Dwarf</col>");
+offered[1].onClick(); assert.deepEqual(chosen, ["recipe_for_disaster", "RECIPE_FOR_DISASTER_DWARF"]);
+offered = questListOptions(journal, rfd, "recipe_for_disaster", "RECIPE_FOR_DISASTER_START", (...args) => chosen = args);
+assert.deepEqual(offered.map(e => e.option), ["Stop Quest Helper"]);
+offered[0].onClick(); assert.deepEqual(chosen, [""]);
+assert.deepEqual(questListOptions(journal, rfd.map(q => ({ ...q, status: "FINISHED" })), "", undefined, () => {}), [], "finished quests get no entry");
 
 // WidgetChoiceStep.highlightChoice on live widgets.
 const option = (text: string, childIndex: number): any => ({ text, childIndex, color: 0, textColor: 0, _absX: 0, _absY: childIndex * 20, _absWidth: 100, _absHeight: 20 });

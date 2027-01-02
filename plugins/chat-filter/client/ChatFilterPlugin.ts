@@ -1,13 +1,14 @@
+import type { Client } from "@runelite/api/Client";
 import { GameState } from "@runelite/api/GameState";
-import type { ConfigChanged, GameStateChanged } from "@runelite/api/events";
+import type { ChatMessage, ConfigChanged, GameStateChanged, ScriptCallbackEvent } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import { chatHistory, type ChatHistoryStore, type ChatMessage } from "../../../rs/cs2/ChatHistory";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
+import { chatHistory, type ChatHistoryStore, type ChatMessage as ChatLine } from "../../../rs/cs2/ChatHistory";
 import { markChatTransmit } from "../../TransmitCycles";
 import type { OsrsClient } from "../../OsrsClient";
 import { fromCSV, standardize } from "../banktags/bankTagText";
-import type { ScriptCallbackEvent } from "../ClientPluginManager";
 import { ChatFilterConfig, ChatFilterType } from "./ChatFilterConfig";
 import {
     compilePattern,
@@ -52,7 +53,7 @@ const MAX_ENTRIES = 100;
 export const CENSOR_MESSAGE = "Hey, everyone, I just tried to say something very silly!";
 
 /** Who a name belongs to, as Chat Filter asks the client. */
-export type ChatFilterClient = {
+export type ChatFilterClient = Pick<Client, "getIntStack" | "getIntStackSize" | "getObjectStack" | "getObjectStackSize"> & {
     getLocalPlayerName(): string | null;
     isFriended(name: string): boolean;
     isFriendsChatMember(name: string): boolean;
@@ -83,6 +84,9 @@ export class ChatFilterPlugin extends Plugin {
 
     static config = ChatFilterConfig;
 
+    // The count is by the text the line has once other plugins have changed it.
+    static subscribe = { onScriptCallbackEvent: {}, onChatMessage: { priority: -2 } };
+
     readonly config = inject(ConfigManager).getConfig(ChatFilterConfig);
     private readonly client: ChatFilterClient;
     private readonly history: ChatHistoryStore;
@@ -90,7 +94,6 @@ export class ChatFilterPlugin extends Plugin {
     private filteredNamePatterns: RegExp[] = [];
     private readonly duplicateChatCache = new Map<string, Duplicate>();
     private readonly filterCache = new Map<number, Map<number, string | null>>();
-    private readonly listener = (message: ChatMessage) => this.handleChatMessage(message);
     /** Rebuilds the chatbox (RuneLite's client.refreshChat). */
     refreshChat: () => void = markChatTransmit;
 
@@ -102,12 +105,10 @@ export class ChatFilterPlugin extends Plugin {
 
     protected async startUp(): Promise<void> {
         this.updateFilteredPatterns();
-        this.history.beforeInsertListeners.add(this.listener);
         this.refreshChat();
     }
 
     protected async shutDown(): Promise<void> {
-        this.history.beforeInsertListeners.delete(this.listener);
         this.filteredPatterns = [];
         this.filteredNamePatterns = [];
         this.duplicateChatCache.clear();
@@ -127,12 +128,12 @@ export class ChatFilterPlugin extends Plugin {
         }
     }
 
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (eventName !== "chatFilterCheck" || !this.isStarted()) return;
-        const intStack = vm.intStack;
-        const intStackSize = vm.intStackSize;
-        const objectStack = vm.stringStack;
-        const objectStackSize = vm.stringStackSize;
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        if (event.getEventName() !== "chatFilterCheck") return;
+        const intStack = this.client.getIntStack();
+        const intStackSize = this.client.getIntStackSize();
+        const objectStack = this.client.getObjectStack();
+        const objectStackSize = this.client.getObjectStackSize();
 
         const messageType = intStack[intStackSize - 2];
         const messageId = intStack[intStackSize - 1];
@@ -188,15 +189,16 @@ export class ChatFilterPlugin extends Plugin {
         return this.censorMessage(name, text) ?? " ";
     }
 
-    /** Handle the history node before insertion, rather than the API EventBus payload. */
-    private handleChatMessage(message: ChatMessage): void {
-        if (!COLLAPSIBLE_MESSAGETYPES.has(message.type)) return;
+    onChatMessage(event: ChatMessage): void {
+        const node = event.getMessageNode?.();
+        // Before web client 0.1.328 the event has no line.
+        if (!node || !COLLAPSIBLE_MESSAGETYPES.has(event.getType())) return;
         // remove and re-insert into map to move to end of list
-        const key = `${message.from ?? ""}:${message.text}`;
+        const key = `${node.getName()}:${node.getValue()}`;
         const duplicate = this.duplicateChatCache.get(key) ?? { messageId: -1, count: 0 };
         this.duplicateChatCache.delete(key);
         duplicate.count++;
-        duplicate.messageId = message.uid;
+        duplicate.messageId = node.getId();
         this.duplicateChatCache.set(key, duplicate);
         if (this.duplicateChatCache.size > MAX_ENTRIES) {
             this.duplicateChatCache.delete(this.duplicateChatCache.keys().next().value!);
@@ -251,7 +253,7 @@ export class ChatFilterPlugin extends Plugin {
         return filtered ? escapeJagex(strippedMessage) : message;
     }
 
-    private censorCached(messageNode: ChatMessage, username: string | null, message: string): string | null {
+    private censorCached(messageNode: ChatLine, username: string | null, message: string): string | null {
         let map = this.filterCache.get(messageNode.type);
         if (!map) {
             map = new Map();
@@ -311,7 +313,12 @@ function lines(text: string): string[] {
 /** The friends list, friends chat and clan channels as the game client holds them. */
 function osrsChatFilterClient(client: OsrsClient): ChatFilterClient {
     const context = () => client.cs2Vm?.context;
+    const runeLite = new ClientImpl(client);
     return {
+        getIntStack: () => runeLite.getIntStack(),
+        getIntStackSize: () => runeLite.getIntStackSize(),
+        getObjectStack: () => runeLite.getObjectStack(),
+        getObjectStackSize: () => runeLite.getObjectStackSize(),
         getLocalPlayerName: () => client.localPlayerName || null,
         isFriended: (name) => (context()?.friendList ?? []).some((friend) => sameName(friend.name, name)),
         isFriendsChatMember: (name) => (context()?.clanMembers ?? []).some((member) => sameName(member.name, name)),

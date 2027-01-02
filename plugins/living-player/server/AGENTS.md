@@ -93,9 +93,9 @@ In TSPS, read these before you write a line: `AGENTS.md` ("Bots act as players d
 
 ## The loop
 
-Use a test server of your own, with nobody's real accounts on it. You need Node 22, Java 21 and git.
+Use a test server of your own, with nobody's real accounts on it. You need Node 22 and git. For older TSPS revisions, follow that revision’s Quest Helper setup instructions.
 
-1. **Set up.** Clone this repository and TSPS side by side, with TSPS at the commit named in `dev/tsps-baseline.json` (`dev/tests/reproducibility` checks it). In TSPS: `yarn install`, `yarn --cwd server build`, `yarn bridge:setup`, and `AGENT_MCP=1` in its `.env`, which lets an agent run and watch characters. Here:
+1. **Set up.** Clone this repository and TSPS side by side, with TSPS at the commit named in `dev/tsps-baseline.json` (`dev/tests/reproducibility` checks it). In TSPS: `yarn install`, `yarn --cwd server build`, and `AGENT_MCP=1` in its `.env`, which lets an agent run and watch characters. Here:
 
    ```sh
    npm ci

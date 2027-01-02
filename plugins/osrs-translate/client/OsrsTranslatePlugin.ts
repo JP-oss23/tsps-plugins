@@ -5,7 +5,7 @@
  * Ported to TypeScript from OSRS Translate PT-BR (OsrsTranslatePlugin). BSD 2-Clause License,
  * see ./LICENSE.
  */
-import type { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, ScriptCallbackEvent, ScriptPreFired } from "@runelite/api/events";
 import { WELCOME_SCREEN } from "@runelite/api/gameval/InterfaceID";
 import type { ConfigOf } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -16,7 +16,7 @@ import { setMenuOptionDisplayText } from "../../../ui/menu/menuOptionDisplayText
 import { wrapTextToWidth } from "../../../widgets/components/TextRenderer";
 import type { OsrsClient } from "../../OsrsClient";
 import { markChatTransmit } from "../../TransmitCycles";
-import type { ScriptCallbackEvent, WidgetDisplayText, WidgetTextEvent, WidgetTextFont } from "../ClientPluginManager";
+import type { WidgetDisplayText, WidgetTextEvent, WidgetTextFont } from "../ClientPluginManager";
 import { LANGUAGE_FOLDERS, localizeOsrsTranslateConfig, OsrsTranslateConfig, type TranslationLanguage } from "./OsrsTranslateConfig";
 import {
     cleanText,
@@ -36,7 +36,7 @@ import { applyAdditions, fetchAdditions, type LoadAdditions } from "./additions"
 import { SKILL_GUIDE_BODY_SCRIPT, translateGuideBody } from "./skillGuide";
 import { TranslationCoverage } from "./coverage";
 import { CHATBOX } from "@runelite/api/gameval/InterfaceID";
-import type { Cs2Vm } from "../../../rs/cs2/Cs2Vm";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 
 /** Upstream re-reads the manifest hourly. */
 const UPDATE_INTERVAL_MS = 60 * 60 * 1000;
@@ -73,11 +73,11 @@ export interface TranslateHost {
     refresh(): void;
 }
 
-function clientHost(client: OsrsClient | undefined): TranslateHost {
+function clientHost(client: OsrsClient): TranslateHost {
     return {
         refresh() {
             try {
-                client?.widgetManager?.invalidateAll?.();
+                client.widgetManager?.invalidateAll?.();
             } catch {}
             markChatTransmit();
         },
@@ -104,7 +104,10 @@ export class OsrsTranslatePlugin extends Plugin {
 
     static config = OsrsTranslateConfig;
 
+    static subscribe = { onScriptCallbackEvent: {}, onScriptPreFired: {} };
+
     readonly config: ConfigOf<typeof OsrsTranslateConfig>;
+    private readonly client: ClientImpl;
     private readonly host: TranslateHost;
     private readonly repository: TranslationRepository;
     private readonly history: ChatHistoryStore;
@@ -136,7 +139,9 @@ export class OsrsTranslatePlugin extends Plugin {
                 localizeOsrsTranslateConfig(this.config.translationLanguage());
             }
         });
-        this.host = deps.host ?? clientHost(inject<OsrsClient | undefined>(CLIENT_TOKEN));
+        const client = inject<OsrsClient>(CLIENT_TOKEN);
+        this.client = new ClientImpl(client);
+        this.host = deps.host ?? clientHost(client);
         this.repository = deps.repository ?? new TranslationRepository({ loadFiles: workerLoadFiles((release) => loadReleaseFiles(release, {
             fetch: (...args) => fetch(...args),
             caches: typeof caches === "undefined" ? undefined : caches,
@@ -349,14 +354,17 @@ export class OsrsTranslatePlugin extends Plugin {
      * body is translated as it starts (its argument is still on the stack) and the game wraps the
      * translation itself. Upstream can't translate these; it sees only single words.
      */
-    onScriptPreFired(scriptId: number, vm?: Cs2Vm): void {
-        if (scriptId !== SKILL_GUIDE_BODY_SCRIPT || !vm || !this.isStarted() || this.state.isEmpty) return;
+    onScriptPreFired(event: ScriptPreFired | number): void {
+        // A client from before this event calls its hook of the same name, with the script's id.
+        if (typeof event === "number") return;
+        if (event.getScriptId() !== SKILL_GUIDE_BODY_SCRIPT || event.getScriptEvent() || this.state.isEmpty) return;
         if (!this.areaEnabled("skillGuide")) return;
-        const slot = vm.stringStackSize - 1;
-        const body = vm.stringStack[slot];
+        const stack = this.client.getObjectStack();
+        const slot = this.client.getObjectStackSize() - 1;
+        const body = stack[slot];
         if (typeof body !== "string" || !body) return;
         const translated = translateGuideBody(body, (text) => this.state.skills.translate(text) ?? this.state.general.translate(text));
-        if (translated !== body) vm.stringStack[slot] = translated;
+        if (translated !== body) stack[slot] = translated;
     }
 
     /** Menu options only, from the menu dictionary (upstream never translates targets). */
@@ -390,19 +398,20 @@ export class OsrsTranslatePlugin extends Plugin {
      * replaced before the script measures the line, so it wraps as drawn; the history keeps
      * the game's text.
      */
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (eventName !== "chatMessageBuilding" || !this.isStarted() || this.state.isEmpty) return;
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        if (event.getEventName() !== "chatMessageBuilding" || this.state.isEmpty) return;
         if (this.config.enableGameMessages() === false) return;
-        const node = this.history.getByUid(vm.intStack[vm.intStackSize - 1]);
+        const node = this.history.getByUid(this.client.getIntStack()[this.client.getIntStackSize() - 1]);
         if (!node) return;
         const isWelcome = node.type === WELCOME;
         if (!GAME_MESSAGE_TYPES.has(node.type) && !(isWelcome && this.config.enableWelcome() !== false)) return;
-        const slot = vm.stringStackSize - 2;
-        const message = vm.stringStack[slot];
+        const stack = this.client.getObjectStack();
+        const slot = this.client.getObjectStackSize() - 2;
+        const message = stack[slot];
         if (typeof message !== "string") return;
         const translated = this.translateChatMessage(message);
         this.coverage.record("chat", message, translated);
-        if (translated !== null) vm.stringStack[slot] = translated;
+        if (translated !== null) stack[slot] = translated;
     }
 
     /**

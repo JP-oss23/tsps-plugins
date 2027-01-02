@@ -39,8 +39,8 @@ With the plugin off, every callback leaves the stack as the unpatched script wou
 
 The `ScriptPreFired` hook now runs while the invoked script's arguments are still on the stack.
 
-**Plugin menus.** Bank menus now reach plugins' `transformMenuEntries`. This is for the deposit
-buttons and the tag tabs, as RuneLite's `MenuEntryAdded` does.
+**Plugin menus.** The options are added at `PostMenuSort`, once the bank's menu is complete. RuneLite
+adds them as the item's "Examine" comes by (`MenuEntryAdded`), but a menu here can lack that entry.
 
 ## What's ported
 
@@ -79,8 +79,7 @@ buttons and the tag tabs, as RuneLite's `MenuEntryAdded` does.
 | Shared (group) storage tag searches | No group storage offline. |
 | Developer mode showing hidden tags | There's no developer mode. |
 
-## A client limitation it works around
+## Where the bank's item options go
 
-This client keeps widget ops 1–10 only (`CC_SETOP`). The bank's own script sets "Examine" as op 11,
-so bank items have no Examine. RuneLite puts its item options just above Examine. Here they go
-where Examine would be: last, above "Cancel" (`bankMenus.ts`).
+RuneLite puts them just above "Examine". A bank item has "Examine" here only when the server enables
+that op for it; without it they go last, above "Cancel" (`bankMenus.ts`).

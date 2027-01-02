@@ -1,4 +1,4 @@
-import { ConfigChanged } from "@runelite/api/events";
+import { ConfigChanged, type ScriptCallbackEvent, type ScriptPostFired } from "@runelite/api/events";
 import {
     CAMERA_ZOOM_BIG,
     CAMERA_ZOOM_BIG_MAX,
@@ -12,11 +12,12 @@ import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { PluginManager } from "@runelite/client/plugins/PluginManager";
 import { clamp } from "../../../common/utils/MathUtil";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { SCROLL_WHEEL_ZOOM_EVENT, SCROLL_WHEEL_ZOOM_INCREMENT_EVENT } from "../../../rs/cs2/zoomCallbacks";
 import type { InputKeyHandler } from "../../InputManager";
 import type { CameraTurnSettings } from "../../input/NativeCameraTurn";
 import type { OsrsClient } from "../../OsrsClient";
-import type { CameraRotation, ClientPlugin, ScriptCallbackEvent } from "../ClientPluginManager";
+import type { CameraRotation, ClientPlugin } from "../ClientPluginManager";
 import { FirstPersonPlugin } from "../firstperson/FirstPersonPlugin";
 import {
     CameraConfig,
@@ -63,8 +64,11 @@ export class CameraPlugin extends Plugin implements ClientPlugin, InputKeyHandle
 
     static config = CameraConfig;
 
+    static subscribe = { onScriptCallbackEvent: {}, onScriptPostFired: {} };
+
     private readonly configManager = inject(ConfigManager);
     private readonly client: OsrsClient;
+    private readonly runeLite: ClientImpl;
     private readonly pluginManager?: PluginManager;
     private readonly easing = new CameraEasing();
     private removeKeyHandler?: () => void;
@@ -92,6 +96,7 @@ export class CameraPlugin extends Plugin implements ClientPlugin, InputKeyHandle
     constructor(client?: OsrsClient) {
         super();
         this.client = client ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.client);
         try {
             this.pluginManager = inject(PluginManager);
         } catch {
@@ -126,21 +131,21 @@ export class CameraPlugin extends Plugin implements ClientPlugin, InputKeyHandle
         this.reapplyZoom();
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId === CAMERA_SET_ZOOM_LIMITS && this.isStarted()) this.limitsChanged();
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === CAMERA_SET_ZOOM_LIMITS) this.limitsChanged();
     }
 
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (!this.isStarted()) return;
-        switch (eventName) {
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        const top = this.runeLite.getIntStackSize() - 1;
+        switch (event.getEventName()) {
             case SCROLL_WHEEL_ZOOM_EVENT:
                 if (this.controlFunction === ControlFunction.CONTROL_TO_ZOOM && !this.isControlDown()) {
-                    vm.intStack[vm.intStackSize - 1] = 1;
+                    this.runeLite.getIntStack()[top] = 1;
                 }
                 break;
             case SCROLL_WHEEL_ZOOM_INCREMENT_EVENT:
                 if (this.zoomIncrement !== DEFAULT_ZOOM_INCREMENT) {
-                    vm.intStack[vm.intStackSize - 1] = this.zoomIncrement;
+                    this.runeLite.getIntStack()[top] = this.zoomIncrement;
                 }
                 break;
         }
