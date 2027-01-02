@@ -1,3 +1,5 @@
+import type { MenuOptionClicked } from "@runelite/api/events";
+import type { Menu } from "@runelite/api/Menu";
 import type { ConfigManager } from "@runelite/client/config/ConfigManager";
 import type { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { getVariations, mapVariation } from "@runelite/client/game/ItemVariationMapping";
@@ -18,9 +20,7 @@ import { DIZANAS_QUIVER_TEMP_AMMO } from "@runelite/api/gameval/VarPlayerID";
 import { BANK_FILLER, BH_RUNE_POUCH, BLANKOBJECT, DIVINE_RUNE_POUCH } from "@runelite/api/gameval/ItemID";
 import { ScriptArgMagic } from "../../../../rs/cs2/Cs2Vm";
 import type { Inventory } from "../../../../rs/inventory/Inventory";
-import type { SimpleMenuEntry } from "../../../../ui/menu/MenuEngine";
 import type { WidgetNode } from "../../../../widgets/WidgetNode";
-import type { WidgetActionEvent } from "../../../widgets/widgetActionPayload";
 import type { BankTagsClient } from "../bankClient";
 import {
     BANK_ITEM_HEIGHT,
@@ -42,7 +42,8 @@ import { type BankTag, OPTION_ALLOW_MODIFICATIONS, OPTION_ITEMS_NOT_IN_LAYOUT_AT
 import { fromCSV, standardize } from "../bankTagText";
 import { CONFIG_GROUP } from "../TagManager";
 import { type AutoLayout, Layout } from "./Layout";
-import { type BankMenuContext, DISABLE_LAYOUT, DUPLICATE_ITEM, REMOVE_LAYOUT, type TabInterface } from "./TabInterface";
+import { addOption, type BankMenuContext } from "../bankMenus";
+import { DISABLE_LAYOUT, DUPLICATE_ITEM, REMOVE_LAYOUT, type TabInterface } from "./TabInterface";
 
 export const TAG_LAYOUT_PREFIX = "layout_";
 
@@ -309,18 +310,17 @@ export class LayoutManager {
         return -1;
     }
 
-    /** MenuEntryAdded: "Auto layout: <name>" on a laid-out tag tab. */
-    addMenuEntries(entries: SimpleMenuEntry[], ctx: BankMenuContext, tabInterface: TabInterface): SimpleMenuEntry[] {
-        if (ctx.componentId !== Bankmain.ITEMS_CONTAINER) return entries;
-        const at = entries.findIndex((e) => e.option === DISABLE_LAYOUT);
-        if (at < 0) return entries;
-        const disable = entries[at];
+    /** "Auto layout: <name>" on a laid-out tag tab. */
+    addMenuEntries(menu: Menu, ctx: BankMenuContext, tabInterface: TabInterface): void {
+        if (ctx.componentId !== Bankmain.ITEMS_CONTAINER) return;
+        const entries = menu.getMenuEntries();
+        const at = entries.findIndex((entry) => entry.getOption() === DISABLE_LAYOUT);
+        if (at < 0) return;
+        const target = entries[at].getTarget();
         // createMenuEntry(--idx) from -2 as "Disable layout" is added: each just below it, in order.
-        const added = this.autoLayouts.map(({ name, autoLayout }) => ({
-            option: `Auto layout: ${name}`,
-            target: disable.target ?? "",
-            onClick: () => {
-                const tag = standardize(disable.target ?? "");
+        for (const { name, autoLayout } of this.autoLayouts) {
+            addOption(menu, at, `Auto layout: ${name}`, target, () => {
+                const tag = standardize(target);
                 if (tag !== tabInterface.getActiveTag()) {
                     this.client.sendChatMessage("The tag tab must be open first before performing an auto layout.");
                     return;
@@ -334,18 +334,16 @@ export class LayoutManager {
                     .option("2. Undo", () => this.plugin.openTag(tag, old))
                     .onClose(() => this.bankSearch.layoutBank())
                     .build();
-            },
-        }));
-        return [...entries.slice(0, at + 1), ...added, ...entries.slice(at + 1)];
+            });
+        }
     }
 
-    /** MenuOptionClicked: a withdraw from a laid-out tab uses the item's real bank slot. */
-    onMenuOptionClicked(event: WidgetActionEvent): void {
-        const widget = event.widget as WidgetNode | undefined;
-        if (!widget || this.widgets.id(widget) !== Bankmain.ITEMS || this.plugin.getActiveLayout() === null) return;
-        if ((widget.itemId ?? -1) <= -1) return;
-        const idx = this.client.getItemContainer(BANK)?.findSlotWithItem(widget.itemId!) ?? -1;
-        if (idx > -1 && event.slot !== idx) event.slot = idx;
+    /** A withdraw from a laid-out tab uses the item's real bank slot. */
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        if (!event.getWidget() || event.getParam1() !== Bankmain.ITEMS || this.plugin.getActiveLayout() === null) return;
+        if (event.getItemId() <= -1) return;
+        const idx = this.client.getItemContainer(BANK)?.findSlotWithItem(event.getItemId()) ?? -1;
+        if (idx > -1 && event.getParam0() !== idx) event.getMenuEntry().setParam0(idx);
     }
 
     /** Keeps some of the layout's items in view. */

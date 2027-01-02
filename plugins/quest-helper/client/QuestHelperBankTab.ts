@@ -1,3 +1,4 @@
+import type { MenuOptionClicked } from "@runelite/api/events";
 import { BANK } from "@runelite/api/gameval/InventoryID";
 import { MESLAYERINPUT, MESLAYERMODE } from "@runelite/api/gameval/VarClientID";
 import {
@@ -253,10 +254,9 @@ export class QuestHelperBankTab {
         });
     }
 
-    /** MenuOptionClicked. Returns true when the click is handled here. */
-    onMenuOptionClicked(event: WidgetActionEvent): boolean {
-        const option = String(event.option ?? "");
-        const target = String(event.target ?? "");
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        const option = event.getMenuOption();
+        const target = event.getMenuTarget();
         // Another tab, or the potion store, closes this one.
         if (!this.isHidden() && this.questTabActive) {
             const clickedTabTag = option.startsWith("View tab") && removeTags(target) !== "quest-helper";
@@ -264,19 +264,20 @@ export class QuestHelperBankTab {
             if (clickedTabTag || clickedOtherTab || option.startsWith("Potion store")) this.closeTab();
         }
 
-        const widget = event.widget as WidgetNode | undefined;
-        if (!widget || this.widgets.id(widget) !== Bankmain.ITEMS || !this.questTabActive) return false;
+        if (!event.getWidget() || event.getParam1() !== Bankmain.ITEMS || !this.questTabActive) return;
+        const widget = this.widgets.child(this.client.getWidget(Bankmain.ITEMS), event.getParam0());
+        if (!widget) return;
         if (option === "Details") {
             const item = this.widgetItems.get(widget);
             if (item) this.handleFakeItemClick(item);
-            return true;
+            event.consume();
+            return;
         }
         // A withdraw uses the item's real bank slot.
         if ((widget.itemId ?? -1) > -1) {
             const idx = this.client.getItemContainer(BANK)?.findSlotWithItem(widget.itemId!) ?? -1;
-            if (idx > -1 && event.slot !== idx) event.slot = idx;
+            if (idx > -1 && event.getParam0() !== idx) event.getMenuEntry().setParam0(idx);
         }
-        return false;
     }
 
     /** The bank's item children are only sized when it opens; a layout changes them. */
