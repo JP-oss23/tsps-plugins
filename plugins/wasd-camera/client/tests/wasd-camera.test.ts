@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 
 import { GameState } from "@runelite/api/GameState";
-import { GameStateChanged, PluginMessage } from "@runelite/api/events";
+import { GameStateChanged, PluginMessage, ScriptPostFired } from "@runelite/api/events";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { CHATINPUT } from "@runelite/api/gameval/VarClientID";
 import { InputManager } from "../game/InputManager";
 import { CHAT_LINE_REDRAW_SCRIPT, WasdCamera, type WasdCameraClient } from "../game/input/WasdCamera";
@@ -379,7 +380,9 @@ async function main() {
         assert.deepEqual(press(input, W).held, ["ArrowUp"]);
         release(input, W);
         line.text = "wasdtester: *";
-        plugin.onScriptFinished(CHAT_LINE_REDRAW_SCRIPT);
+        const bus = new EventBus();
+        bus.register(plugin);
+        bus.post(new ScriptPostFired(CHAT_LINE_REDRAW_SCRIPT));
         assert.equal(line.text, "wasdtester: Press Enter to Chat...");
         on = false;
         assert.equal(plugin.isEnabled(), false, "the player's choice still counts");

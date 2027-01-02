@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import type { WorldPoint } from "@runelite/api/Client";
-import { ChatMessage, ConfigChanged } from "@runelite/api/events";
+import { ChatMessage, ConfigChanged, ScriptPostFired } from "@runelite/api/events";
 import {
     GRACEFUL_BOOTS,
     GRACEFUL_CAPE,
@@ -163,10 +163,11 @@ assert.deepEqual(tooltips.getTooltips().map((t) => t.text),
     [`Weight: 0 kg</br>Run Time Remaining: 1:31</br>100% Energy In: 0:${String(recovered).padStart(2, "0")}`]);
 
 // --- The orb text ---------------------------------------------------------------------------------
-plugin.onScriptFinished(447);
+bus.register(plugin);
+bus.post(new ScriptPostFired(447));
 assert.deepEqual(orbText, [], "only with Replace orb text");
 config.setConfigValue(RunEnergyConfig, "replaceOrbText", true);
-plugin.onScriptFinished(447);
+bus.post(new ScriptPostFired(447));
 assert.deepEqual(orbText, ["91s"]);
 assert.match(tooltips.getTooltips()[0].text, /Run Energy: 90%/, "the tooltip shows the energy instead");
 config.setConfigValue(RunEnergyConfig, "replaceOrbText", false);

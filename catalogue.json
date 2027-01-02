@@ -218,7 +218,7 @@
             "name": "WASD Camera",
             "author": "TSPS",
             "category": "Interfaces",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "description": "Turn with WASD and press Enter to chat. Enable before login, then select WASD Camera in All Settings on supported worlds."
         },
         {

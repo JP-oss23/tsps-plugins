@@ -1,7 +1,7 @@
 {
   "id": "combat-level",
   "name": "Combat Level",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "TSPS",
   "description": "Shows your precise combat level and next combat-level thresholds.",
   "client": {

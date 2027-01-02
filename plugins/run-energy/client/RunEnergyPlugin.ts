@@ -1,5 +1,5 @@
 import type { Client, WorldPoint } from "@runelite/api/Client";
-import type { ConfigChanged, GameTick } from "@runelite/api/events";
+import type { ConfigChanged, GameTick, ScriptPostFired } from "@runelite/api/events";
 import {
     GRACEFUL_BOOTS,
     GRACEFUL_CAPE,
@@ -81,6 +81,8 @@ export class RunEnergyPlugin extends Plugin {
 
     static config = RunEnergyConfig;
 
+    static subscribe = { onScriptPostFired: {} };
+
     private readonly configManager = inject(ConfigManager);
     readonly config = this.configManager.getConfig(RunEnergyConfig);
     private readonly client: RunEnergyClient;
@@ -143,8 +145,8 @@ export class RunEnergyPlugin extends Plugin {
         if (location) this.prevLocalPlayerLocation = location;
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId === ORBS_UPDATE_RUNENERGY && this.isStarted() && this.config.replaceOrbText() === true) {
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() === ORBS_UPDATE_RUNENERGY && this.config.replaceOrbText() === true) {
             this.client.setRunOrbText(this.getEstimatedRunTimeRemaining(true));
         }
     }

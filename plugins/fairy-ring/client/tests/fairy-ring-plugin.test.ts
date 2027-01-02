@@ -3,6 +3,8 @@ import { ConfigManager } from "../runelite/client/config/ConfigManager";
 import { CLIENT_TOKEN, PluginInjector } from "../runelite/client/plugins/PluginInjector";
 import { FairyRingPlugin } from "../game/plugins/fairyring/FairyRingPlugin";
 import { fairyRingDestination } from "../game/plugins/fairyring/fairyRings";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
 
 assert.equal(FairyRingPlugin.descriptor.enabledByDefault, true, "on by default, as RuneLite");
@@ -18,7 +20,9 @@ const plugin = new PluginInjector(new ConfigManager(undefined))
     .provide(CLIENT_TOKEN, { widgetManager: manager, varManager: vars })
     .runWith(() => new FairyRingPlugin());
 void plugin.start();
-vm.context.onScriptFinished = (id: number) => plugin.onScriptFinished(id);
+const bus = new EventBus();
+bus.register(plugin);
+bindScriptEvents(vm, () => vm.context as any, bus);
 manager.getGroup(398);
 const confirm = () => manager.getWidgetByUid((398 << 16) | 26).text;
 assert.equal(confirm(), "Teleport to this location");

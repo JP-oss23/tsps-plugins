@@ -4,7 +4,7 @@ import { EventBus } from "@runelite/client/eventbus/EventBus";
 
 import { CHATINPUT, DISPLAYNAME_INPUT_LISTENING, WORLDMAP_SEARCHING } from "@runelite/api/gameval/VarClientID";
 import { ConfigManager, parseConfigValue, serializeConfigValue } from "@runelite/client/config/ConfigManager";
-import { ConfigChanged } from "@runelite/api/events";
+import { ConfigChanged, ScriptPostFired } from "@runelite/api/events";
 import { ChatboxPanelManager } from "@runelite/client/game/chatbox/ChatboxPanelManager";
 import { CLIENT_TOKEN, PluginInjector } from "@runelite/client/plugins/PluginInjector";
 import { PluginManager } from "@runelite/client/plugins/PluginManager";
@@ -67,7 +67,7 @@ Object.assign(client, {
         if (listener[0] !== CHAT_LINE_REDRAW_SCRIPT) return;
         line.text = `tester: ${varcs.get(CHATINPUT) ?? ""}*`;
         remapping.chatLineRedrawn();
-        wasd.onScriptFinished(CHAT_LINE_REDRAW_SCRIPT);
+        wasdBus.post(new ScriptPostFired(CHAT_LINE_REDRAW_SCRIPT));
     },
     switchToTab: (tab: number) => tabs.push(tab),
 });
@@ -89,6 +89,7 @@ const tap = (event: KeyboardEvent) => {
 const frame = () => input.onFrameEnd();
 
 const preference = { on: true, listeners: new Set<() => void>() };
+const wasdBus = new EventBus();
 const wasd = new WasdCameraPlugin({
     client,
     preference: {
@@ -221,6 +222,7 @@ async function main() {
     // WASD Camera does nothing while Key Remapping is on, and works again after.
     remapping.detach();
     await wasd.start();
+    wasdBus.register(wasd);
     wasd.onPluginMessage({ channel: WASD_CAMERA_CHANNEL, data: { available: true } } as any);
     assert.equal(wasd.isEnabled(), true);
     assert.deepEqual(tap(UP).held, [], "WASD Camera: the arrows are off");
@@ -253,7 +255,9 @@ async function main() {
     await plugin.start();
     assert.deepEqual([input.keyRemapping, wasd.isEnabled()], [plugin.remapping, false]);
     line.text = "tester: *";
-    plugin.onScriptFinished(CHAT_LINE_REDRAW_SCRIPT);
+    const scripts = new EventBus();
+    scripts.register(plugin);
+    scripts.post(new ScriptPostFired(CHAT_LINE_REDRAW_SCRIPT));
     assert.equal(line.text, "tester: Press Enter to Chat...");
     configManager.setConfiguration("keyremapping", "control", "88:0");
     press(X);

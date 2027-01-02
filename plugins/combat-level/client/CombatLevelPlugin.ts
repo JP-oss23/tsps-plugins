@@ -1,6 +1,5 @@
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
-import type { StatChanged } from "@runelite/api/events";
-import type { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, ScriptPostFired, StatChanged } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import type { OsrsClient } from "../../OsrsClient";
@@ -27,6 +26,8 @@ export class CombatLevelPlugin extends Plugin {
     };
 
     static config = CombatLevelConfig;
+
+    static subscribe = { onScriptPostFired: {} };
 
     private readonly client: OsrsClient;
     private readonly configManager = inject(ConfigManager);
@@ -61,8 +62,8 @@ export class CombatLevelPlugin extends Plugin {
         this.refresh(true);
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (scriptId !== SCRIPT_COMBAT_INTERFACE_SETUP) return;
+    onScriptPostFired(event: ScriptPostFired): void {
+        if (event.getScriptId() !== SCRIPT_COMBAT_INTERFACE_SETUP) return;
         this.captureNativeCombatText();
         this.refresh(true);
     }
