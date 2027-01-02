@@ -16,7 +16,11 @@ const PEOPLE = { yellow: /^Wizard Vief$/, green: /^Wizard Acantha$/ };
 
 const teamOf = (ctx) => (worn(ctx, /^(Yellow|Green) (attractor|repeller)$/) ?? pack(ctx, /^(Yellow|Green) (attractor|repeller)$/)[0])?.name.split(" ")[0].toLowerCase() ?? null;
 const inGuild = (ctx) => { const { x, y, z } = me(ctx); return z === GUILD.plane && x >> 6 === GUILD.x >> 6 && y >> 6 === GUILD.y >> 6; };
-const portal = (ctx) => nearest(me(ctx), npcs(ctx, /^Portal$/));
+/** The portal of its own game, which has the hint arrow: in the guild that of a game before it can still be open. */
+const portal = (ctx) => {
+  const hint = ctx.sdk.client.read.getHintArrow();
+  return hint?.kind === "npc" && npcs(ctx, /^Portal$/).find(({ index }) => index === hint.index) || null;
+};
 const orbs = (ctx, team) => npcs(ctx, new RegExp(`^${team} orb$`, "i"));
 
 /** The middle of the altar here: each copy of a temple lies as its original does. */

@@ -58,7 +58,7 @@ To change them, see `server/src/bots/Characters.js`, or edit the rows of a plan 
 ## What they do
 
 - While they wait they spread out and stroll a little.
-- **Great Orb Project**: join a team, follow the portal, stand behind the altar and attract their orbs, by turns repel the orbs of the others and make barriers.
+- **Great Orb Project**: join a team, follow the portal that the hint arrow is on (that of an earlier game can still be open), stand behind the altar and attract their orbs, by turns repel the orbs of the others and make barriers.
 - **Fist of Guthix**: as the hunted take the stone, gather charge near the middle, move away from the hunter, and use bandages and the tele-orb when they are weak. They don't use the houses. As the hunter they chase and attack with a prayer, spells and special attacks.
 - **Stealing Creation**: gather clay, make a set of better tools for each class, bring what they make to the base. Fighters arm themselves first.
 - Now and then one says "gl" before a match or "gg" after it.

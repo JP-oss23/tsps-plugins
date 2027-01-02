@@ -114,7 +114,7 @@ function start(api) {
       event.handled = true;
       const member = Project.memberOf(player);
       // Two games can have their first portal open at the same spot: either click is for your own.
-      if (!member?.game.portal || distance(at(member.game.portal), at(npc)) > 1) return player.getPacketSender().sendMessage("The portal is only for members of the Great Orb Project.");
+      if (!member?.game.portal || distance(at(member.game.portal), at(npc)) > 1) return player.getPacketSender().sendMessage(member && !member.game.started ? "This portal is for a game that has already begun. Yours opens when your teams are ready." : "The portal is only for members of the Great Orb Project.");
       if (member.travelling) return;
       player.getPacketSender().sendMessage("You enter the portal.");
       return member.game.travel(member);
