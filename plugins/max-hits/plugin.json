@@ -1,0 +1,13 @@
+{
+  "id": "max-hits",
+  "name": "Max Hits",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Use ::maxhits to inspect live melee, ranged and spell damage for your current equipment and levels.",
+  "category": "Combat",
+  "server": {
+    "name": "MaxHitsInterface",
+    "category": "Combat",
+    "source": "server/plugins/interface/MaxHitsInterface.entry.js"
+  }
+}

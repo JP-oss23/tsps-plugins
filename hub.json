@@ -165,6 +165,15 @@
             }
         },
         {
+            "id": "custom-character-summary",
+            "name": "Custom Character Summary",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Add statistics, shortcuts and a combat XP toggle to the journal. Requires SideJournalDefaults.",
+            "category": "Interfaces",
+            "server": true
+        },
+        {
             "id": "custom-pets",
             "name": "Custom Pets",
             "author": "Qunai",
@@ -172,6 +181,15 @@
             "description": "Turns any NPC into a pet from custom-pets.json: a follower summoned from a custom item, with Talk-to lines, an optional chathead and reclaiming from Probita.",
             "category": "Community",
             "screenshot": "custom-pets.webp",
+            "server": true
+        },
+        {
+            "id": "custom-shops",
+            "name": "Custom Shops",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Open the world’s configured shops with ::shops. Uses data/definitions/custom-shops.json and respects area restrictions.",
+            "category": "Interfaces",
             "server": true
         },
         {
@@ -210,6 +228,15 @@
                 "mode": "standalone",
                 "version": "1.0.0"
             }
+        },
+        {
+            "id": "duel-staking",
+            "name": "Duel Staking",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Offer items in legacy duels. Requires DuelArena with staking support.",
+            "category": "Minigames",
+            "server": true
         },
         {
             "id": "easy-giantsfoundry",
@@ -365,12 +392,12 @@
             "id": "hd",
             "name": "117 HD",
             "author": "117",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "description": "HD lighting, environments and shadows.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.0.1"
             }
         },
         {
@@ -530,7 +557,8 @@
             "author": "TSPS",
             "version": "1.1.0",
             "description": "Track loot from kills, stalls and activities, and its estimated value",
-            "server": false,
+            "category": "Items",
+            "server": true,
             "client": {
                 "mode": "standalone",
                 "version": "1.1.0"
@@ -559,6 +587,15 @@
                 "mode": "standalone",
                 "version": "1.0.0"
             }
+        },
+        {
+            "id": "max-hits",
+            "name": "Max Hits",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Use ::maxhits to inspect live melee, ranged and spell damage for your current equipment and levels.",
+            "category": "Combat",
+            "server": true
         },
         {
             "id": "menu-swapper",
@@ -813,6 +850,15 @@
             }
         },
         {
+            "id": "seasonal-rares",
+            "name": "Seasonal Rares",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Run seasonal item claims with ::rares. Existing claims stay in data/saves/seasonal-rares.json.",
+            "category": "Events",
+            "server": true
+        },
+        {
             "id": "shader-fx",
             "name": "Shader Effects",
             "author": "TSPS",
@@ -895,6 +941,15 @@
             "assets": true
         },
         {
+            "id": "teleport-interface",
+            "name": "Teleport Interface",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Browse destinations with ::teleports and use the world’s teleport rules.",
+            "category": "Interfaces",
+            "server": true
+        },
+        {
             "id": "tempoross",
             "name": "Tempoross",
             "author": "TSPS",
@@ -958,12 +1013,13 @@
             "id": "timers",
             "name": "Timers",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Attack, poison, freeze, antifire, teleblock, stamina and vengeance timers.",
-            "server": false,
+            "category": "Combat",
+            "server": true,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -1094,6 +1150,19 @@
             "server": false,
             "client": {
                 "mode": "standalone",
+                "version": "1.0.0"
+            }
+        },
+        {
+            "id": "world-map-players",
+            "name": "World Map Players",
+            "author": "TSPS",
+            "version": "1.0.0",
+            "description": "Shows admins the locations of players in yellow and bots in white while the world map is open.",
+            "category": "Tools",
+            "server": true,
+            "client": {
+                "mode": "required",
                 "version": "1.0.0"
             }
         },
