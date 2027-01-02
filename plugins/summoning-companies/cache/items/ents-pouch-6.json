@@ -1,0 +1,1 @@
+{"fields":{"examine":"I can call a company of level 6 with this.","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"groundActions":[null,null,"Take",null,null],"isTradable":true,"ambient":25,"name":"Ents pouch (6)","model":"models:ents-pouch","inventoryActions":["Summon",null,null,"Upgrade","Drop"],"stackability":2},"stats":{"value":384625}}

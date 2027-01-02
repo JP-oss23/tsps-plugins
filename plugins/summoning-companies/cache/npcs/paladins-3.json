@@ -1,0 +1,1 @@
+{"copyFrom":8150,"fields":{"name":"Paladin","combatLevel":0,"isInteractable":true,"isClickable":true,"drawMapDot":false,"actions":["Command","Attack","Follow","Cast-special","Dismiss"],"chatheadModelIds":["models:paladins-head"],"desc":"They will tell you about it, too."}}

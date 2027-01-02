@@ -1,0 +1,1 @@
+{"fields":{"examine":"Wizards call down magic on an area.","zoom2d":1049,"xan2d":545,"yan2d":1033,"zan2d":0,"offsetX2d":1,"offsetY2d":3,"groundActions":[null,null,"Take",null,null],"isTradable":true,"ambient":25,"name":"Arcane storm scroll","model":"models:wizards-scroll","inventoryActions":["Cast",null,null,null,"Drop"],"stackability":1},"stats":{"value":236}}

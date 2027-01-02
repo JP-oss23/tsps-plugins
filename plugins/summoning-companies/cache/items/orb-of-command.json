@@ -1,0 +1,1 @@
+{"fields":{"name":"Orb of command","examine":"Shows your companies from above, and lets you point.","model":"models:orb-item","zoom2d":690,"xan2d":0,"yan2d":0,"zan2d":0,"offsetX2d":0,"offsetY2d":0,"ambient":5,"groundActions":[null,null,"Take",null,null],"inventoryActions":["Command",null,null,null,"Drop"],"stackability":0,"isTradable":true},"stats":{"value":5000}}

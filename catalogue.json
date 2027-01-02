@@ -114,7 +114,7 @@
             "name": "Summoning",
             "author": "JP-oss23",
             "category": "Skills",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "description": "Adds the summoning skill and familiars."
         },
         {
@@ -188,6 +188,22 @@
             "category": "Events",
             "version": "1.0.0",
             "description": "Run seasonal item claims with ::rares. Existing claims stay in data/saves/seasonal-rares.json."
+        },
+        {
+            "id": "summoning-companies",
+            "name": "Summoning Companies",
+            "author": "JP-oss23",
+            "category": "Pets and mounts",
+            "version": "1.0.0",
+            "description": "Summon small groups, from chickens (Summoning 10) to aviansies (94). How to play: 1) Make a company's pouch at the Summoning obelisk and click Summon. 2) Open the summoning tab and tick who should listen. 3) Click an order: Move, Attack, Gather or Bring, then click the target. Follow, Stay, Guard and Call work at once. 4) Upgrade pouches up to level 10 at an obelisk. 5) Buy the Orb of command from Pikkupstix to lead them from above. Needs Summoning 1.0.3+ and the client plugin Summoning."
+        },
+        {
+            "id": "summoning-mounts",
+            "name": "Summoning Mounts",
+            "author": "JP-oss23",
+            "category": "Pets and mounts",
+            "version": "1.0.0",
+            "description": "Familiars you can fly on: an eagle and three dragons (Summoning 86 to 98). How to play: 1) Make the pouch at the Summoning obelisk and click Summon. 2) Outside, press Fly in the familiar's tab: you climb on and take off. 3) Click the ground to fly there. 4) Attack with a bow or spells; Cast in the tab does the special move. 5) Press Land to get off. You can both be hit and fall. Needs Summoning 1.0.3+ and the client plugin Summoning (see README)."
         },
         {
             "id": "teleport-interface",

@@ -1,0 +1,1 @@
+{"fields":{"name":"Spirit eagle","combatLevel":0,"isFollower":false,"isInteractable":true,"isClickable":true,"drawMapDot":false,"rotationSpeed":32,"widthScale":118,"heightScale":118,"modelIds":["models:eagle-flying"],"size":5,"idleSeqId":1773,"walkSeqId":1773,"chatheadModelIds":["models:eagle-head"],"actions":[null,null,"Land","Cast-special",null]}}
