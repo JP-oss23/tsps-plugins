@@ -36,7 +36,7 @@ export type MenuHighlightStyle = "NONE" | "LEVEL" | "NAME" | "BOTH";
 export function recolorMenuTarget(target: string, style: MenuHighlightStyle, rgb: number): string {
     if (style === "NONE") return target;
     if (style === "BOTH") return prependColorTag(stripTags(target), rgb);
-    if (!target.includes("  (level-")) return target;
+    if (!target.includes("  (level-")) return style === "NAME" ? prependColorTag(stripTags(target), rgb) : target;
     const split = target.lastIndexOf("<");
     const name = target.slice(0, split);
     const level = target.slice(split);

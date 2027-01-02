@@ -35,7 +35,8 @@ assert.equal(recolorMenuTarget(target, "NONE", 0xff0000), target);
 assert.equal(recolorMenuTarget(target, "BOTH", 0xff0000), "<col=ff0000>Goblin  (level-2)");
 assert.equal(recolorMenuTarget(target, "NAME", 0xff0000), "<col=ff0000>Goblin<col=00ff00>  (level-2)");
 assert.equal(recolorMenuTarget(target, "LEVEL", 0xff0000), "<col=ffff00>Goblin<col=ff0000>  (level-2)");
-assert.equal(recolorMenuTarget("<col=ffff00>Banker", "NAME", 0xff0000), "<col=ffff00>Banker", "no level: unchanged");
+assert.equal(recolorMenuTarget("<col=ffff00>Banker", "NAME", 0xff0000), "<col=ff0000>Banker", "no level: all of it is the name");
+assert.equal(recolorMenuTarget("<col=ffff00>Banker", "LEVEL", 0xff0000), "<col=ffff00>Banker", "no level to colour");
 
 // --- Tag style replaces the global toggles with one style ------------------------------------
 const global = { hull: true, tile: true, trueTile: false, swTile: false, swTrueTile: false, outline: false };

@@ -368,12 +368,12 @@
             "id": "ground-marker",
             "name": "Ground Markers",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Enable marking of tiles using the Shift key",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -663,24 +663,24 @@
             "id": "npc-indicators",
             "name": "NPC Indicators",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Highlight NPCs on-screen and/or on the minimap",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
             "id": "object-indicators",
             "name": "Object Markers",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Enable marking of objects using the Shift key",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -735,12 +735,12 @@
             "id": "player-indicators",
             "name": "Player Indicators",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Highlight players on-screen and/or on the minimap",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
