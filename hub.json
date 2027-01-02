@@ -41,12 +41,12 @@
             "id": "bank",
             "name": "Bank",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Show the value of your bank and search it by value",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -144,12 +144,12 @@
             "id": "clue-scroll",
             "name": "Clue Scroll",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Show answers to clue scroll riddles, anagrams, ciphers, and cryptic clues",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -221,12 +221,12 @@
             "id": "door-kicker",
             "name": "Door Kicker",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Play a configurable animation when opening doors and gates",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -290,12 +290,12 @@
             "id": "first-person",
             "name": "First Person",
             "author": "TSPS",
-            "version": "1.0.1",
+            "version": "1.1.0",
             "description": "Press Backquote to enter or exit first-person view with mouse look.",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.1"
+                "version": "1.1.0"
             }
         },
         {
@@ -613,14 +613,14 @@
             "id": "monster-examine",
             "name": "Monster Examine",
             "author": "♱ Ghost ♱",
-            "version": "1.0.2",
+            "version": "1.1.0",
             "description": "Right-click a monster and choose Examine to see its combat stats, your estimated hit chance and searchable drop tables.",
             "category": "NPCs",
             "screenshot": "monster-examine.webp",
             "server": true,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {
@@ -759,12 +759,12 @@
             "id": "puzzle-solver",
             "name": "Puzzle Solver",
             "author": "TSPS",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "description": "Show you where to click to solve puzzle boxes",
             "server": false,
             "client": {
                 "mode": "standalone",
-                "version": "1.0.0"
+                "version": "1.1.0"
             }
         },
         {

@@ -1,12 +1,12 @@
-import { ConfigChanged } from "@runelite/api/events";
+import type { ConfigChanged, ScriptCallbackEvent, ScriptPostFired, ScriptPreFired } from "@runelite/api/events";
 import { BANK } from "@runelite/api/gameval/InventoryID";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import type { ConfigOf } from "@runelite/client/config/ConfigItem";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import { getItemPricesRevision, guidePrice } from "../../../network/serverConnection/domain/itemPrices";
 import type { OsrsClient } from "../../OsrsClient";
-import type { ClientPlugin, ScriptCallbackEvent } from "../ClientPluginManager";
 import { type BankTagsClient, osrsBankTagsClient } from "../banktags/bankClient";
 import { Bankmain, ScriptID } from "../banktags/bankmain";
 import { BankSearch } from "../banktags/BankSearch";
@@ -31,7 +31,7 @@ const SERVER_PRICES: BankPrices = { guidePrice, revision: getItemPricesRevision 
  * script is done. RuneLite's patched copy of [clientscript,bankmain_filteritem] supplies the
  * search callback.
  */
-export class BankPlugin extends Plugin implements ClientPlugin {
+export class BankPlugin extends Plugin {
     static descriptor: PluginDescriptor = {
         name: "Bank",
         description: "Show the value of your bank and search it by value",
@@ -41,8 +41,16 @@ export class BankPlugin extends Plugin implements ClientPlugin {
 
     static config = BankConfig;
 
+    static subscribe = {
+        // Before Bank Tags, which rearranges the tab on the same event.
+        onScriptPreFired: { priority: 1 },
+        onScriptPostFired: {},
+        onScriptCallbackEvent: {},
+    };
+
     private readonly config: ConfigOf<typeof BankConfig>;
     private readonly client: BankTagsClient;
+    private readonly clientThread = inject(ClientThread);
     private readonly prices: BankPrices;
     private readonly bankSearch: BankSearch;
     /** Bank item quantities by id, for one build's value searches. */
@@ -67,7 +75,10 @@ export class BankPlugin extends Plugin implements ClientPlugin {
     }
 
     protected override async startUp(): Promise<void> {
-        this.bankSearch.layoutBank();
+        // The plugin hears the bank's scripts only once it has started, so not during this call.
+        this.clientThread.invokeLater(() => {
+            if (this.isStarted()) this.bankSearch.layoutBank();
+        });
     }
 
     protected override async shutDown(): Promise<void> {
@@ -90,8 +101,8 @@ export class BankPlugin extends Plugin implements ClientPlugin {
         if (this.client.getItemContainer(BANK)) this.bankSearch.layoutBank();
     }
 
-    onScriptFinished(scriptId: number): void {
-        if (!this.isStarted()) return;
+    onScriptPostFired(event: ScriptPostFired): void {
+        const scriptId = event.getScriptId();
         if (scriptId === ScriptID.BANKMAIN_BUILD) {
             // The build's searches have run; the next one counts the bank again.
             this.itemQuantities = undefined;
@@ -106,8 +117,9 @@ export class BankPlugin extends Plugin implements ClientPlugin {
      * layout can repeat a stack and draw a missing item as a placeholder with quantity 0x7fffffff,
      * which a total taken after it would count.
      */
-    onScriptPreFired(scriptId: number): void {
-        if (!this.isStarted() || scriptId !== ScriptID.BANKMAIN_FINISHBUILDING) return;
+    onScriptPreFired(event: ScriptPreFired): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a number.
+        if (typeof event === "number" || event.getScriptId() !== ScriptID.BANKMAIN_FINISHBUILDING) return;
         this.guard("bank value", () => {
             // The searches used this build's prices, hidden items and all.
             this.containerValue = this.containerPrices(this.searchPricesPending);
@@ -115,9 +127,10 @@ export class BankPlugin extends Plugin implements ClientPlugin {
         });
     }
 
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (!this.isStarted() || eventName !== "bankSearchFilter") return;
-        this.guard(eventName, () => {
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        const vm = this.client.vm;
+        if (!vm || event.getEventName() !== "bankSearchFilter") return;
+        this.guard("bank search", () => {
             const itemId = vm.intStack[vm.intStackSize - 1];
             const search = String(vm.stringStack[vm.stringStackSize - 1] ?? "");
             if (itemId > -1 && valueSearch(() => this.searchItem(itemId), search)) vm.intStack[vm.intStackSize - 2] = 1;

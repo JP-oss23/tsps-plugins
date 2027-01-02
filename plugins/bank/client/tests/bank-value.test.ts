@@ -2,17 +2,21 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { ScriptCallbackEvent } from "@runelite/api/events";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { BankPlugin, type BankPrices } from "../game/plugins/bank/BankPlugin";
 import { BANK_FILLER, createValueText, formatNumber, itemPrices, parseQuantity, valueSearch } from "../game/plugins/bank/bankValue";
 import type { BankTagsClient } from "../game/plugins/banktags/bankClient";
-import { Bankmain } from "../game/plugins/banktags/bankmain";
+import { Bankmain, ScriptID } from "../game/plugins/banktags/bankmain";
 import { BankTagsPlugin } from "../game/plugins/banktags/BankTagsPlugin";
 import { Layout } from "../game/plugins/banktags/tabs/Layout";
 import { createScriptEvent } from "../rs/cs2/Cs2Vm";
 import { assembleRs2asm } from "../rs/cs2/rs2asm";
 import { Inventory } from "../rs/inventory/Inventory";
+import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
 import { createCacheVm } from "../scripts/cache/cs2-sweep";
 
 const config = inject(ConfigManager);
@@ -135,18 +139,26 @@ const prices: BankPrices = {
 const chatbox: any = { getCurrentInput: () => undefined, close: () => {} };
 const bankTags = new BankTagsPlugin(undefined, { client, configManager: config, chatboxPanelManager: chatbox });
 const plugin = new BankPlugin(undefined, { client, configManager: config, prices });
-// Bank Tags first, as in CORE_PLUGINS.
-for (const p of [bankTags, plugin]) {
-    vm.scriptCallbackListeners.add((_s: unknown, eventName: string) => p.onScriptCallback({ eventName, vm }));
-    vm.scriptPostListeners.add((id: number) => p.onScriptFinished(id));
-}
-// The client dispatches plugin pre-script hooks before the VM's, as RuneLite's priority does, so
-// Bank reads the bank's own layout before Bank Tags rearranges the tab in its listener.
-vm.context.onScriptPre = (id: number) => plugin.onScriptPreFired(id);
+// The client binds its script events before any plugin starts, so Bank reads the bank's own layout
+// before Bank Tags rearranges the tab in its listener.
+const bus = new EventBus();
+bindScriptEvents(vm, () => manager, bus);
+vm.scriptCallbackListeners.add((_s: unknown, eventName: string) => bankTags.onScriptCallback({ eventName, vm }));
+vm.scriptPostListeners.add((id: number) => bankTags.onScriptFinished(id));
+/** As PluginManager: a plugin hears events once it has started, and no more when it stops. */
+const turnOn = async () => {
+    await plugin.start();
+    bus.register(plugin);
+    inject(ClientThread).runInvokes();
+};
+const turnOff = async () => {
+    bus.unregister(plugin);
+    await plugin.stop();
+};
 
 async function main(): Promise<void> {
     await bankTags.start();
-    await plugin.start();
+    await turnOn();
     for (const root of manager.getAllGroupRoots(12)) manager.triggerOnLoad(root);
     const items = manager.getWidgetByUid(Bankmain.ITEMS)!;
     const build = () => vm.invokeEventHandler(items, "onInvTransmit");
@@ -184,6 +196,9 @@ async function main(): Promise<void> {
     assert.equal(filter(SHARK, "qty>=100"), 1);
     assert.equal(filter(COINS, "1k-2k"), 1);
     assert.equal(filter(SHARK, "shark"), 1, "a name search still works");
+    Object.assign(vm, { intStack: [0, WHIP], intStackSize: 2, stringStack: ["ge>1m"], stringStackSize: 1 });
+    bus.post(new ScriptCallbackEvent(null as any, "chatFilterCheck"));
+    assert.equal(vm.intStack[0], 0, "another callback is left alone");
     assert.equal(filter(BANK_FILLER, "qty>0"), 0, "bank fillers aren't items the bank holds");
 
     // The search box echoes the text through escape: a value search's > draws as itself.
@@ -243,10 +258,18 @@ async function main(): Promise<void> {
     build();
 
     // Off: the title is the bank's own again.
-    await plugin.stop();
+    await turnOff();
+    assert.equal(title(), "The Bank of Gielinor");
     build();
     assert.equal(title(), "The Bank of Gielinor");
     assert.equal(filter(WHIP, "ge>1m"), 0, "no value search while off");
+
+    // On again with the bank open: the value is there at once.
+    await turnOn();
+    assert.equal(title(), "The Bank of Gielinor (3.09M)");
+    plugin.onScriptPreFired(ScriptID.BANKMAIN_FINISHBUILDING as any);
+    build();
+    assert.equal(title(), "The Bank of Gielinor (3.09M)", "an older client's call to its hook of this name is ignored");
 
     clearConfig();
     console.log("bank value: ok");

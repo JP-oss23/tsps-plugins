@@ -8,7 +8,7 @@ import { ChatMessageType } from "@runelite/api/ChatMessageType";
 import type { NPC } from "@runelite/api/Client";
 import type { WorldPoint } from "@runelite/api/coords/WorldPoint";
 import * as EnumID from "@runelite/api/EnumID";
-import type { ChatMessage, CommandExecuted, ConfigChanged, GameStateChanged, ItemContainerChanged, NpcDespawned, NpcSpawned, PluginChanged, WidgetLoaded } from "@runelite/api/events";
+import type { ChatMessage, CommandExecuted, ConfigChanged, GameStateChanged, ItemContainerChanged, MenuOptionClicked, NpcDespawned, NpcSpawned, PluginChanged, WidgetLoaded } from "@runelite/api/events";
 import { GameState } from "@runelite/api/GameState";
 import * as InventoryID from "@runelite/api/gameval/InventoryID";
 import * as ItemID from "@runelite/api/gameval/ItemID";
@@ -29,7 +29,6 @@ import { PluginManager } from "@runelite/client/plugins/PluginManager";
 import { WorldMapPointManager } from "@runelite/client/ui/overlay/worldmap/WorldMapPointManager";
 import { Text } from "@runelite/client/util/Text";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
 import type { OsrsClient } from "../../OsrsClient";
 import { ClientState } from "../../ClientState";
 import type { WidgetOverlay } from "../ClientPluginManager";
@@ -91,6 +90,8 @@ export class ClueScrollPlugin extends Plugin {
     };
 
     static config = ClueScrollConfig;
+
+    static subscribe = { onMenuOptionClicked: {} };
 
     readonly osrsClient: OsrsClient;
     /** RuneLite's `Client` facade over the engine. */
@@ -365,22 +366,24 @@ export class ClueScrollPlugin extends Plugin {
         }
     }
 
-    /** The engine's menu click hook (RuneLite's MenuOptionClicked); never consumes the click. */
-    onMenuOptionClicked(event: MenuActionData): boolean {
-        if (!event.option) return false;
-        const isXMarksTheSpotOrb = event.itemId === ItemID.CLUEQUEST_CLUE3;
-        if (isXMarksTheSpotOrb || event.option === "Read") {
-            const definition = this.client.getItemDefinition(event.itemId);
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        const option = event.getMenuOption();
+        if (!option) return;
+        const itemId = event.getItemId();
+        const isXMarksTheSpotOrb = itemId === ItemID.CLUEQUEST_CLUE3;
+        if (isXMarksTheSpotOrb || option === "Read") {
+            const definition = this.client.getItemDefinition(itemId);
             const name = definition?.getName() ?? "";
             if (isXMarksTheSpotOrb || name.startsWith("Clue scroll") || name.startsWith("Challenge scroll") || name.startsWith("Treasure scroll")) {
-                this.clueItemId = definition?.getId() ?? event.itemId;
+                this.clueItemId = definition?.getId() ?? itemId;
                 this.updateClue(findClueScrollForItem(this.clueItemId));
             }
-        } else if (event.option === "Search" && this.clue instanceof EmoteClue) {
+        } else if (option === "Search" && this.clue instanceof EmoteClue) {
             const stash = this.clue.getStashUnit();
-            if (stash && stash.getObjectId() === event.identifier) this.clickedSTASHClue = this.clue;
+            if (stash && stash.getObjectId() === event.getId()) this.clickedSTASHClue = this.clue;
         }
-        return false;
     }
 
     onItemContainerChanged(event: ItemContainerChanged): void {

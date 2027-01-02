@@ -1,4 +1,5 @@
 import type { OsrsClient } from "../../OsrsClient";
+import type { HitsplatApplied } from "@runelite/api/events";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
 import type { Camera } from "../../Camera";
@@ -10,9 +11,9 @@ import type { WidgetNode } from "../../../widgets/WidgetNode";
 import type { WidgetManager } from "../../../widgets/WidgetManager";
 import { deriveMenuEntriesForWidget, getRootRenderTransform } from "../../../widgets/menu/utils";
 import { CollisionFlag } from "../../../common/CollisionFlag";
-import type { HitsplatEventPayload } from "../../GameRenderer";
 import { NO_INTERACTION } from "../../../rs/interaction/InteractionIndex";
 import { typeChars } from "../typedinput/typedInput";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 
 if (typeof document !== "undefined") require("./FirstPersonPlugin.css");
 
@@ -117,6 +118,8 @@ export class FirstPersonPlugin extends Plugin implements ClientPlugin, InputKeyH
         configKey: "firstpersonplugin",
     };
 
+    static subscribe = { onHitsplatApplied: {} };
+
     private enabled = false;
     private inputMode: InputMode = "movement";
     private inventorySlot = 0;
@@ -163,10 +166,12 @@ export class FirstPersonPlugin extends Plugin implements ClientPlugin, InputKeyH
     private dialogueOptions: WidgetNode[] = [];
     private dialogueOptionIndex = 0;
     private readonly client: FirstPersonClient;
+    private readonly runeLite: ClientImpl;
 
     constructor(client?: FirstPersonClient) {
         super();
         this.client = client ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.client as OsrsClient);
     }
 
     private removeKey?: () => void;
@@ -659,19 +664,21 @@ export class FirstPersonPlugin extends Plugin implements ClientPlugin, InputKeyH
         }
     }
 
-    onHitsplat(event: HitsplatEventPayload): void {
-        if (!this.enabled || event.targetType !== "player" || event.targetId !== this.client.controlledPlayerServerId) return;
+    onHitsplatApplied(event: HitsplatApplied): void {
+        if (!this.enabled || event.getActor() !== this.runeLite.getLocalPlayer()) return;
+        const hitsplat = event.getHitsplat();
+        const damage = hitsplat.getAmount();
         // Blocks and misses do nothing. Damage scales the jolt and redness (full at HIT_FULL_DAMAGE),
         // and a hit landing while the last one fades adds to what is left of it.
-        if (!(event.damage > 0)) return;
+        if (!(damage > 0)) return;
         const now = performance.now();
-        if (POISON_SPLATS.has(event.style ?? -1)) {
-            this.poisonStrength = Math.min(1, 0.45 + 0.55 * Math.min(1, event.damage / 20));
+        if (POISON_SPLATS.has(hitsplat.getHitsplatType())) {
+            this.poisonStrength = Math.min(1, 0.45 + 0.55 * Math.min(1, damage / 20));
             this.poisonAt = now;
             this.rumble(150, 0.15, 0.4);
             return;
         }
-        this.hitStrength = Math.min(1, this.hitAmount(now) + 0.15 + 0.85 * Math.min(1, event.damage / HIT_FULL_DAMAGE));
+        this.hitStrength = Math.min(1, this.hitAmount(now) + 0.15 + 0.85 * Math.min(1, damage / HIT_FULL_DAMAGE));
         this.hitAt = now;
         // A controller rumbles with the same strength as the jolt and redness.
         this.rumble(120 + 200 * this.hitStrength, this.hitStrength, Math.min(1, this.hitStrength + 0.2));

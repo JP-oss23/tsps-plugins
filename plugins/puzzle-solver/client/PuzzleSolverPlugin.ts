@@ -3,6 +3,7 @@
  * All rights reserved.
  * Ported to TypeScript from RuneLite. BSD 2-Clause License, see ./LICENSE.
  */
+import type { MenuOptionClicked } from "@runelite/api/events";
 import * as SpriteID from "@runelite/api/gameval/SpriteID";
 import { Color } from "@runelite/awt/Color";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
@@ -13,10 +14,9 @@ import { IndexType } from "../../../rs/cache/IndexType";
 import { SpriteLoader } from "../../../rs/sprite/SpriteLoader";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { spriteToCanvas } from "../../../ui/item/ItemIcon";
-import type { MenuActionData } from "../../../ui/menu/menuEvents";
 import type { WidgetNode } from "../../../widgets/WidgetNode";
 import type { OsrsClient } from "../../OsrsClient";
-import type { ClientPlugin, WidgetOverlay } from "../ClientPluginManager";
+import type { WidgetOverlay } from "../ClientPluginManager";
 import { COMBINATIONS, type Combination, LightBox, type LightboxSolution, LightboxSolver, LightboxState } from "./lightbox/Lightbox";
 import { PuzzleSolverConfig } from "./PuzzleSolverConfig";
 import { LIGHT_PUZZLE_BUTTONS, LIGHT_PUZZLE_LIGHTS, LIGHT_PUZZLE_STEEL_BORDER, VM_NATHIS_ANSWERS, VM_NATHIS_QUESTION } from "./PuzzleSolverInterfaces";
@@ -39,7 +39,7 @@ export type PuzzleSolverPluginDeps = {
  * Madness I's puzzle), the switches that solve a light box, and the right answer at the Varrock
  * Museum's Natural History quiz.
  */
-export class PuzzleSolverPlugin extends Plugin implements ClientPlugin {
+export class PuzzleSolverPlugin extends Plugin {
     static descriptor: PluginDescriptor = {
         name: "Puzzle Solver",
         description: "Show you where to click to solve puzzle boxes",
@@ -49,6 +49,8 @@ export class PuzzleSolverPlugin extends Plugin implements ClientPlugin {
     };
 
     static config = PuzzleSolverConfig;
+
+    static subscribe = { onMenuOptionClicked: {} };
 
     readonly osrsClient: OsrsClient;
     readonly client: ClientImpl;
@@ -104,15 +106,15 @@ export class PuzzleSolverPlugin extends Plugin implements ClientPlugin {
 
     // ------------------------------------------------------------------ events
 
-    onMenuOptionClicked(action: MenuActionData): boolean {
-        if (!this.isStarted()) return false;
-        const index = LIGHT_PUZZLE_BUTTONS.indexOf(action.param1 | 0);
-        if (index < 0) return false;
+    onMenuOptionClicked(event: MenuOptionClicked): void {
+        // Web clients before 0.1.322 call their own hook of this name, with a plain object.
+        if (!("getMenuEntry" in event)) return;
+        const index = LIGHT_PUZZLE_BUTTONS.indexOf(event.getWidgetId());
+        if (index < 0) return;
         const combination = COMBINATIONS[index];
         // Two presses before the lights change can't be told apart: skip the next change.
         if (this.lastClick !== null) this.lastClickInvalid = true;
         else this.lastClick = combination;
-        return false;
     }
 
     onGameTick(): void {

@@ -55,7 +55,7 @@
             "name": "Monster Examine",
             "author": "♱ Ghost ♱",
             "category": "NPCs",
-            "version": "1.0.2",
+            "version": "1.1.0",
             "description": "Right-click a monster and choose Examine to see its combat stats, your estimated hit chance and searchable drop tables.",
             "screenshot": "monster-examine.webp"
         },
