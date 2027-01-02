@@ -154,7 +154,10 @@ const client: BankTagsClient = {
         assert.notEqual(vm.executionState, ExecutionState.RUNNING, "never from inside a script");
         vm.run(vm.context.loadScript(id), args.filter((a): a is number => typeof a === "number"), []);
     },
-    runListener: (widget, event) => vm.invokeEventHandler(widget, event),
+    runListener: (widget, event) => {
+        if (event === "onLoad") bankBuilds++;
+        return vm.invokeEventHandler(widget, event);
+    },
     isShiftPressed: () => false,
     playSoundEffect: () => {},
     sendChatMessage: (m) => messages.push(m),
@@ -162,6 +165,7 @@ const client: BankTagsClient = {
     getDraggedOnWidget: () => draggedOn,
     setDraggedOnWidget: () => {},
 };
+let bankBuilds = 0;
 const prompts: { title: string; onDone?: (v: string) => void }[] = [];
 let openInput: object | undefined;
 const chatbox: any = {
@@ -412,6 +416,13 @@ async function main(): Promise<void> {
     await turnOn();
     assert.ok(container.children!.length >= 4);
     await turnOff();
+
+    // Off again before the next client tick: the bank is built once, for turning off.
+    bankBuilds = 0;
+    await plugin.start();
+    await turnOff();
+    inject(ClientThread).runInvokes();
+    assert.equal(bankBuilds, 1);
     clearConfig();
     console.log("bank-tags tests passed");
 }

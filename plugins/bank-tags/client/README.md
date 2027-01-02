@@ -79,8 +79,7 @@ adds them as the item's "Examine" comes by (`MenuEntryAdded`), but a menu here c
 | Shared (group) storage tag searches | No group storage offline. |
 | Developer mode showing hidden tags | There's no developer mode. |
 
-## A client limitation it works around
+## Where the bank's item options go
 
-This client keeps widget ops 1–10 only (`CC_SETOP`). The bank's own script sets "Examine" as op 11,
-so bank items have no Examine. RuneLite puts its item options just above Examine. Here they go
-where Examine would be: last, above "Cancel" (`bankMenus.ts`).
+RuneLite puts them just above "Examine". A bank item has "Examine" here only when the server enables
+that op for it; without it they go last, above "Cancel" (`bankMenus.ts`).
