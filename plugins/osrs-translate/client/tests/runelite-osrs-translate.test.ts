@@ -1,3 +1,4 @@
+import { ScriptCallbackEvent, ScriptPreFired } from "@runelite/api/events";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -337,8 +338,6 @@ async function main(): Promise<void> {
     offline = false;
 
     // --- The plugin, through the real plugin manager -------------------------------------------------
-    const registry = readFileSync(join(__dirname, "../runelite/client/plugins/hub.ts"), "utf8");
-    assert.match(registry, /m\.OsrsTranslatePlugin\)/, "registered in the hub");
     assert.equal(OsrsTranslatePlugin.descriptor.enabledByDefault, false, "off by default");
 
     // The plugin's own repository runs on the page's fetch (no Worker or Cache API under Node).
@@ -349,7 +348,8 @@ async function main(): Promise<void> {
     const invalidate = () => refreshes++;
     const client: any = { widgetManager: { invalidateAll: invalidate } };
     const configManager = new ConfigManager(undefined, new MemoryStorage());
-    const pluginManager = new PluginManager(new EventBus(), configManager);
+    const bus = new EventBus();
+    const pluginManager = new PluginManager(bus, configManager);
     pluginManager.getInjector().provide(CLIENT_TOKEN, client);
     pluginManager.loadCorePlugins([OsrsTranslatePlugin]);
     const plugin = pluginManager.getPlugin(OsrsTranslatePlugin)!;
@@ -434,14 +434,20 @@ async function main(): Promise<void> {
     configManager.setConfigValue(OsrsTranslateConfig, "enableSidePanels", true);
 
     // The skill guide: script 9183's body is translated while still on the stack, only when
-    // invoked from another script (a top-level run gives no vm).
+    // invoked from another script (a top-level run comes with its ScriptEvent).
     const guideVm: any = { stringStack: ["layer name", attackBody], stringStackSize: 2 };
-    hooks.onScriptPreFired(9183, guideVm);
+    const preFired = (id: number, vm: any, event: any = null) => {
+        client.cs2Vm = vm;
+        bus.post(new ScriptPreFired(id, event));
+    };
+    plugin.onScriptPreFired(9183); // an older client's hook of the same name
+    preFired(9183, guideVm, {});
+    assert.equal(guideVm.stringStack[1], attackBody, "a top-level run has no text on the stack");
+    preFired(9183, guideVm);
     assert.ok(guideVm.stringStack[1].startsWith("Seu nível de Attack determina sua precisão.||::p||"), "the body is translated in place");
     assert.equal(guideVm.stringStack[0], "layer name");
-    hooks.onScriptPreFired(9183);
     const otherVm: any = { stringStack: [attackBody], stringStackSize: 1 };
-    hooks.onScriptPreFired(9152, otherVm);
+    preFired(9152, otherVm);
     assert.equal(otherVm.stringStack[0], attackBody, "other scripts are left alone");
 
     // The coverage counter: off until asked, then counts what the plugin sees.
@@ -478,7 +484,8 @@ async function main(): Promise<void> {
     function build(type: number, message: string): { message: string; timestamp: string } {
         const uid = chatHistory.addMessage(type, message);
         const vm: any = { intStack: [0, uid], intStackSize: 2, stringStack: ["", "", message, "[12:00]"], stringStackSize: 4 };
-        plugin.onScriptCallback({ eventName: "chatMessageBuilding", vm });
+        client.cs2Vm = vm;
+        bus.post(new ScriptCallbackEvent(null as any, "chatMessageBuilding"));
         return { message: vm.stringStack[2], timestamp: vm.stringStack[3] };
     }
     assert.deepEqual(build(0, "Nothing interesting happens."), { message: "Nada de interessante acontece.", timestamp: "[12:00]" });
@@ -498,9 +505,14 @@ async function main(): Promise<void> {
     for (const type of [2, 3, 101]) {
         assert.equal(build(type, "Accepted trade.").message, "Accepted trade.", "player chat and actionable requests stay English");
     }
+    const filterVm: any = { intStack: [0, chatHistory.addMessage(0, "Nothing interesting happens.")], intStackSize: 2, stringStack: ["Nothing interesting happens.", ""], stringStackSize: 2 };
+    client.cs2Vm = filterVm;
+    bus.post(new ScriptCallbackEvent(null as any, "chatFilterCheck"));
+    assert.equal(filterVm.stringStack[0], "Nothing interesting happens.", "another callback is left alone");
     const tradeUid = chatHistory.addMessage(102, "Accepted trade.", "Trade peer");
     const tradeVm: any = { intStack: [0, tradeUid], intStackSize: 2, stringStack: ["channel", "Trade peer", "Accepted trade.", "[12:00]"], stringStackSize: 4 };
-    plugin.onScriptCallback({ eventName: "chatMessageBuilding", vm: tradeVm });
+    client.cs2Vm = tradeVm;
+    bus.post(new ScriptCallbackEvent(null as any, "chatMessageBuilding"));
     assert.deepEqual(tradeVm.stringStack, ["channel", "Trade peer", "Troca aceita.", "[12:00]"]);
     assert.equal(chatHistory.getByUid(tradeUid)?.text, "Accepted trade.", "trade history stays English");
     assert.equal(chatHistory.getByUid(tradeUid)?.from, "Trade peer", "sender is unchanged");

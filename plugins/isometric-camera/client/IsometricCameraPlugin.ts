@@ -1,4 +1,4 @@
-import { ConfigChanged, GameStateChanged } from "@runelite/api/events";
+import { ConfigChanged, GameStateChanged, type ScriptCallbackEvent } from "@runelite/api/events";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { Plugin } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
@@ -12,8 +12,8 @@ import type {
     CameraRotation,
     ClientPlugin,
     GamepadContext,
-    ScriptCallbackEvent,
 } from "../ClientPluginManager";
+import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { SCROLL_WHEEL_ZOOM_EVENT } from "../../../rs/cs2/zoomCallbacks";
 import { FirstPersonPlugin } from "../firstperson/FirstPersonPlugin";
 import { IsometricDescriptor } from "./IsometricDescriptor";
@@ -74,8 +74,11 @@ export class IsometricCameraPlugin extends Plugin implements ClientPlugin {
     static descriptor = IsometricDescriptor;
     static config = IsometricConfig;
 
+    static subscribe = { onScriptCallbackEvent: {} };
+
     private readonly configManager = inject(ConfigManager);
     private readonly client: OsrsClient;
+    private readonly runeLite: ClientImpl;
     private readonly pluginManager?: PluginManager;
 
     private pitch = 35;
@@ -105,6 +108,7 @@ export class IsometricCameraPlugin extends Plugin implements ClientPlugin {
     constructor(client?: OsrsClient) {
         super();
         this.client = client ?? inject<OsrsClient>(CLIENT_TOKEN);
+        this.runeLite = new ClientImpl(this.client);
         try {
             this.pluginManager = inject(PluginManager);
         } catch {
@@ -126,8 +130,9 @@ export class IsometricCameraPlugin extends Plugin implements ClientPlugin {
     }
 
     /** While a scripted shot holds the classic camera, the wheel doesn't zoom it. */
-    onScriptCallback({ eventName, vm }: ScriptCallbackEvent): void {
-        if (this.savedFov && eventName === SCROLL_WHEEL_ZOOM_EVENT) vm.intStack[vm.intStackSize - 1] = 1;
+    onScriptCallbackEvent(event: ScriptCallbackEvent): void {
+        if (!this.savedFov || event.getEventName() !== SCROLL_WHEEL_ZOOM_EVENT) return;
+        this.runeLite.getIntStack()[this.runeLite.getIntStackSize() - 1] = 1;
     }
 
     /** No free-camera mouse look while a scripted shot holds the camera. */

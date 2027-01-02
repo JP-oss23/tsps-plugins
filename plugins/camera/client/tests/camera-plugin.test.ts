@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { ConfigChanged } from "@runelite/api/events";
+import { ConfigChanged, ScriptCallbackEvent, ScriptPostFired } from "@runelite/api/events";
 import {
     CAMERA_ZOOM_BIG,
     CAMERA_ZOOM_BIG_MAX,
@@ -10,6 +10,7 @@ import {
     CAMERA_ZOOM_SMALL_MIN,
 } from "@runelite/api/gameval/VarClientID";
 import { ConfigManager } from "@runelite/client/config/ConfigManager";
+import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientScriptLoader } from "../game/cs2/ClientScriptLoader";
 import { CameraConfig, ControlFunction, EaseFrom } from "../game/plugins/camera/CameraConfig";
@@ -144,6 +145,8 @@ const plugin = new CameraPlugin(client);
 
 async function main(): Promise<void> {
     await plugin.start();
+    const bus = new EventBus();
+    bus.register(plugin);
     assert.equal(camera.relaxed, false);
     set("relaxCameraPitch", true);
     assert.equal(camera.relaxed, true);
@@ -158,7 +161,7 @@ async function main(): Promise<void> {
     for (const id of [CAMERA_ZOOM_SMALL_MAX, CAMERA_ZOOM_BIG_MAX]) varcs.set(id, 896);
     varcs.set(CAMERA_ZOOM_SMALL, 600);
     varcs.set(CAMERA_ZOOM_BIG, 700);
-    plugin.onScriptFinished(605);
+    bus.post(new ScriptPostFired(605));
     assert.equal(varcs.get(CAMERA_ZOOM_BIG_MAX), 896, "unchanged with the options off");
     set("innerLimit", true);
     set("outerLimit", 100);
@@ -166,24 +169,32 @@ async function main(): Promise<void> {
         [CAMERA_ZOOM_SMALL_MIN, CAMERA_ZOOM_SMALL_MAX, CAMERA_ZOOM_BIG_MIN, CAMERA_ZOOM_BIG_MAX].map(id => varcs.get(id)),
         [28, 1400, 28, 1400],
     );
+    bus.post(new ScriptPostFired(604));
+    assert.equal(varcs.get(CAMERA_ZOOM_BIG_MIN), 28, "another script doesn't widen them again");
     assert.deepEqual(ran.at(-1), [42, [600, 700]], "re-zooms so narrowed limits clamp the zoom");
 
     // The wheel's callbacks.
     const stack = (top: number) => ({ intStack: [7, top], intStackSize: 2 }) as any;
+    const callback = (name: string, vm: any) => {
+        client.cs2Vm = vm;
+        bus.post(new ScriptCallbackEvent(null as any, name));
+    };
     let wheel = stack(0);
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: wheel });
+    callback(SCROLL_WHEEL_ZOOM_EVENT, wheel);
     assert.equal(wheel.intStack[1], 0, "zooms with Control function None");
     set("controlFunction", ControlFunction.CONTROL_TO_ZOOM);
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: wheel });
+    callback(SCROLL_WHEEL_ZOOM_EVENT, wheel);
     assert.equal(wheel.intStack[1], 1, "Hold to zoom blocks the wheel without Control");
     wheel = stack(0);
     keys.add("ControlLeft");
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_EVENT, vm: wheel });
+    callback(SCROLL_WHEEL_ZOOM_EVENT, wheel);
     assert.equal(wheel.intStack[1], 0, "and zooms with it");
     keys.clear();
     set("zoomIncrement", 50);
     wheel = stack(25);
-    plugin.onScriptCallback({ eventName: SCROLL_WHEEL_ZOOM_INCREMENT_EVENT, vm: wheel });
+    callback("chatFilterCheck", wheel);
+    assert.equal(wheel.intStack[1], 25, "another callback is left alone");
+    callback(SCROLL_WHEEL_ZOOM_INCREMENT_EVENT, wheel);
     assert.equal(wheel.intStack[1], 50);
 
     // Control released resets the zoom.
