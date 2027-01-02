@@ -1,18 +1,20 @@
 import { mapVariation } from "@runelite/client/game/ItemVariationMapping";
 import { Plugin, type PluginDescriptor } from "@runelite/client/plugins/Plugin";
 import { CLIENT_TOKEN, inject } from "@runelite/client/plugins/PluginInjector";
-import type { ConfigChanged } from "@runelite/api/events";
+import { MenuAction } from "@runelite/api/MenuAction";
+import type { ConfigChanged, MenuEntryAdded, MenuOpened, PostMenuSort } from "@runelite/api/events";
 import { ClientImpl } from "../../../runelite/impl/ClientImpl";
 import { ClientState } from "../../ClientState";
 import type { OsrsClient } from "../../OsrsClient";
-import { hintArrow } from "../../HintArrow";
-import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
-import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { createBrowserMenuSwapperPluginPersistence } from "./BrowserMenuSwapperPersistence";
 import { MenuEntrySwapperConfig } from "./MenuEntrySwapperConfig";
-import { applyMenuSwaps, WALK_HERE, type SaveSwap } from "./menuSwaps";
-import { applyUiSwaps } from "./uiSwaps";
+import { builtInSwap } from "./builtInSwaps";
+import {
+    customSwap, exchange, GROUND_ITEM_OPS, isInterfaceOp, isShopMenu, isWalkHere, NPC_OPS, targetOf, WALK_HERE, type SwapContext, type SwapTarget,
+} from "./menuSwaps";
+import { addSwapSubmenus } from "./swapSubmenus";
 import type {
+    MenuSwap,
     MenuSwapKind,
     MenuSwapperPluginConfig,
     MenuSwapperPluginPersistence,
@@ -68,6 +70,7 @@ export class MenuSwapperPlugin extends Plugin {
         enabledByDefault: false,
     };
     static config = MenuEntrySwapperConfig;
+    static subscribe = { onMenuEntryAdded: {}, onPostMenuSort: {}, onMenuOpened: {} };
 
     private readonly settings = inject(MenuEntrySwapperConfig);
     /** The settings as one object, read again after any of them changes. */
@@ -76,18 +79,11 @@ export class MenuSwapperPlugin extends Plugin {
     private config: MenuSwapperPluginConfig;
     private state: MenuSwapperPluginState;
     private version = 0;
-    private readonly client?: OsrsClient;
-    /** RuneLite's client facade, for object and NPC definitions. */
-    private readonly definitions?: ClientImpl;
+    private readonly client: ClientImpl;
 
-    constructor(persistence?: MenuSwapperPluginPersistence) {
+    constructor(persistence?: MenuSwapperPluginPersistence, private readonly osrsClient: OsrsClient = inject<OsrsClient>(CLIENT_TOKEN)) {
         super();
-        try {
-            this.client = inject<OsrsClient>(CLIENT_TOKEN);
-            this.definitions = new ClientImpl(this.client);
-        } catch {
-            // Built outside the plugin manager (tests): no chat or definitions.
-        }
+        this.client = new ClientImpl(osrsClient);
         this.persistence = persistence ?? createBrowserMenuSwapperPluginPersistence("osrs.plugin.menu_swapper.v1");
         this.config = withDefaults(this.persistence?.load());
         this.state = { config: this.config, version: this.version };
@@ -132,56 +128,88 @@ export class MenuSwapperPlugin extends Plugin {
         if (option === null) delete swaps[key];
         else swaps[key] = op === undefined ? { option, name } : { option, name, op };
         this.setConfig({ [field]: swaps });
-        this.client?.addGameMessage?.(swapMessage(kind, key, option, name));
+        this.osrsClient.addGameMessage?.(swapMessage(kind, key, option, name));
     }
 
-    /** As RuneLite, a multiloc's swaps are saved under its current form. */
-    private locSwapId(id: number): number {
-        try {
-            const loc = this.definitions?.getObjectDefinition(id);
-            return (loc?.getImpostorIds() ? loc.getImpostor()?.getId() : undefined) ?? id;
-        } catch {
-            return id;
+    private saved(kind: MenuSwapKind, { key, legacyKey }: SwapTarget): MenuSwap | undefined {
+        const swaps = kind === "left" ? this.config.swaps : this.config.shiftSwaps;
+        return swaps[key] ?? (legacyKey ? swaps[legacyKey] : undefined);
+    }
+
+    /**
+     * Walk here swaps, and "Shift-click Walk here" for a target without a shift-click swap. They lower
+     * the target's options instead of raising Walk here, which only goes above the targets swapped to it.
+     */
+    onMenuEntryAdded(event: MenuEntryAdded): void {
+        const shift = ClientState.isShiftPressed();
+        const entry = event.getMenuEntry();
+        if (isInterfaceOp(entry)) return;
+        const rules = this.swapRules();
+        if (GROUND_ITEM_OPS.includes(entry.getType())) {
+            if (shift && rules.groundItemShiftClickWalkHere) entry.setDeprioritized(true);
+            return;
+        }
+        const target = targetOf(this.client, entry);
+        if (target?.op === undefined) return;
+        const saved = this.saved(shift ? "shift" : "left", target);
+        const walks = saved ? isWalkHere(saved) : shift && (target.kind === "npc" ? rules.npcShiftClickWalkHere : rules.objectShiftClickWalkHere);
+        if (walks) entry.setDeprioritized(true);
+    }
+
+    /** RuneLite walks the menu from the bottom up, each entry's own swap before its built-in ones. */
+    onPostMenuSort(_event: PostMenuSort): void {
+        const menu = this.client.getMenu();
+        const entries = menu.getMenuEntries();
+        const shift = ClientState.isShiftPressed();
+        const rules = this.swapRules();
+        const isShop = isShopMenu(entries);
+        // With Shift held only the shift-click swaps count.
+        const kind = shift ? "shift" : "left";
+        const context: SwapContext = { saved: (target) => this.saved(kind, target), copies: [] };
+        const targets = new Map(entries.map((entry) => [entry, targetOf(this.client, entry, isShop)]));
+        const hintArrowNpc = this.client.getHintArrowNpc()?.getIndex();
+        for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const target = targets.get(entry);
+            if (target && (target.kind !== "item" || this.kinds(target).includes(kind)) && customSwap(entries, i, target, context)) continue;
+            if (isInterfaceOp(entry) && target?.kind !== "item") continue;
+            // The NPC with the hint arrow usually needs its Talk-to, for a clue.
+            if (hintArrowNpc !== undefined && NPC_OPS.includes(entry.getType()) && entry.getIdentifier() === hintArrowNpc) continue;
+            const other = builtInSwap(entries, i, rules, shift);
+            if (other >= 0) exchange(entries, i, other);
+        }
+        menu.setMenuEntries(entries);
+        for (const { row, parent } of context.copies) {
+            menu.createMenuEntry(-1)
+                .setOption(row.getOption())
+                .setTarget(row.getTarget() || parent.getTarget())
+                .setIdentifier(row.getIdentifier())
+                .setType(row.getType() === MenuAction.CC_OP_LOW_PRIORITY ? MenuAction.CC_OP : row.getType())
+                .setItemId(row.getItemId())
+                .setParam0(row.getParam0())
+                .setParam1(row.getParam1())
+                .setWorldViewId(row.getWorldViewId())
+                .onClick(row.onClick());
         }
     }
 
-    /** RuneLite's Widget.getId: the interface's own component, also for a slot a script made in it. */
-    private componentId(widgetId: number): number {
-        const widget = this.client?.widgetManager?.getWidgetByUid?.(widgetId);
-        return widget?.fileId === -1 ? widget.id || (widget.parentUid ?? widgetId) : widgetId;
+    onMenuOpened(_event: MenuOpened): void {
+        if (!ClientState.isShiftPressed()) return;
+        addSwapSubmenus(this.client, this.client.getMenu(), {
+            kinds: (target) => this.kinds(target),
+            saved: (kind, target) => this.saved(kind, target),
+            save: (kind, { key, legacyKey }, name, chosen) => this.setSwap(kind, key, chosen?.option ?? null, name, chosen?.op, legacyKey),
+        });
     }
 
-    transformMenuEntries(
-        entries: SimpleMenuEntry[],
-        context: MenuTransformContext,
-    ): SimpleMenuEntry[] {
-        const config = { ...this.config, enabled: this.isEnabled() };
-        const save: SaveSwap = (kind, key, option, name, op, legacyKey) => this.setSwap(kind, key, option, name, op, legacyKey);
-        if (context.surface === "widget") {
-            // -1 is no item; 0 is one (Dwarf remains).
-            if (!(context.itemId >= 0)) return entries;
-            const isShiftHeld = ClientState.isShiftPressed();
-            return applyUiSwaps(entries, { ...context, isShiftHeld, componentId: this.componentId(context.widgetId) }, config, save);
-        }
-        // One definition lookup per object per menu.
-        const locIds = new Map<number, number>();
-        return applyMenuSwaps(
-            entries,
-            {
-                ...context,
-                isShiftHeld: ClientState.isShiftPressed(),
-                hintArrowNpc: hintArrow.type === 1 ? hintArrow.npcId : undefined,
-                locSwapId: (id) => {
-                    let swapId = locIds.get(id);
-                    if (swapId === undefined) locIds.set(id, (swapId = this.locSwapId(id)));
-                    return swapId;
-                },
-                npcActions: (id) => this.definitions?.getNpcDefinition(id)?.getActions(),
-            },
-            config,
-            save,
-            this.swapRules(),
-        );
+    /** The swaps the "Customizable" settings allow for this kind of target. */
+    private kinds({ kind }: SwapTarget): MenuSwapKind[] {
+        const rules = this.swapRules();
+        const both = kind === "npc" ? rules.npcCustomization : kind === "loc" ? rules.objectCustomization : kind === "ui";
+        return [
+            ...(both || (kind === "item" && rules.leftClickCustomization) ? (["left"] as const) : []),
+            ...(both || (kind === "item" && rules.shiftClickCustomization) ? (["shift"] as const) : []),
+        ];
     }
 }
 

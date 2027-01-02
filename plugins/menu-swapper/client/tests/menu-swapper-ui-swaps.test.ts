@@ -2,82 +2,67 @@
 // has its own left-click and shift-click, saved per component and item (tsps #10376).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
-import { ClientState } from "../game/ClientState";
-import { SWAP_LEFT_CLICK, SWAP_SHIFT_CLICK } from "../game/plugins/menuswapper/menuSwaps";
 import { MenuSwapperPlugin, swapMessage } from "../game/plugins/menuswapper/MenuSwapperPlugin";
+import { SWAP_LEFT_CLICK, SWAP_SHIFT_CLICK, uiSwapKey } from "../game/plugins/menuswapper/menuSwaps";
 import type { MenuSwapperPluginConfig } from "../game/plugins/menuswapper/types";
-import { applyUiSwaps, uiSwapKey } from "../game/plugins/menuswapper/uiSwaps";
-import { createPrimaryWidgetActionResolver } from "../game/widgets/input/widgetPrimaryAction";
-import type { SimpleMenuEntry } from "../ui/menu/MenuEngine";
-import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
-import { setMenuTransform } from "../ui/menu/menuTransforms";
-import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
+import { click, find, MenuFixture, options } from "./menuFixture";
 
 const BANK_ITEMS = (12 << 16) | 12;
 const WHIP = 4151;
 const KEY = `ui:${BANK_ITEMS}_${WHIP}`;
-const whip = {
-    uid: BANK_ITEMS, parentUid: BANK_ITEMS, fileId: -1, childIndex: 3, itemId: WHIP, name: "<col=ff9040>Abyssal whip</col>",
-    actions: ["Withdraw-1", "Withdraw-5", "Withdraw-10", null, "Withdraw-X", "Withdraw-All", null, null, null, "Examine"],
-};
-ClientState.clearItemSelection();
-ClientState.isSpellSelected = false;
-
-type Saved = [kind: string, key: string, option: string | null, name: string, op?: number];
-function run<T>(shift: boolean, config: Partial<MenuSwapperPluginConfig>, body: () => T): { result: T; saved: Saved[] } {
-    const saved: Saved[] = [];
-    const full = { enabled: true, swaps: {}, shiftSwaps: {}, ...config };
-    setMenuTransform((entries, context) =>
-        context.surface !== "widget" ? entries
-            : applyUiSwaps(entries, { ...context, isShiftHeld: shift, componentId: context.widgetId }, full, (...args) => void saved.push(args as Saved)));
-    try {
-        return { result: body(), saved };
-    } finally {
-        setMenuTransform(undefined);
-    }
-}
-/** The opened menu, by the client's own path: derived for the widget, then mapped for the menu. */
-const open = (widget: any = whip) =>
-    widgetEntriesToSimple(deriveMenuEntriesForWidget(widget, false, () => ~1) as any, { ui: {}, chosenWidget: widget } as any);
-const options = (entries: SimpleMenuEntry[]) => entries.map((e) => e.option);
+const game = new MenuFixture();
+const ops = ["Withdraw-1", "Withdraw-5", "Withdraw-10", null, "Withdraw-X", "Withdraw-All", null, null, null, "Examine"];
+const whip = game.slot(BANK_ITEMS, WHIP, "Abyssal whip", ops);
 const all = { option: "Withdraw-All", name: "Abyssal whip", op: 6 };
 const ten = { option: "Withdraw-10", name: "Abyssal whip", op: 3 };
+let stored: Partial<MenuSwapperPluginConfig> = {};
 
-test("a saved swap trades places with the top entry, once, and is a normal left click", () => {
-    const { result } = run(false, { swaps: { [KEY]: all } }, open);
-    assert.deepEqual(options(result),
-        ["Withdraw-All", "Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-1", "Examine", "Cancel"]);
-    assert.equal(result[0].opcode, 57, "not the low-priority op, whose click opens the menu");
+async function withSwaps(config: Partial<MenuSwapperPluginConfig>, run: () => void): Promise<void> {
+    stored = { swaps: {}, shiftSwaps: {}, ...config };
+    const plugin = await game.start(new MenuSwapperPlugin({ load: () => stored, save: (next) => (stored = next) }, game.client));
+    try {
+        run();
+    } finally {
+        game.bus.unregister(plugin);
+        await plugin.stop();
+    }
+}
+const open = (shift = false, widget = whip) => game.shift(shift, () => game.openWidget(widget));
+
+test("a saved swap trades places with the top entry, and is a normal left click", () => withSwaps({ swaps: { [KEY]: all } }, () => {
+    assert.deepEqual(options(open()), ["Withdraw-All", "Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-1", "Examine", "Cancel"]);
+    assert.equal(open()[0].opcode, 57, "not the low-priority op, whose click opens the menu");
+    const action = game.primary(whip);
+    assert.deepEqual([action.option, action.opensMenu], ["Withdraw-All", undefined]);
+    game.sent.length = 0;
+    click(action.entry);
+    assert.deepEqual(game.sent, [{ option: "Withdraw-All", opIndex: 6, opSubIndex: undefined, slot: 3, itemId: WHIP }]);
+}));
+
+test("Shift held uses only the shift-click swap", async () => {
+    await withSwaps({ swaps: { [KEY]: all }, shiftSwaps: { [KEY]: ten } }, () =>
+        assert.deepEqual([open()[0].option, open(true)[0].option], ["Withdraw-All", "Withdraw-10"]));
+    await withSwaps({ swaps: { [KEY]: all } }, () => assert.equal(open(true)[0].option, "Withdraw-1"));
 });
 
-test("Shift held uses only the shift-click swap", () => {
-    const config = { swaps: { [KEY]: all }, shiftSwaps: { [KEY]: ten } };
-    assert.equal(run(false, config, open).result[0].option, "Withdraw-All");
-    assert.equal(run(true, config, open).result[0].option, "Withdraw-10");
-    assert.equal(run(true, { swaps: { [KEY]: all } }, open).result[0].option, "Withdraw-1");
-});
+test("the submenus are above Examine, only with Shift held", () => withSwaps({}, () => {
+    const plain = ["Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-All", "Examine", "Cancel"];
+    assert.deepEqual(options(open()), plain);
+    const rows = open(true);
+    assert.deepEqual(options(rows), [...plain.slice(0, 5), SWAP_LEFT_CLICK, SWAP_SHIFT_CLICK, "Examine", "Cancel"]);
+    const left = find(rows, SWAP_LEFT_CLICK)!;
+    assert.deepEqual(options(left.subEntries), plain.slice(1, 5), "every op but the default one and Examine, which is never a left click here");
+    click(left.subEntries![3]);
+    assert.deepEqual(stored.swaps, { [KEY]: all });
+}));
 
-test("the submenus are above Examine, only with Shift held", () => {
-    assert.deepEqual(options(run(false, {}, open).result),
-        ["Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-All", "Examine", "Cancel"]);
-    const { result, saved } = run(true, {}, open);
-    assert.deepEqual(options(result),
-        ["Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-All", SWAP_LEFT_CLICK, SWAP_SHIFT_CLICK, "Examine", "Cancel"]);
-    const left = result.find((e) => e.option === SWAP_LEFT_CLICK)!;
-    assert.deepEqual(options(left.subEntries!), ["Withdraw-5", "Withdraw-10", "Withdraw-X", "Withdraw-All"],
-        "every op but the default one and Examine, which is never a left click here");
-    left.subEntries![3].onClick!();
-    assert.deepEqual(saved, [["left", KEY, "Withdraw-All", "Abyssal whip", 6]]);
-});
-
-test("a saved swap is not offered again, and Reset clears it", () => {
-    const { result, saved } = run(true, { shiftSwaps: { [KEY]: ten } }, open);
-    const shift = result.find((e) => e.option === SWAP_SHIFT_CLICK)!;
-    assert.deepEqual(options(shift.subEntries!), ["Withdraw-5", "Withdraw-X", "Withdraw-All", "Reset"]);
-    shift.subEntries!.at(-1)!.onClick!();
-    assert.deepEqual(saved, [["shift", KEY, null, "Abyssal whip"]]);
-});
+test("a saved swap is not offered again, and Reset clears it", () => withSwaps({ shiftSwaps: { [KEY]: ten } }, () => {
+    const shift = find(open(true), SWAP_SHIFT_CLICK)!;
+    assert.deepEqual(options(shift.subEntries), ["Withdraw-5", "Withdraw-X", "Withdraw-All", "Reset"]);
+    click(shift.subEntries!.at(-1));
+    assert.deepEqual(stored.shiftSwaps, {});
+    assert.equal(game.messages.at(-1), "The default shift-click option for 'Abyssal whip' has been reset.");
+}));
 
 test("the bank's items and its inventory side are swapped apart, and an item's variations together", () => {
     const side = (15 << 16) | 3;
@@ -87,51 +72,33 @@ test("the bank's items and its inventory side are swapped apart, and an item's v
     assert.equal(uiSwapKey((387 << 16) | 18, 1, WHIP), undefined, "so has worn equipment");
 });
 
-test("an item with one op, and entries another plugin added, are left alone", () => {
-    const single = { ...whip, actions: [null, null, null, null, null, null, null, null, null, "Examine"] };
-    assert.deepEqual(options(run(true, {}, () => open(single)).result), ["Examine", "Cancel"]);
-    const { result } = run(true, {}, () => {
-        const context = { surface: "widget", menu: true, widgetId: BANK_ITEMS, childIndex: 3, itemId: WHIP, isShiftHeld: true, componentId: BANK_ITEMS } as const;
-        return applyUiSwaps([{ option: "Withdraw-1", opIndex: 1 }, { option: "Withdraw-5", opIndex: 2 }, { option: "Edit-tags" }, { option: "Cancel" }],
-            context, { enabled: true, swaps: {}, shiftSwaps: {} }, () => {});
-    });
-    const left = result.find((e) => e.option === SWAP_LEFT_CLICK)!;
-    assert.deepEqual(options(left.subEntries!), ["Withdraw-5"]);
+test("an item with one op, worn equipment and an interface without an item are left alone", () => withSwaps({}, () => {
+    const single = game.slot((12 << 16) | 13, WHIP, "Abyssal whip", [...new Array(9).fill(null), "Examine"]);
+    assert.deepEqual(options(open(true, single)), ["Examine", "Cancel"]);
+    const opener = game.slot((12 << 16) | 14, WHIP, "Abyssal whip", ["Open", ...new Array(8).fill(null), "Examine"]);
+    assert.deepEqual(options(open(true, opener)), ["Open", "Examine", "Cancel"]);
+    const worn = game.slot((387 << 16) | 17, 1127, "Rune platebody", ["Remove", "Check", ...new Array(7).fill(null), "Examine"]);
+    assert.deepEqual(options(open(true, worn)), ["Remove", "Check", "Examine", "Cancel"]);
+    const skill = game.slot((320 << 16) | 1, -1, "", ["View", "Set goal"]);
+    assert.deepEqual(options(open(true, skill)), ["View", "Set goal", "Cancel"]);
+}));
+
+test("every option offered becomes the left click it names", async () => {
+    const offered: string[] = [];
+    await withSwaps({}, () => void offered.push(...options(find(open(true), SWAP_LEFT_CLICK)!.subEntries)));
+    assert.equal(offered.length, 4);
+    for (const [i, option] of offered.entries()) {
+        await withSwaps({}, () => {
+            click(find(open(true), SWAP_LEFT_CLICK)!.subEntries![i]);
+            assert.deepEqual([open()[0].option, game.primary(whip).option], [option, option]);
+        });
+    }
 });
 
-test("RuneLite's chat lines", () => {
-    assert.equal(swapMessage("left", KEY, "Withdraw-All", "Abyssal whip"),
-        "The default left click option for 'Abyssal whip' has been set to 'Withdraw-All'.");
-    assert.equal(swapMessage("shift", KEY, null, "Abyssal whip"),
-        "The default shift-click option for 'Abyssal whip' has been reset.");
-});
+test("item id 0 (Dwarf remains) is an item", () => withSwaps({ swaps: { [`ui:${BANK_ITEMS}_0`]: all } }, () => {
+    assert.equal(open(false, game.slot(BANK_ITEMS, 0, "Dwarf remains", ops))[0].option, "Withdraw-All");
+}));
 
-test("every option offered becomes the left click it names", () => {
-    const manager: any = { getWidgetFlags: () => ~1, getWidgetOpMask: () => 0, getWidgetByUid: () => undefined };
-    const primary = createPrimaryWidgetActionResolver(
-        { getSpellSelection: () => ({ getWidgetTargetMask: () => 0 }), getLeftClickOpensMenu: () => false } as any,
-        {} as any, manager, {} as any);
-    const { result, saved } = run(true, {}, open);
-    const offered = result.find((e) => e.option === SWAP_LEFT_CLICK)!.subEntries!;
-    offered.forEach((e) => e.onClick!());
-    offered.forEach((e, i) => {
-        const [, key, option, name, op] = saved[i];
-        // The opened menu's top row; the client's own left click needs the client that sends it here.
-        const swapped = run(false, { swaps: { [key]: { option: option!, name, op } } }, () => [open()[0].option, primary(whip).option]).result;
-        assert.equal(swapped[0], e.option);
-        assert.ok([e.option, "Withdraw-1"].includes(swapped[1]), swapped[1]);
-    });
-});
-
-// The plugin itself, so the client's own gate in front of it does not matter here.
-test("the plugin swaps item id 0 (Dwarf remains); -1 is no item", () => {
-    const at = (itemId: number) => `ui:${BANK_ITEMS}_${itemId}`;
-    const plugin = new MenuSwapperPlugin({ load: () => ({ swaps: { [at(0)]: all, [at(-1)]: all } }), save: () => {} });
-    (plugin as any).isEnabled = () => true;
-    const menu: SimpleMenuEntry[] = [{ option: "Withdraw-1", opIndex: 1 }, { option: "Withdraw-All", opIndex: 6 }, { option: "Cancel" }];
-    const top = (itemId: number) => plugin.transformMenuEntries(menu, {
-        surface: "widget", menu: false, widgetId: BANK_ITEMS, childIndex: 3, itemId,
-    })[0].option;
-    assert.equal(top(0), "Withdraw-All");
-    assert.equal(top(-1), "Withdraw-1");
+test("RuneLite's chat line", () => {
+    assert.equal(swapMessage("left", KEY, "Withdraw-All", "Abyssal whip"), "The default left click option for 'Abyssal whip' has been set to 'Withdraw-All'.");
 });

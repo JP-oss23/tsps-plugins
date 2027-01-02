@@ -5,7 +5,6 @@ import { ConfigManager } from "@runelite/client/config/ConfigManager";
 import { EventBus } from "@runelite/client/eventbus/EventBus";
 import { inject } from "@runelite/client/plugins/PluginInjector";
 import { ClientPluginManager } from "../game/plugins/ClientPluginManager";
-import { MenuSwapperPlugin } from "../game/plugins/menuswapper/MenuSwapperPlugin";
 import { XpTrackerConfig } from "../game/plugins/xptracker/XpTrackerConfig";
 import {
     MENUOP_ADD_CANVAS_TRACKER,
@@ -18,7 +17,6 @@ import { MenuEventSource } from "../runelite/impl/MenuEventSource";
 import { chooseDefaultMenuEntry, type SimpleMenuEntry } from "../ui/menu/MenuEngine";
 import { widgetEntriesToSimple } from "../ui/menu/MenuBridge";
 import { clickMenuEntry, openPluginMenu, setMenuEventHooks } from "../ui/menu/menuEvents";
-import type { MenuTransformContext } from "../ui/menu/menuTransforms";
 import { deriveMenuEntriesForWidget } from "../widgets/menu/utils";
 
 const STATS = 320;
@@ -33,13 +31,6 @@ assert.equal(EVENT_CLASSES.StatChanged, StatChanged);
     bus.register({ onStatChanged: (e: StatChanged) => seen.push(e.getSkill(), e.getXp(), e.getLevel(), e.getBoostedLevel()) });
     bus.post(new StatChanged(SkillId.Fishing, 1234, 12, 14));
     assert.deepEqual(seen, [SkillId.Fishing, 1234, 12, 14]);
-}
-
-// --- Menu Swapper leaves the stats tab alone ------------------------------------------------
-{
-    const context: MenuTransformContext = { surface: "widget", menu: true, widgetId: (STATS << 16) | 1, childIndex: -1, itemId: -1 };
-    const swapped = new MenuSwapperPlugin().transformMenuEntries([{ option: "View", target: "" }], context);
-    assert.deepEqual(swapped.map((e) => e.option), ["View"]);
 }
 
 // --- Core: plugins may supply several overlays --------------------------------------------
