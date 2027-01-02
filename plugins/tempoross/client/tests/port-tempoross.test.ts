@@ -58,7 +58,6 @@ async function main(): Promise<void> {
     const bus = new EventBus();
     bus.register(plugin);
     const fire = (id: number, ...args: number[]) => {
-        hooks.onScriptPreFired(id, undefined, args);
         plugin.onScriptPreFired(id);
         bus.post(new ScriptPreFired(id, { getArguments: () => [id, ...args] } as any));
     };

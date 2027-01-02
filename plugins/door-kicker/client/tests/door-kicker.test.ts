@@ -34,12 +34,15 @@ async function main(): Promise<void> {
     assert.deepEqual(click("Open", "<col=ffff>Door"), kick);
     assert.deepEqual(click("Open", "<col=ffff>Large gate"), kick);
     assert.deepEqual(click("Open", "<col=ffff>Trapdoor"), kick);
+    assert.deepEqual(click("Open", "<col=ffff>Trap door"), kick);
     assert.deepEqual(click("Open", "<col=ffff>Chest"), [], "not a door");
     assert.deepEqual(click("Close", "<col=ffff>Door"), [], "not opening");
-    assert.equal(dispatched, 5, "the game still gets every click");
+    assert.equal(dispatched, 6, "the game still gets every click");
 
     configManager.setConfigValue(DoorKickerConfig, "animation", "CHEST_KICK");
     assert.deepEqual(click("Open", "<col=ffff>Door"), [[7, AnimationID.HUMAN_KICKS_CHEST_OPEN]]);
+    configManager.setConfigValue(DoorKickerConfig, "animation", "PUNCH");
+    assert.deepEqual(click("Open", "<col=ffff>Iron gate"), [[7, AnimationID.HUMAN_UNARMEDPUNCH]]);
 
     played.length = 0;
     plugin.onMenuOptionClicked({ option: "Open", target: "Door" } as any);

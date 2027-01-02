@@ -6,20 +6,21 @@ import type { ConfigStorage } from "../runelite/client/config/ConfigStorage";
 import { EventBus } from "../runelite/client/eventbus/EventBus";
 import { PluginManager } from "../runelite/client/plugins/PluginManager";
 import { CLIENT_TOKEN } from "../runelite/client/plugins/PluginInjector";
+import { ClientThread } from "@runelite/client/callback/ClientThread";
 import { Inventory } from "../rs/inventory/Inventory";
 import { loadItemPrices } from "../network/serverConnection/domain/itemPrices";
 import { state } from "../network/serverConnection/state";
 import { LootTrackerPlugin } from "../game/plugins/loottracker/LootTrackerPlugin";
 import { LootTrackerPanel, createLootTrackerNavigationButton, formatQuantity, viewMemory } from "../game/plugins/loottracker/LootTrackerPanel";
 import { GameState } from "../runelite/api/GameState";
-import { ChatMessage, GameStateChanged, ScriptPreFired } from "../runelite/api/events";
+import { ChatMessage, GameStateChanged, ScriptPreFired, WidgetClosed, WidgetLoaded } from "../runelite/api/events";
 import { ChatMessageType } from "../runelite/api/ChatMessageType";
 import { bindScriptEvents } from "../runelite/impl/ScriptEventSource";
 import { Cs2Vm } from "../rs/cs2/Cs2Vm";
 import { Script } from "../rs/cs2/Script";
 import { InventorySetupsPlugin, InventorySetupsConfig } from "../game/plugins/inventorysetups/InventorySetupsPlugin";
 import { InventorySetupsPanel } from "../game/plugins/inventorysetups/InventorySetupsPanel";
-import { DoorKickerPlugin, DoorKickerConfig } from "../game/plugins/doorkicker/DoorKickerPlugin";
+import { DoorKickerPlugin } from "../game/plugins/doorkicker/DoorKickerPlugin";
 import { GroundItemStore } from "../game/data/ground/GroundItemStore";
 import { retainedInventory } from "../game/sync/InventoryStopTransmit";
 
@@ -51,9 +52,6 @@ async function main(): Promise<void> {
     const groundItems = new GroundItemStore();
     groundItems.setMetadataResolver((itemId) => ({ name: itemId === 4151 ? "Abyssal whip" : itemId === 999 ? "Unquoted item" : `Item ${itemId}`, gePrice: 100, haPrice: 0, tradeable: true }));
     const mutationListeners = groundItems.mutationListeners;
-    const groupLoadedListeners = new Set<(groupId: number) => void>();
-    const interfaceClosedListeners = new Set<(groupId: number, modalMode: number, unload: boolean) => void>();
-    const playerAnimations: Array<[number, number]> = [];
     let bankOpen = true;
     const bank = new Inventory(1410);
     const client: any = {
@@ -62,14 +60,13 @@ async function main(): Promise<void> {
         inventory: new Inventory(),
         equipment: new Inventory(14),
         bankInventory: bank, lastKnownBank: retainedInventory(bank),
-        widgetManager: { getWidgetByUid: () => bankOpen ? {} : undefined, groupLoadedListeners, interfaceClosedListeners },
+        widgetManager: { getWidgetByUid: () => bankOpen ? {} : undefined },
         objTypeLoader: { load: (id: number) => ({ id, name: id === 4151 ? "<col=ff9040>Abyssal whip</col>" : `Item ${id}`, price: 100, noteTemplate: id === 4152 ? 799 : -1, note: id === 4152 ? 4151 : -1 }) },
         npcTypeLoader: { load: (id: number) => ({ id, name: id === 3010 ? "<col=ffff00>Guard</col>" : id === 7000 ? "Crystalline Hunllef" : id === 1 ? "<col=ffffff></col>" : `Npc ${id}` }) },
         locTypeLoader: { load: (id: number) => ({ id, name: id === 11730 ? "Baker's stall" : "" }) },
         loaderFactory: { getEnumTypeLoader: () => ({ load: (id: number) => id === 3755
             ? { keys: [7000], stringValues: ["<col=ff0000>Corrupted Gauntlet</col>"] }
             : id === 4976 ? { keys: [22], stringValues: ["Draynor Rooftop Course"] } : undefined }) },
-        playerAnimController: { setAnimation: (playerId: number, sequence: number) => playerAnimations.push([playerId, sequence]) },
     };
     client.inventory.setSlot(0, 4151, 1);
     client.equipment.setSlot(3, 4151, 1);
@@ -78,17 +75,12 @@ async function main(): Promise<void> {
     const configManager = new ConfigManager(undefined, new MemoryStorage());
     const bus = new EventBus();
     const pluginManager = new PluginManager(bus, configManager);
-    pluginManager.getInjector().provide(CLIENT_TOKEN, client);
+    const clientThread = new ClientThread();
+    pluginManager.getInjector().provide(CLIENT_TOKEN, client).provide(ClientThread, clientThread);
     pluginManager.loadCorePlugins([LootTrackerPlugin, InventorySetupsPlugin, DoorKickerPlugin]);
 
     const loot = pluginManager.getPlugin(LootTrackerPlugin)!;
     const setups = pluginManager.getPlugin(InventorySetupsPlugin)!;
-    const door = pluginManager.getPlugin(DoorKickerPlugin)!;
-
-    // Door animation stays inactive when its plugin is off and never consumes an interaction.
-    const openDoor = { param0: 0, param1: 0, opcode: 3, identifier: 12, itemId: -1, option: "Open", target: "<col=ffff00>Oak door</col>", screenX: 0, screenY: 0 };
-    assert.equal(door.onMenuOptionClicked(openDoor), false);
-    assert.deepEqual(playerAnimations, []);
 
     await pluginManager.setPluginEnabled(LootTrackerPlugin, true);
     await pluginManager.setPluginEnabled(InventorySetupsPlugin, true);
@@ -359,13 +351,14 @@ async function main(): Promise<void> {
     setupState = setups.getState();
     assert.equal(setupState.setups.length, 1, "saving with the same name updates the existing setup");
     const openStateVersion = setupState.version;
+    bus.post(new WidgetClosed(12, 0, true));
     bankOpen = false;
-    for (const listener of interfaceClosedListeners) listener(12, 0, true);
+    clientThread.runInvokes();
     assert.ok(setups.getState().version > openStateVersion, "closing the bank notifies the setup panel");
     assert.equal(setups.isBankOpen(), false);
     const closedStateVersion = setups.getState().version;
     bankOpen = true;
-    for (const listener of groupLoadedListeners) listener(12);
+    bus.post(new WidgetLoaded(12));
     assert.ok(setups.getState().version > closedStateVersion, "opening the bank notifies the setup panel");
     assert.equal(setups.isBankOpen(), true);
     assert.equal(configManager.getConfiguration(InventorySetupsConfig.group, "setups")?.includes("raid"), true);
@@ -377,25 +370,16 @@ async function main(): Promise<void> {
     const setupMarkup = renderToStaticMarkup(React.createElement(InventorySetupsPanel, { plugin: setups }));
     assert.ok(setupMarkup.includes("Need 1 more"), "equipment rows show the quantity shortfall");
 
-    // Animation choice comes from the config dropdown; only open actions on door-like objects match.
-    assert.equal(door.onMenuOptionClicked(openDoor), false);
-    assert.deepEqual(playerAnimations, [[42, 423]]);
-    configManager.setConfigValue(DoorKickerConfig, "animation", "PUNCH");
-    assert.equal(door.onMenuOptionClicked({ ...openDoor, target: "Iron gate" }), false);
-    assert.equal(door.onMenuOptionClicked({ ...openDoor, target: "Trap door" }), false);
-    assert.equal(door.onMenuOptionClicked({ ...openDoor, target: "Bank chest" }), false);
-    assert.equal(door.onMenuOptionClicked({ ...openDoor, option: "Close" }), false);
-    assert.deepEqual(playerAnimations, [[42, 423], [42, 422], [42, 422]]);
-
     await pluginManager.setPluginEnabled(LootTrackerPlugin, false);
     fire(7192, [3010, 99, 4151, 1]);
     assert.deepEqual(loot.getState().sources, [], "a disabled tracker records nothing");
     await pluginManager.setPluginEnabled(InventorySetupsPlugin, false);
     await pluginManager.setPluginEnabled(DoorKickerPlugin, false);
     assert.equal(mutationListeners.size, 0, "loot tracking never listens to ground items");
-    assert.equal(groupLoadedListeners.size, 0, "disabling inventory setups unsubscribes from interface load events");
-    assert.equal(interfaceClosedListeners.size, 0, "disabling inventory setups unsubscribes from interface close events");
-    console.log("Loot, inventory setup, and door animation checks passed.");
+    const offStateVersion = setups.getState().version;
+    bus.post(new WidgetLoaded(12));
+    assert.equal(setups.getState().version, offStateVersion, "inventory setups hears nothing while off");
+    console.log("Loot and inventory setup checks passed.");
 }
 
 void main().catch((error) => {
