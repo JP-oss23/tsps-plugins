@@ -1,0 +1,29 @@
+{
+  "id": "world-map-players",
+  "name": "World Map Players",
+  "version": "1.0.0",
+  "author": "TSPS",
+  "description": "Shows admins the locations of players in yellow and bots in white while the world map is open.",
+  "category": "Tools",
+  "server": {
+    "name": "WorldMapPlayers",
+    "category": "Tools",
+    "source": "server/plugins/interface/WorldMapPlayers.entry.js"
+  },
+  "client": {
+    "mode": "required",
+    "directory": "worldmapplayers",
+    "entry": "WorldMapPlayersPlugin",
+    "configKey": "worldmapplayersplugin",
+    "keywords": [
+      "map",
+      "admin",
+      "players"
+    ],
+    "tags": [
+      "Utilities"
+    ],
+    "hasConfig": false,
+    "icon": false
+  }
+}
