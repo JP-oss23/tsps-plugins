@@ -393,12 +393,12 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
             canvas.dispatchEvent(new Event('pointerdown'));
             assert.equal(plugin.approach.intent, interaction, 'a widget press waits for its operation before cancelling');
             const stopsBeforeOtherAction = stoppedWalking;
-            dispatchMenuAction({param0:-1,param1:(ORBS<<16)|OrbComponent.RUNBUTTON.orbs,opcode:MenuOpcode.CC_OP,
+            dispatchMenuAction({param0:-1,param1:(12<<16)|5,opcode:MenuOpcode.CC_OP,
                 identifier:1,itemId:-1,option:'Open',target:'Bank',screenX:100,screenY:95}, () => {});
             assert.equal(plugin.approach.intent, undefined, 'unrelated widget operations still cancel the deferred interaction');
             assert.equal(stoppedWalking, stopsBeforeOtherAction + 1);
                     await plugin.approach.begin(interaction);
-            for (const row of [{ option: 'Cancel', opcode: MenuOpcode.Cancel }, { option: 'Mark', target: 'Tile', opcode: 1500 }, { option: 'Walk to', opcode: MenuOpcode.Custom }]) {
+            for (const row of [{ option: 'Cancel', opcode: MenuOpcode.Cancel }, ...[998, 999, 1500, 1501, 1502, 1503, 1504, 1506].map(opcode => ({ option: `Plugin's ${opcode}`, opcode })), { option: 'Walk to', opcode: MenuOpcode.Custom }]) {
                 clickMenuEntry(row, () => {});
                 assert.equal(plugin.approach.intent, interaction, `${row.option}: does nothing in the game`);
             }
@@ -406,7 +406,8 @@ test("sidebar lifecycle keeps proxies out of ECS, suppresses live actors, and cl
             const button = (group: number, option: string) => clickMenuEntry({ option, opcode: MenuOpcode.CC_OP, identifier: 1, param0: -1, param1: (group << 16) | 5 }, () => {});
             for (const tabs of [161, 164, 548, 601]) button(tabs, 'Inventory');
             button(541, 'Activate');
-            assert.equal(plugin.approach.intent, interaction, 'tabs and prayers leave the walk alone');
+            for (const orbs of [160, 895, 897, 898]) button(orbs, 'Activate');
+            assert.equal(plugin.approach.intent, interaction, 'tabs, prayers and orbs leave the walk alone');
             button(320, 'View Attack guide');
             assert.equal(plugin.approach.intent, undefined, 'other buttons end it');
             await plugin.approach.begin(interaction);
